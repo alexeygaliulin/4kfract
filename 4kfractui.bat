@@ -1,0 +1,2 @@
+if not exist cgi-bin\4kfract.lua luajit.exe cgi-bin\4kfract_server.lua --cgi cgi-bin\4kfract_cgi_loader.ljbc --www .\ --port 8764 --outdir fractals --renderer "luajit.exe cgi-bin/4kfract_loader.ljbc" --chaos-jpeg-encoder "C:\util\MP4Tools\bin\ffmpeg.exe" --verbose
+if exist cgi-bin\4kfract.lua luajit.exe cgi-bin\4kfract_server.lua --cgi cgi-bin\4kfract_cgi.lua --www .\ --outdir fractals --renderer "luajit.exe cgi-bin/4kfract.lua" --chaos-jpeg-encoder "C:\util\MP4Tools\bin\ffmpeg.exe" --verbose

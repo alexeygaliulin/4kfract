@@ -1,0 +1,5 @@
+My 4kfract program is lua script based that runs through just-in-time compiler. And default mode for it is command line. the script 4kfract.lua in cgi-bin sub-folder is the main part of it . at the beginning of it contains substantial description of various options and how to use them in batch loop mode with or without random substitution of functions in a formula.
+
+Can run 4kfractui.bat to use web browser based ui cgi form to utilize most of capabilities of the application to create fractal images using preset or custom complex number formula. Most settings are explained on the page. For cgi form to remember advanced detailed settings uncheck quick mode box up top.
+
+You can also run 4kfract3d.bat script to generate sample opengl 3d view of set of randomly serialized fractal projections, it also saves more detailed flat and iso versions of those fractals as jpg files in that folder.

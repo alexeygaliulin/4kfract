@@ -1,0 +1,282 @@
+
+========================================
+=== Archived at 2026-07-23 17:26:43 (run dated 2026-07-23 17:26:34)
+========================================
+=== Run argv: cgi-bin/4kfract_loader.ljbc sin(cos(tan(z)))+c --output fractals/fractal_20260723_172628_215761.jpg --julia --no-auto-denoise --chaos-jpeg-encoder C:\util\MP4Tools\bin\ffmpeg.exe --no-simplified --zc --search --complex3d --3rdAxisFunc sin(x*y) --iso-scale 0.20 --iso-angle 15 --iso-fold-thresh 42 --raytrace --raytrace-yaw 115 --raytrace-roll 20 --raytrace-autocenter --raytrace-autofit-margin 1.15 --raytrace-shell 0.1 --raytrace-despike 1 --smooth-layers --spir-view --spir-colors 78+90spectrum103+103_65 --spir-colors-sum
+
+----- fractals/fractal_20260723_172628_215761.log (3263 bytes) -----
+============================================================
+=== RUN STARTED: 2026-07-23 17:26:34 ===
+============================================================
+Date:     2026-07-23 17:26:34
+Script:   cgi-bin/4kfract_loader.ljbc
+Args:     sin(cos(tan(z)))+c --output fractals/fractal_20260723_172628_215761.jpg --julia --no-auto-denoise --chaos-jpeg-encoder C:\util\MP4Tools\bin\ffmpeg.exe --no-simplified --zc --search --complex3d --3rdAxisFunc sin(x*y) --iso-scale 0.20 --iso-angle 15 --iso-fold-thresh 42 --raytrace --raytrace-yaw 115 --raytrace-roll 20 --raytrace-autocenter --raytrace-autofit-margin 1.15 --raytrace-shell 0.1 --raytrace-despike 1 --smooth-layers --spir-view --spir-colors 78+90spectrum103+103_65 --spir-colors-sum
+Jobs:     1
+
+--- Global parameters ---
+Resolution:  3840 x 2160
+Mode:        julia
+Formula:     sin(cos(tan(z)))+c
+MaxIter:     256
+Bailout:     1e+12
+Xrange:      -2.000000 .. 2.000000  (step 0.00104194)
+Yrange:      -1.125000 .. 1.125000  (step 0.00104215)
+Cycle:       256.0000
+Palette:     default
+Shade:       default
+Relief:      1.8000
+Ambient:     0.1500
+Specular:    0.5000
+Shiny:       6
+Light:       (0.5000, -0.5000, 0.7071)
+Julia c:     -0.800000 + 0.156000i
+Precision:   float
+
+--- Runtime output (tee of stdout/stderr) ---
+Render log:  fractals/fractal_20260723_172628_215761.log
+------------------------------------------------------------
+Job 1/1
+Output:      fractals/fractal_20260723_172628_215761.jpg
+Formula:     sin(cos(tan(z)))+c
+Start:       17:26:34
+Compiling kernel on all devices...
+    OK  gfx90c
+  Slot 1 -> gfx90c
+  Slot 2 -> gfx90c
+  Slot 3 -> gfx90c
+  Slot 4 -> gfx90c
+Periodicity detection: OFF
+Rendering 3840x2160 | 1 device(s) | 4 slots | 30 strips x 72 rows | pinned-host-mem | auto-strip
+  8/30 strips  (26.7%)  0.33s  16/30 strips  (53.3%)  0.51s  24/30 strips  (80.0%)  0.70s  30/30 strips  (100.0%)  0.82s
+  GPU+encode: 0.824 s
+  timing: compile=2.678s  opencl=0.791s  pp=0.000s  jpeg=0.005s  total=3.502s
+Writing fractals/fractal_20260723_172628_215761.jpg (q=85)... done  (1.453 s total)
+  [spircolor] exact spir iteration unavailable: --complex3d (Lua tier is 2D-only; the 3D spir GPU kernel handles this mode); using kernel raw cache
+  [spircolor] 78+90spectrum103+103_65 applied (kernel raw cache) (0.14s)
+  [spirview] wrote fractals/fractal_20260723_172628_215761_spir.jpg  (3840x2160, 2.32s)
+  [raytrace] height contrast+solid-floor: 0..191 -> 32..255
+  [raytrace] autocenter: bbox 0..3839 x 0..2159, peak=255, shift_NDC=(-0.125,-0.049), cam_pullback=1.22x
+  [raytrace] despike pass: 1026 cells flattened
+  [raytrace/gpu] 1 OpenCL GPU device(s) visible:
+    -> gfx90c  (Advanced Micro Devices, Inc.)
+  [raytrace/gpu] initialised OpenCL context + kernel (+mipmap variant) on gfx90c
+  [raytrace/gpu] mipmap built: 1920x1080 (2025 KB)
+  [raytrace/gpu] dispatched OK
+  [raytrace] auto-brighten: mean=46.6 -> gain=1.93x (target=90)
+  [raytrace] wrote fractals/fractal_20260723_172628_215761_rt.jpg  (3840x2160, 1.42s)
+Elapsed:     8.122 s
+------------------------------------------------------------
+=== RUN COMPLETE: 1 job(s).  2026-07-23 17:26:43 ===
+============================================================
+
+
+========================================
+=== Archived at 2026-07-23 17:29:30 (run dated 2026-07-23 17:29:23)
+========================================
+=== Run argv: cgi-bin/4kfract_loader.ljbc sin(cos(tan(z)))+c --output fractals/fractal_20260723_172919_223542.jpg --julia --no-auto-denoise --chaos-jpeg-encoder C:\util\MP4Tools\bin\ffmpeg.exe --no-simplified --search --complex3d --3rdAxisFunc sin(x*y) --iso-scale 0.20 --iso-angle 15 --iso-fold-thresh 42 --raytrace --raytrace-yaw 115 --raytrace-roll 20 --raytrace-autocenter --raytrace-autofit-margin 1.15 --raytrace-shell 0.1 --raytrace-despike 1 --smooth-layers --spir-view --spir-colors 78+90spectrum103+103_65 --spir-colors-sum
+
+----- fractals/fractal_20260723_172919_223542.log (3258 bytes) -----
+============================================================
+=== RUN STARTED: 2026-07-23 17:29:23 ===
+============================================================
+Date:     2026-07-23 17:29:23
+Script:   cgi-bin/4kfract_loader.ljbc
+Args:     sin(cos(tan(z)))+c --output fractals/fractal_20260723_172919_223542.jpg --julia --no-auto-denoise --chaos-jpeg-encoder C:\util\MP4Tools\bin\ffmpeg.exe --no-simplified --search --complex3d --3rdAxisFunc sin(x*y) --iso-scale 0.20 --iso-angle 15 --iso-fold-thresh 42 --raytrace --raytrace-yaw 115 --raytrace-roll 20 --raytrace-autocenter --raytrace-autofit-margin 1.15 --raytrace-shell 0.1 --raytrace-despike 1 --smooth-layers --spir-view --spir-colors 78+90spectrum103+103_65 --spir-colors-sum
+Jobs:     1
+
+--- Global parameters ---
+Resolution:  3840 x 2160
+Mode:        julia
+Formula:     sin(cos(tan(z)))+c
+MaxIter:     256
+Bailout:     1e+12
+Xrange:      -2.000000 .. 2.000000  (step 0.00104194)
+Yrange:      -1.125000 .. 1.125000  (step 0.00104215)
+Cycle:       256.0000
+Palette:     default
+Shade:       default
+Relief:      1.8000
+Ambient:     0.1500
+Specular:    0.5000
+Shiny:       6
+Light:       (0.5000, -0.5000, 0.7071)
+Julia c:     -0.800000 + 0.156000i
+Precision:   float
+
+--- Runtime output (tee of stdout/stderr) ---
+Render log:  fractals/fractal_20260723_172919_223542.log
+------------------------------------------------------------
+Job 1/1
+Output:      fractals/fractal_20260723_172919_223542.jpg
+Formula:     sin(cos(tan(z)))+c
+Start:       17:29:23
+Compiling kernel on all devices...
+    OK  gfx90c
+  Slot 1 -> gfx90c
+  Slot 2 -> gfx90c
+  Slot 3 -> gfx90c
+  Slot 4 -> gfx90c
+Periodicity detection: OFF
+Rendering 3840x2160 | 1 device(s) | 4 slots | 30 strips x 72 rows | pinned-host-mem | auto-strip
+  8/30 strips  (26.7%)  0.34s  16/30 strips  (53.3%)  0.51s  24/30 strips  (80.0%)  0.67s  30/30 strips  (100.0%)  0.76s
+  GPU+encode: 0.764 s
+  timing: compile=2.270s  opencl=0.740s  pp=0.000s  jpeg=0.004s  total=3.034s
+Writing fractals/fractal_20260723_172919_223542.jpg (q=85)... done  (1.220 s total)
+  [spircolor] exact spir iteration unavailable: --complex3d (Lua tier is 2D-only; the 3D spir GPU kernel handles this mode); using kernel raw cache
+  [spircolor] 78+90spectrum103+103_65 applied (kernel raw cache) (0.12s)
+  [spirview] wrote fractals/fractal_20260723_172919_223542_spir.jpg  (3840x2160, 2.22s)
+  [raytrace] height contrast+solid-floor: 0..191 -> 32..255
+  [raytrace] autocenter: bbox 0..3839 x 0..2159, peak=255, shift_NDC=(-0.125,-0.049), cam_pullback=1.22x
+  [raytrace] despike pass: 1026 cells flattened
+  [raytrace/gpu] 1 OpenCL GPU device(s) visible:
+    -> gfx90c  (Advanced Micro Devices, Inc.)
+  [raytrace/gpu] initialised OpenCL context + kernel (+mipmap variant) on gfx90c
+  [raytrace/gpu] mipmap built: 1920x1080 (2025 KB)
+  [raytrace/gpu] dispatched OK
+  [raytrace] auto-brighten: mean=46.6 -> gain=1.93x (target=90)
+  [raytrace] wrote fractals/fractal_20260723_172919_223542_rt.jpg  (3840x2160, 1.41s)
+Elapsed:     7.318 s
+------------------------------------------------------------
+=== RUN COMPLETE: 1 job(s).  2026-07-23 17:29:30 ===
+============================================================
+
+
+========================================
+=== Archived at 2026-07-23 17:30:10 (run dated 2026-07-23 17:30:03)
+========================================
+=== Run argv: cgi-bin/4kfract_loader.ljbc sin(cos(tan(z)))+c --output fractals/fractal_20260723_172959_258316.jpg --julia --no-auto-denoise --chaos-jpeg-encoder C:\util\MP4Tools\bin\ffmpeg.exe --no-simplified --search --complex3d --3rdAxisFunc sin(x*y) --iso-scale 0.20 --iso-angle 15 --iso-fold-thresh 42 --raytrace --raytrace-yaw 115 --raytrace-roll 20 --raytrace-autocenter --raytrace-autofit-margin 1.15 --raytrace-shell 0.1 --raytrace-despike 1 --smooth-layers --spir-view --spir-colors 78+90spectrum103+103_65 --spir-colors-sum
+
+----- fractals/fractal_20260723_172959_258316.log (3258 bytes) -----
+============================================================
+=== RUN STARTED: 2026-07-23 17:30:03 ===
+============================================================
+Date:     2026-07-23 17:30:03
+Script:   cgi-bin/4kfract_loader.ljbc
+Args:     sin(cos(tan(z)))+c --output fractals/fractal_20260723_172959_258316.jpg --julia --no-auto-denoise --chaos-jpeg-encoder C:\util\MP4Tools\bin\ffmpeg.exe --no-simplified --search --complex3d --3rdAxisFunc sin(x*y) --iso-scale 0.20 --iso-angle 15 --iso-fold-thresh 42 --raytrace --raytrace-yaw 115 --raytrace-roll 20 --raytrace-autocenter --raytrace-autofit-margin 1.15 --raytrace-shell 0.1 --raytrace-despike 1 --smooth-layers --spir-view --spir-colors 78+90spectrum103+103_65 --spir-colors-sum
+Jobs:     1
+
+--- Global parameters ---
+Resolution:  3840 x 2160
+Mode:        julia
+Formula:     sin(cos(tan(z)))+c
+MaxIter:     256
+Bailout:     1e+12
+Xrange:      -2.000000 .. 2.000000  (step 0.00104194)
+Yrange:      -1.125000 .. 1.125000  (step 0.00104215)
+Cycle:       256.0000
+Palette:     default
+Shade:       default
+Relief:      1.8000
+Ambient:     0.1500
+Specular:    0.5000
+Shiny:       6
+Light:       (0.5000, -0.5000, 0.7071)
+Julia c:     -0.800000 + 0.156000i
+Precision:   float
+
+--- Runtime output (tee of stdout/stderr) ---
+Render log:  fractals/fractal_20260723_172959_258316.log
+------------------------------------------------------------
+Job 1/1
+Output:      fractals/fractal_20260723_172959_258316.jpg
+Formula:     sin(cos(tan(z)))+c
+Start:       17:30:03
+Compiling kernel on all devices...
+    OK  gfx90c
+  Slot 1 -> gfx90c
+  Slot 2 -> gfx90c
+  Slot 3 -> gfx90c
+  Slot 4 -> gfx90c
+Periodicity detection: OFF
+Rendering 3840x2160 | 1 device(s) | 4 slots | 30 strips x 72 rows | pinned-host-mem | auto-strip
+  8/30 strips  (26.7%)  0.31s  16/30 strips  (53.3%)  0.49s  24/30 strips  (80.0%)  0.70s  30/30 strips  (100.0%)  0.83s
+  GPU+encode: 0.835 s
+  timing: compile=2.102s  opencl=0.809s  pp=0.000s  jpeg=0.004s  total=2.937s
+Writing fractals/fractal_20260723_172959_258316.jpg (q=85)... done  (1.224 s total)
+  [spircolor] exact spir iteration unavailable: --complex3d (Lua tier is 2D-only; the 3D spir GPU kernel handles this mode); using kernel raw cache
+  [spircolor] 78+90spectrum103+103_65 applied (kernel raw cache) (0.11s)
+  [spirview] wrote fractals/fractal_20260723_172959_258316_spir.jpg  (3840x2160, 2.54s)
+  [raytrace] height contrast+solid-floor: 0..191 -> 32..255
+  [raytrace] autocenter: bbox 0..3839 x 0..2159, peak=255, shift_NDC=(-0.125,-0.049), cam_pullback=1.22x
+  [raytrace] despike pass: 1026 cells flattened
+  [raytrace/gpu] 1 OpenCL GPU device(s) visible:
+    -> gfx90c  (Advanced Micro Devices, Inc.)
+  [raytrace/gpu] initialised OpenCL context + kernel (+mipmap variant) on gfx90c
+  [raytrace/gpu] mipmap built: 1920x1080 (2025 KB)
+  [raytrace/gpu] dispatched OK
+  [raytrace] auto-brighten: mean=46.6 -> gain=1.93x (target=90)
+  [raytrace] wrote fractals/fractal_20260723_172959_258316_rt.jpg  (3840x2160, 1.30s)
+Elapsed:     7.336 s
+------------------------------------------------------------
+=== RUN COMPLETE: 1 job(s).  2026-07-23 17:30:10 ===
+============================================================
+
+
+========================================
+=== Archived at 2026-07-23 17:31:30 (run dated 2026-07-23 17:31:22)
+========================================
+=== Run argv: cgi-bin/4kfract_loader.ljbc sin(cos(tan(z)))+c --output fractals/fractal_20260723_173051_892209.jpg --julia --no-auto-denoise --chaos-jpeg-encoder C:\util\MP4Tools\bin\ffmpeg.exe --no-simplified --search --3rdAxisFunc sin(x*y) --iso-scale 0.20 --iso-angle 15 --iso-fold-thresh 42 --raytrace --raytrace-yaw 115 --raytrace-roll 20 --raytrace-autocenter --raytrace-autofit-margin 1.15 --raytrace-shell 0.1 --raytrace-despike 1 --smooth-layers --spir-view --spir-colors 78+90spectrum103+103_65 --spir-colors-sum
+
+----- fractals/fractal_20260723_173051_892209.log (3035 bytes) -----
+============================================================
+=== RUN STARTED: 2026-07-23 17:31:22 ===
+============================================================
+Date:     2026-07-23 17:31:22
+Script:   cgi-bin/4kfract_loader.ljbc
+Args:     sin(cos(tan(z)))+c --output fractals/fractal_20260723_173051_892209.jpg --julia --no-auto-denoise --chaos-jpeg-encoder C:\util\MP4Tools\bin\ffmpeg.exe --no-simplified --search --3rdAxisFunc sin(x*y) --iso-scale 0.20 --iso-angle 15 --iso-fold-thresh 42 --raytrace --raytrace-yaw 115 --raytrace-roll 20 --raytrace-autocenter --raytrace-autofit-margin 1.15 --raytrace-shell 0.1 --raytrace-despike 1 --smooth-layers --spir-view --spir-colors 78+90spectrum103+103_65 --spir-colors-sum
+Jobs:     1
+
+--- Global parameters ---
+Resolution:  3840 x 2160
+Mode:        julia
+Formula:     sin(cos(tan(z)))+c
+MaxIter:     256
+Bailout:     1e+12
+Xrange:      -2.000000 .. 2.000000  (step 0.00104194)
+Yrange:      -1.125000 .. 1.125000  (step 0.00104215)
+Cycle:       256.0000
+Palette:     default
+Shade:       default
+Relief:      1.8000
+Ambient:     0.1500
+Specular:    0.5000
+Shiny:       6
+Light:       (0.5000, -0.5000, 0.7071)
+Julia c:     0.308328 + 0.105960i
+Precision:   float
+
+--- Runtime output (tee of stdout/stderr) ---
+Render log:  fractals/fractal_20260723_173051_892209.log
+------------------------------------------------------------
+Job 1/1
+Output:      fractals/fractal_20260723_173051_892209.jpg
+Formula:     sin(cos(tan(z)))+c
+Start:       17:31:22
+Compiling kernel on all devices...
+    OK  gfx90c
+  Slot 1 -> gfx90c
+  Slot 2 -> gfx90c
+  Slot 3 -> gfx90c
+  Slot 4 -> gfx90c
+Periodicity detection: OFF
+Rendering 3840x2160 | 1 device(s) | 4 slots | 30 strips x 72 rows | pinned-host-mem | auto-strip
+  8/30 strips  (26.7%)  0.38s  16/30 strips  (53.3%)  0.56s  24/30 strips  (80.0%)  0.73s  30/30 strips  (100.0%)  0.83s
+  GPU+encode: 0.827 s
+  timing: compile=1.926s  opencl=0.800s  pp=0.000s  jpeg=0.003s  total=2.753s
+Writing fractals/fractal_20260723_173051_892209.jpg (q=85)... done  (1.480 s total)
+  [spircolor] 78+90spectrum103+103_65 applied (kernel raw cache) (0.23s)
+  [spirview] wrote fractals/fractal_20260723_173051_892209_spir.jpg  (3840x2160, 2.53s)
+  [raytrace] autocenter: bbox 0..3839 x 0..2159, peak=255, shift_NDC=(-0.125,-0.049), cam_pullback=1.22x
+  [raytrace] despike pass: 3200 cells flattened
+  [raytrace/gpu] 1 OpenCL GPU device(s) visible:
+    -> gfx90c  (Advanced Micro Devices, Inc.)
+  [raytrace/gpu] initialised OpenCL context + kernel (+mipmap variant) on gfx90c
+  [raytrace/gpu] mipmap built: 1920x1080 (2025 KB)
+  [raytrace/gpu] dispatched OK
+  [raytrace] auto-brighten: mean=31.9 -> gain=2.50x (target=90)
+  [raytrace] wrote fractals/fractal_20260723_173051_892209_rt.jpg  (3840x2160, 1.54s)
+Elapsed:     7.781 s
+------------------------------------------------------------
+=== RUN COMPLETE: 1 job(s).  2026-07-23 17:31:30 ===
+============================================================
+

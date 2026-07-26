@@ -1,0 +1,371 @@
+# 4kfract Web UI — Installing and Configuring a Web Server on Windows
+
+This guide walks you through running the 4kfract web UI from either
+**Uniform Server** (the easy option, recommended) or **Apache HTTP
+Server** (the classic option, more configuration).
+
+At the end you will be able to open `http://localhost/` in a browser,
+see a landing page, click through to the form, pick a fractal formula,
+and get a rendered 4K JPEG back.
+
+---
+
+## 1. Directory layout you will end up with
+
+Pick a project root — this guide uses `C:\dev\server`. Everything lives
+under it:
+
+```
+C:\dev\server\
+├── luajit.exe             ← LuaJIT interpreter (needed to run the CGI)
+├── socket.lua             ← (and the full LuaSocket tree; see step 2)
+├── index.html             ← Landing page with a link to the CGI form
+├── cgi-bin\
+│   ├── 4kfract_cgi.lua    ← the CGI entry point
+│   ├── 4kfract.lua        ← the OpenCL renderer
+│   └── 4kfract_*.lua      ← any helper modules
+└── fractals\              ← output folder for rendered JPEGs
+                             (created automatically on first render)
+```
+
+All Uniform Server or Apache has to do is:
+
+1. Serve static files (`index.html`, generated JPEGs) from `C:\dev\server`.
+2. Run `.lua` files under `cgi-bin\` by piping them through `luajit.exe`.
+
+---
+
+## 2. One-time prerequisites (both servers)
+
+### 2.1 Install LuaJIT
+
+1. Download a Windows LuaJIT 2.1 build, e.g. the pre-built binaries from
+   `https://luajit.org/download.html` or a ready-made zip such as
+   `luajit-2.1-windows-x64.zip`.
+2. Extract `luajit.exe` (and the `lua51.dll` that comes with it) into
+   `C:\dev\server`.
+3. Open a Command Prompt and verify:
+   ```
+   cd C:\dev\server
+   luajit.exe -v
+   ```
+   You should see something like `LuaJIT 2.1.0-beta3 -- ...`.
+
+### 2.2 Install LuaSocket (needed by the CGI)
+
+LuaSocket gives the CGI `require("socket")` support. The easiest way:
+
+1. Download a pre-built LuaSocket for your LuaJIT version (e.g. from
+   `https://luarocks.org/modules/luasocket/luasocket` or any LuaSocket
+   Windows binary release).
+2. Copy `socket.lua`, the `socket\` folder, `mime.lua`, the `mime\`
+   folder, and the `core.dll` (or `socket\core.dll`) into
+   `C:\dev\server` so that `require("socket")` resolves locally.
+
+Verify:
+
+```
+cd C:\dev\server
+luajit.exe -e "print(require('socket')._VERSION)"
+```
+
+Expected output: `LuaSocket 3.1.0` (or similar).
+
+### 2.3 Drop in the 4kfract files
+
+Put the CGI and renderer scripts under `cgi-bin\`:
+
+```
+C:\dev\server\cgi-bin\4kfract_cgi.lua
+C:\dev\server\cgi-bin\4kfract.lua
+```
+
+Create a simple `index.html` at `C:\dev\server\index.html`:
+
+```html
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>4kfract — local server</title>
+  <style>
+    body { background:#111; color:#eee;
+           font-family: system-ui, sans-serif;
+           display:flex; align-items:center; justify-content:center;
+           min-height:100vh; margin:0; }
+    a { color:#8bd; font-size:1.5em; padding:1em 2em;
+        border:1px solid #444; border-radius:8px;
+        text-decoration:none; background:#181818; }
+    a:hover { background:#222; }
+  </style>
+</head>
+<body>
+  <a href="/cgi-bin/4kfract_cgi.lua">▶ Open the 4kfract render UI</a>
+</body>
+</html>
+```
+
+---
+
+## 3. OPTION A — Uniform Server (easy, recommended)
+
+Uniform Server is a pre-packaged Apache + PHP + MySQL bundle for
+Windows that runs fully portably from a folder — no installer, no
+services, no admin rights.
+
+### 3.1 Download and extract
+
+1. Go to `https://www.uniformserver.com/` and download the latest
+   "Uniform Server ZeroXIV" (or current) zip.
+2. Extract it to a folder of your choice, e.g. `C:\UniServerZ`.
+
+### 3.2 First start
+
+1. Open `C:\UniServerZ\UniController.exe`.
+2. Click **Start Apache** (you don't need MySQL for 4kfract).
+3. In a browser, open `http://localhost/`. You should see the default
+   Uniform Server page.
+
+If Windows Firewall prompts you, allow Apache on **Private** networks
+only.
+
+### 3.3 Point Apache at `C:\dev\server`
+
+Edit `C:\UniServerZ\core\apache2\conf\httpd.conf`. Find the line that
+says `DocumentRoot "..."` (usually around line 250) and change **both**
+lines that reference the document root:
+
+```apache
+DocumentRoot "C:/dev/server"
+<Directory "C:/dev/server">
+    Options Indexes FollowSymLinks ExecCGI
+    AllowOverride All
+    Require all granted
+</Directory>
+```
+
+Note the forward slashes — Apache wants them on Windows too. Also note
+`ExecCGI` — it's required to run the Lua script.
+
+### 3.4 Configure the CGI handler
+
+Still in `httpd.conf`, make sure these modules are loaded (uncomment
+the `LoadModule` lines if they're commented):
+
+```apache
+LoadModule cgi_module modules/mod_cgi.so
+LoadModule alias_module modules/mod_alias.so
+LoadModule actions_module modules/mod_actions.so
+LoadModule mime_module modules/mod_mime.so
+```
+
+At the bottom of `httpd.conf`, append a block that tells Apache how to
+run `.lua` files:
+
+```apache
+# ── 4kfract CGI ──────────────────────────────────────────────
+ScriptAlias /cgi-bin/ "C:/dev/server/cgi-bin/"
+
+<Directory "C:/dev/server/cgi-bin">
+    Options +ExecCGI
+    AllowOverride None
+    Require all granted
+
+    # Run every .lua file through luajit.exe.
+    AddHandler lua-cgi .lua
+    Action lua-cgi "/luajit-cgi"
+</Directory>
+
+# Internal alias — the "script" that actually runs luajit.exe.
+# We use a ScriptAlias that points to a batch file so we can pass
+# the requested .lua filename to luajit.exe as an argument.
+ScriptAlias /luajit-cgi "C:/dev/server/luajit-cgi.bat"
+
+# Make sure Apache serves the .jpg renders back correctly.
+AddType image/jpeg .jpg .jpeg
+```
+
+Now create the helper batch file `C:\dev\server\luajit-cgi.bat`
+**exactly** as follows (Apache passes the real `.lua` path to it via
+the `PATH_TRANSLATED` environment variable):
+
+```bat
+@echo off
+REM Apache sets PATH_TRANSLATED to the absolute path of the requested
+REM .lua file.  We hand that to luajit.exe as its script argument.
+"C:\dev\server\luajit.exe" "%PATH_TRANSLATED%"
+```
+
+### 3.5 Restart Apache and test
+
+1. In UniController, click **Stop Apache**, wait 2 seconds, click
+   **Start Apache**.
+2. Open `http://localhost/` → you should see the landing page with the
+   "Open the 4kfract render UI" button.
+3. Click it → the URL becomes `http://localhost/cgi-bin/4kfract_cgi.lua`
+   and the fractal form should appear.
+4. Pick a formula, click **Render**. A rendered 4K JPEG should appear
+   below the form.
+
+### 3.6 Troubleshooting (Uniform Server)
+
+* **"Internal Server Error" / blank page.** Look at
+  `C:\UniServerZ\core\apache2\logs\error.log` — the last few lines will
+  tell you why (missing `luajit.exe`, missing module, wrong
+  `DocumentRoot`, etc.).
+* **Lua error about `socket`.** Either LuaSocket isn't in
+  `C:\dev\server` or the paths aren't on LuaJIT's `package.path`. The
+  batch file in 3.4 runs luajit from `C:\dev\server`, so keeping
+  `socket.lua` in that same folder is enough.
+* **Form loads but Render does nothing.** Open DevTools → Network. If
+  you see `POST /cgi-bin/4kfract_cgi.lua` returning 200 OK but no
+  image, check `C:\dev\server\fractals\` — the render command
+  probably failed (OpenCL init, missing `4kfract.lua`, etc.).
+* **404 on the image.** Make sure `C:\dev\server\fractals\` is writable
+  by Apache (default Uniform Server runs as your user, so this is
+  normally fine) and that `DocumentRoot` is exactly `C:/dev/server`.
+
+---
+
+## 4. OPTION B — Apache HTTP Server (stand-alone)
+
+If you already have Apache installed elsewhere (e.g. XAMPP, WAMP, or
+a stand-alone httpd-x.x-win64 build), the configuration is almost
+identical to Uniform Server. The only difference is where `httpd.conf`
+lives:
+
+| Installation | httpd.conf path |
+|---|---|
+| Apache Haus (httpd-x.x-win64) | `C:\Apache24\conf\httpd.conf` |
+| XAMPP                         | `C:\xampp\apache\conf\httpd.conf` |
+| WampServer                    | `C:\wamp64\bin\apache\apacheX.Y.Z\conf\httpd.conf` |
+
+### 4.1 Install Apache (if you don't have it)
+
+1. Download a Windows binary from `https://www.apachehaus.com/` or
+   `https://www.apachelounge.com/download/`.
+2. Extract the zip to `C:\Apache24\`.
+3. From an **Administrator** Command Prompt, install the service:
+   ```
+   cd C:\Apache24\bin
+   httpd.exe -k install
+   ```
+4. Start it:
+   ```
+   httpd.exe -k start
+   ```
+   Open `http://localhost/` — you should see "It works!".
+
+### 4.2 Configure document root and CGI
+
+Edit `C:\Apache24\conf\httpd.conf` and apply the **same changes** as in
+section 3.3, 3.4 above:
+
+* Set `DocumentRoot` and the matching `<Directory>` block to
+  `C:/dev/server`.
+* Make sure `cgi_module`, `alias_module`, `actions_module` and
+  `mime_module` are loaded (uncomment the `LoadModule` lines).
+* Append the `ScriptAlias /cgi-bin/`, the `<Directory>` block with
+  `AddHandler lua-cgi .lua` + `Action lua-cgi "/luajit-cgi"`, and the
+  `ScriptAlias /luajit-cgi` block.
+* Create `C:\dev\server\luajit-cgi.bat` identical to section 3.4.
+
+### 4.3 Restart Apache
+
+```
+C:\Apache24\bin\httpd.exe -k restart
+```
+
+(Or, on XAMPP / WAMP, use the tray-icon controller's "Restart Apache"
+menu item.)
+
+Test the same way as 3.5: open `http://localhost/`, click through to
+the form, click **Render**.
+
+### 4.4 Troubleshooting (stand-alone Apache)
+
+* **`httpd.exe -k install` fails.** Run the command prompt as
+  **Administrator**.
+* **Port 80 in use.** Another server (IIS, Skype, etc.) is holding
+  port 80. Change `Listen 80` in httpd.conf to `Listen 8080`, restart,
+  and open `http://localhost:8080/` instead.
+* **Apache starts but `.lua` files download as text.** The
+  `AddHandler lua-cgi .lua` + `Action` directives didn't take effect.
+  Common causes: (a) `mod_actions` not loaded, (b) the `<Directory>`
+  block pointing at the wrong path, (c) you put the directives
+  outside the `<Directory cgi-bin>` block.
+* **Apache says "End of script output before headers".** Your CGI
+  script printed something before the `Content-Type:` header. Run it
+  from the command line to see the error:
+  ```
+  cd C:\dev\server
+  luajit.exe cgi-bin\4kfract_cgi.lua
+  ```
+* **Renders 500 but terminal test is fine.** Apache runs as the
+  `LocalSystem` account (or `NETWORK SERVICE`); the GPU driver or
+  OpenCL runtime may refuse to initialise in that context. Uninstall
+  the service and run Apache interactively:
+  ```
+  httpd.exe -k uninstall
+  httpd.exe
+  ```
+
+---
+
+## 5. Sanity-check checklist
+
+After setup, these four URLs must all work:
+
+| URL | Expected response |
+|---|---|
+| `http://localhost/` | Landing page with the ▶ button |
+| `http://localhost/index.html` | Same as above |
+| `http://localhost/cgi-bin/4kfract_cgi.lua` | The fractal form |
+| `http://localhost/cgi-bin/4kfract_cgi.lua?action=render` | A rendered image using defaults |
+
+If the last one works but **Render** from the form does nothing:
+
+1. Open DevTools → Network, click Render, and check the request. It
+   must be `POST /cgi-bin/4kfract_cgi.lua` with a form-data body.
+2. If the response is 200 OK but no image: look at the "Show command &
+   log" section in the returned HTML for the actual error from the
+   renderer.
+3. If the response status is weird or contains "multiple
+   Content-Length" / "header name invalid", the CGI's `Content-Type`
+   line was written in Windows text mode and became `\r\r\n\r\r\n` on
+   the wire. Make sure you are running the current CGI script
+   (which writes `"Content-Type: text/html; charset=utf-8\n\n"` — plain
+   `\n`, no explicit `\r`). Apache accepts both, but mismatched line
+   endings inside the header block will confuse it.
+
+---
+
+## 6. Optional: friendly URLs
+
+If you'd rather see `http://localhost/render` instead of the ugly
+`/cgi-bin/4kfract_cgi.lua` path, add to `httpd.conf`:
+
+```apache
+RewriteEngine On
+RewriteRule ^/render$ /cgi-bin/4kfract_cgi.lua [L,PT]
+```
+
+(And enable `LoadModule rewrite_module modules/mod_rewrite.so`.)
+
+---
+
+## 7. Using the built-in server instead
+
+You don't actually need Apache at all if you just want to play locally.
+`4kfract_server.lua` in the same folder is a stand-alone Lua HTTP + CGI
+server that needs no install:
+
+```
+cd C:\dev\server
+luajit.exe 4kfract_server.lua --verbose
+```
+
+Then open `http://127.0.0.1:8765/cgi-bin/4kfract_cgi.lua`. It's slower
+to accept connections and doesn't handle concurrent requests, but it's
+a one-line start and is ideal for testing the CGI before you spend
+time configuring Apache.

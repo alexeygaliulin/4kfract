@@ -1,0 +1,3 @@
+if exist cgi-bin\4kfract.lua set frctsrc=cgi-bin\
+luajit.exe %frctsrc%4kfract.lua "z=tan(1/atan((z/asinh(z))^2))+c" --iter 256 --double --julia --vary --cre -0.0717 --cim 0.06121 --search
+luajit.exe %frctsrc%4kfract.lua "z=(fn2(z)/(atanh(c-fn1(z)^(2/3))))^7" -iter:256 --double --julia --vary -cre:0.0717 -cim:-0.06121 --search -loop:48 --fn-loop --palette-loop -shade:ridge -cycle:128 -shade-bail:40

@@ -1,0 +1,649 @@
+JuliaCombo2 {
+init:
+  z = #pixel
+loop:
+  z = fn4(z^fn3(fn2(fn1(z)))) + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Julia Combo 2"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0.3, 0.6)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 4
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "mandel"
+  bailout = bailout
+  test = test
+}
+
+juliaComboCustom {
+init:
+  z = #pixel
+loop:
+  z = sinh(z^acos(sinh(cos(z)))) + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Julia custom combo"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0.3, 0.6)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 4
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "mandel"
+  bailout = bailout
+  test = test
+}
+
+JuliaSuperCombo {
+global:
+; This section is executed once per image. This is a good place for initializing variables and precalculating tables.
+; Variables declared here will be read-only in the rest of the coloring algorithm.
+
+init:
+  z = #pixel
+loop:
+  z11 = fn2(fn1(z))
+  z12 = fn4(fn3(z))*@seed2
+  if (@op1 == 0)
+    z1 = z11+z12
+  elseif (@op1 == 1)
+    z1 = z11-z12
+  elseif (@op1 == 2)
+    z1 = z11*z12
+  elseif (@op1 == 3)
+    z1 = z11/z12
+  else
+    z1 = z11^z12
+  endif
+
+  if (@fn5 == 0)
+    z2 = sin(z1)
+  elseif (@fn5 == 1)
+    z2 = sinh(z1)
+  elseif (@fn5 == 2)
+    z2 = asin(z1)
+  elseif (@fn5 == 3)
+    z2 = asinh(z1)
+  elseif (@fn5 == 4)
+    z2 = cos(z1)
+  elseif (@fn5 == 5)
+    z2 = cosh(z1)
+  elseif (@fn5 == 6)
+    z2 = acos(z1)
+  elseif (@fn5 == 7)
+    z2 = acosh(z1)
+  elseif (@fn5 == 8)
+    z2 = tan(z1)
+  elseif (@fn5 == 9)
+    z2 = tanh(z1)
+  elseif (@fn5 == 10)
+    z2 = atan(z1)
+  elseif (@fn5 == 11)
+    z2 = atanh(z1)
+  elseif (@fn5 == 12)
+    z2 = cotan(z1)
+  elseif (@fn5 == 13)
+    z2 = cotanh(z1)
+  elseif (@fn5 == 14)
+    z2 = sqr(z1)
+  elseif (@fn5 == 15)
+    z2 = sqrt(z1)
+  elseif (@fn5 == 16)
+    z2 = log(z1)
+  elseif (@fn5 == 17)
+    z2 = exp(z1)
+  elseif (@fn5 == 18)
+    z2 = abs(z1)
+  elseif (@fn5 == 19)
+    z2 = cabs(z1)
+  elseif (@fn5 == 20)
+    z2 = conj(z1)
+  elseif (@fn5 == 21)
+    z2 = flip(z1)
+  elseif (@fn5 == 22)
+    z2 = ident(z1)
+  elseif (@fn5 == 23)
+    z2 = recip(z1)
+  else
+    z2 = z1^3
+  endif
+  z =  z2 + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Julia super Combo"
+  maxiter = 149
+  heading
+    text = "try these functions to start : log sinh sqrt cos abs"
+  endheading
+  param seed2
+    caption = "Parameter 2"
+    default = (1, 0)
+  endparam
+  param seed
+    caption = "Parameter 1"
+    default = (0.01, 0.001)
+  endparam
+  param fn5
+    caption = "Function 5"
+    default = 0
+    enum = "sin" "sinh" "asin" "asinh" "cos" "cosh" "acos" "acosh" \
+    "tan" "tanh" "atan" "atanh" "cotan" "cotanh" "sqr" "sqrt" "log" "exp" \
+    "abs" "cabs" "conj" "flip" "ident" "recip" "cube"
+  endparam
+  param op1
+    caption = "operator"
+    default = 4
+    enum = "add" "subtract" "multiply" "divide" "power"
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 4
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "mandel"
+  bailout = bailout
+  test = test
+}
+
+gravijul_2a { ; Variation of gravijul formula
+     ; Original formula by Mark Christenson
+  bailout = imag(p3), k = real(p3)
+  z = pixel:
+  
+  u = fn2(k*fn1(z))
+  z = fn4(p1/fn3(u*u)) + p2
+  |z| < bailout
+}
+
+GraviJulCombo {
+global:
+; This section is executed once per image. This is a good place for initializing variables and precalculating tables.
+; Variables declared here will be read-only in the rest of the coloring algorithm.
+
+init:
+  z = #pixel
+loop:
+  z11 = fn1(z)
+  z12 = fn2(z)
+  if (@op1 == 0)
+    z1 = z11+z12
+  elseif (@op1 == 1)
+    z1 = z11-z12
+  elseif (@op1 == 2)
+    z1 = z11*z12
+  elseif (@op1 == 3)
+    z1 = z11/z12
+  else
+    z1 = z11^z12
+  endif
+  z = fn4(@seed2/fn3(z1*z1)) + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "GraviJul Combo"
+  maxiter = 149
+  heading
+    text = "try these functions to start : log sinh sqrt cos"
+  endheading
+  param seed2
+    caption = "Parameter 2"
+    default = (1, 0)
+  endparam
+  param seed
+    caption = "Parameter 1"
+    default = (0.01, 0.001)
+  endparam
+  param op1
+    caption = "operator"
+    default = 4
+    enum = "add" "subtract" "multiply" "divide" "power"
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 4
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "mandel"
+  bailout = bailout
+  test = test
+}
+
+; z=log(abs(z)^(1/(1+p1))/acosh(1-c)*(c+p1/(1-c)))
+
+JuliaSuperComboGravi {
+global:
+
+init:
+  z = #pixel
+  p1 = (1/(1+seed2))
+  p2 = fn4(fn3(1-seed)*(seed+p1/(1-seed)))
+loop:
+  z11 = fn2(fn1(z)^p1)
+  z12 = p2
+  if (@op1 == 0)
+    z1 = z11+z12
+  elseif (@op1 == 1)
+    z1 = z11-z12
+  elseif (@op1 == 2)
+    z1 = z11*z12
+  elseif (@op1 == 3)
+    z1 = z11/z12
+  else
+    z1 = z11^z12
+  endif
+
+  if (@fn5 == 0)
+    z2 = sin(z1)
+  elseif (@fn5 == 1)
+    z2 = sinh(z1)
+  elseif (@fn5 == 2)
+    z2 = asin(z1)
+  elseif (@fn5 == 3)
+    z2 = asinh(z1)
+  elseif (@fn5 == 4)
+    z2 = cos(z1)
+  elseif (@fn5 == 5)
+    z2 = cosh(z1)
+  elseif (@fn5 == 6)
+    z2 = acos(z1)
+  elseif (@fn5 == 7)
+    z2 = acosh(z1)
+  elseif (@fn5 == 8)
+    z2 = tan(z1)
+  elseif (@fn5 == 9)
+    z2 = tanh(z1)
+  elseif (@fn5 == 10)
+    z2 = atan(z1)
+  elseif (@fn5 == 11)
+    z2 = atanh(z1)
+  elseif (@fn5 == 12)
+    z2 = cotan(z1)
+  elseif (@fn5 == 13)
+    z2 = cotanh(z1)
+  elseif (@fn5 == 14)
+    z2 = sqr(z1)
+  elseif (@fn5 == 15)
+    z2 = sqrt(z1)
+  elseif (@fn5 == 16)
+    z2 = log(z1)
+  elseif (@fn5 == 17)
+    z2 = exp(z1)
+  elseif (@fn5 == 18)
+    z2 = abs(z1)
+  elseif (@fn5 == 19)
+    z2 = cabs(z1)
+  elseif (@fn5 == 20)
+    z2 = conj(z1)
+ elseif (@fn5 == 21)
+    z2 = flip(z1)
+  elseif (@fn5 == 22)
+    z2 = ident(z1)
+  elseif (@fn5 == 23)
+    z2 = recip(z1)
+  else
+    z2 = z1^3
+  endif
+  z =  z2 + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Julia super Combo gravi"
+  maxiter = 149
+  heading
+    text = "try these functions to start : log sinh sqrt cos abs"
+  endheading
+  param seed2
+    caption = "Parameter 2"
+    default = (1, 0)
+  endparam
+  param seed
+    caption = "Parameter 1"
+    default = (0.01, 0.001)
+  endparam
+  param fn5
+    caption = "Function 5"
+    default = 0
+    enum = "sin" "sinh" "asin" "asinh" "cos" "cosh" "acos" "acosh" \
+    "tan" "tanh" "atan" "atanh" "cotan" "cotanh" "sqr" "sqrt" "log" "exp" \
+    "abs" "cabs" "conj" "flip" "ident" "recip" "cube"
+  endparam
+  param op1
+    caption = "operator"
+    default = 4
+    enum = "add" "subtract" "multiply" "divide" "power"
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 4
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "mandel"
+  bailout = bailout
+  test = test
+}
+
+JuliaTanh {
+init:
+  z = #pixel
+loop:
+  z2=log(z); z2.r=z2.r/2.302585092994; z2.i=z2.i/2.302585092994;
+  z=cotanh(atanh(cos(asin(z)-z2))) + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "tanh Combo"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0.1, -0.85)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 4
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "julia"
+  bailout = bailout
+  test = test
+}
+
+JuliaBug {
+init:
+  z = #pixel
+loop:
+  z = 1/(cotanh(asin(tan(z)/asin(z))^2))^12 + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Bug Combo"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0.3, 0.6)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 4
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "julia"
+  bailout = bailout
+  test = test
+}
+
+JuliaInfinity {
+init:
+  z = #pixel
+loop:
+  z=log(1/(flip(tan(z)*z^3)^12)) + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Infinity"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0.3, 0.6)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 4
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "julia"
+  bailout = bailout
+  test = test
+}
+
+JuliaFrozen {
+init:
+  z = #pixel
+loop:
+  z=cosh(1/(log(asinh(asinh(z)*tan(z))^2))) + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Frozen"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0.3, 0.6)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 4
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "julia"
+  bailout = bailout
+  test = test
+}
+
+JuliaTan {
+init:
+  z = #pixel
+loop:
+  z=tan(1/atan(z/asinh(z))^2) + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Tans"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0.1, -0.8)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 4
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "julia"
+  bailout = bailout
+  test = test
+}
+
+JuliaCrest {
+init:
+  z = #pixel
+loop:
+  z=acosh(1/(z*tan(z))^2) + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Crest"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0.05, -0.9)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 4
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "julia"
+  bailout = bailout
+  test = test
+}
+
+JuliaCos {
+init:
+  z = #pixel
+loop:
+  z=(1/cos((@seed-z^1/3)^2))^5/6
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Cos"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0.05, -0.9)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 4
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "julia"
+  bailout = bailout
+  test = test
+}
