@@ -1,1 +1,0 @@
-%1luajit %2fullver.ljbc
