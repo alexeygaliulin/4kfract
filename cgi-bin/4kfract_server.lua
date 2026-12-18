@@ -161,12 +161,37 @@ do
     end
     local cgi = CFG.CGI_SCRIPT
     if not file_exists(cgi) then
-        -- Try replacing .lua extension with .ljbc
-        local cgi_ljbc = cgi:gsub("%.lua$", ".ljbc")
-        if cgi_ljbc ~= cgi and file_exists(cgi_ljbc) then
+        -- Try replacing .lua extension with .ljbc, and then -- u373 --
+        -- NEXT TO THIS SERVER SCRIPT.  In a user installation every Lua
+        -- file lives in cgi-bin/ while the web root (index.html,
+        -- fractals/, flames/) is its parent, so the server is started from
+        -- the parent as `luajit cgi-bin/4kfract_server.lua'.  The
+        -- cwd-relative default then misses by exactly one directory, and
+        -- arg[0] is the only thing that knows where the scripts are.
+        --
+        -- Order matters: a .ljbc in the CURRENT directory still wins over
+        -- a .lua next to the script, because that is what an installation
+        -- that ships bytecode beside the server has always meant.
+        -- u1064 (P-14883): `{ cgi:gsub(...) }' puts BOTH of gsub's
+        -- return values in the table -- the string AND the replacement
+        -- count -- so cands[2] was the number 0 or 1.  file_exists then
+        -- ran on a number.  The extra parentheses truncate gsub to one
+        -- value, which is what every other call in this file does.
+        local cands = { (cgi:gsub("%.lua$", ".ljbc")) }
+        local selfdir = (arg[0] or ""):match("^(.*[/\\])")
+        if selfdir then
+            local base = cgi:match("([^/\\]+)$") or cgi
+            cands[#cands + 1] = selfdir .. base
+            cands[#cands + 1] = selfdir .. base:gsub("%.lua$", ".ljbc")
+        end
+        local found
+        for _, c in ipairs(cands) do
+            if c ~= cgi and file_exists(c) then found = c; break end
+        end
+        if found then
             io.stderr:write(string.format(
-                "[server] %s not found; using precompiled %s\n", cgi, cgi_ljbc))
-            CFG.CGI_SCRIPT = cgi_ljbc
+                "[server] %s not found; using %s\n", cgi, found))
+            CFG.CGI_SCRIPT = found
         else
             io.stderr:write(string.format(
                 "[server] WARNING: CGI script not found: %s\n", cgi))
@@ -182,19 +207,43 @@ if not CFG.RENDERER then
         if f then f:close(); return true end
         return false
     end
-    if file_exists("./4kfract.lua") then
-        CFG.RENDERER = string.format('%s ./4kfract.lua', CFG.LUAJIT)
-    elseif file_exists("./4kfract.ljbc") then
-        -- Precompiled LuaJIT bytecode: run directly.  Modules (qjulia.ljbc etc.)
-        -- are found via package.path which 4kfract.lua/ljbc extends at startup
-        -- to include ./?.ljbc alongside the usual ./?.lua entries.
-        CFG.RENDERER = string.format('%s ./4kfract.ljbc', CFG.LUAJIT)
-        io.stderr:write("[server] 4kfract.lua not found; using precompiled 4kfract.ljbc\n")
+    -- u373: the same one-directory miss as the CGI above.  Candidates in
+    -- order: the current directory (.lua then .ljbc -- unchanged), then
+    -- next to this server script, which is where a cgi-bin installation
+    -- keeps every Lua file.  A path with a space in it is quoted; one
+    -- without is not, so the common case produces the SAME string this
+    -- code has always produced.
+    local function rcmd(p)
+        if p:find(" ", 1, true) then p = '"' .. p .. '"' end
+        return string.format('%s %s', CFG.LUAJIT, p)
+    end
+    local cands = { "./4kfract.lua", "./4kfract.ljbc" }
+    local selfdir = (arg[0] or ""):match("^(.*[/\\])")
+    if selfdir then
+        cands[#cands + 1] = selfdir .. "4kfract.lua"
+        cands[#cands + 1] = selfdir .. "4kfract.ljbc"
+    end
+    local pick
+    for _, c in ipairs(cands) do
+        if file_exists(c) then pick = c; break end
+    end
+    if pick then
+        CFG.RENDERER = rcmd(pick)
+        if pick ~= "./4kfract.lua" then
+            -- Say which one, and why: a .ljbc runs directly (modules
+            -- qjulia.ljbc etc. are found via the package.path that
+            -- 4kfract.lua/ljbc extends at startup to include ./?.ljbc),
+            -- and a path outside the current directory is the cgi-bin
+            -- layout being picked up rather than a missing file.
+            io.stderr:write("[server] renderer: " .. pick ..
+                            " (./4kfract.lua is not in the current directory)\n")
+        end
     else
-        -- Neither source nor binary present; keep the .lua path so the error
-        -- message from the renderer is informative (file not found).
-        CFG.RENDERER = string.format('%s ./4kfract.lua', CFG.LUAJIT)
-        io.stderr:write("[server] WARNING: 4kfract.lua not found in current directory\n")
+        -- Nothing anywhere; keep the .lua path so the error message from
+        -- the renderer is informative (file not found).
+        CFG.RENDERER = rcmd("./4kfract.lua")
+        io.stderr:write("[server] WARNING: 4kfract.lua not found in the current"
+                        .. " directory or beside 4kfract_server.lua\n")
     end
 end
 
@@ -210,9 +259,17 @@ if IS_WINDOWS then
     -- __stdcall is REQUIRED on 32-bit LuaJIT; on 64-bit it's a no-op.
     -- Load from kernel32.dll explicitly to avoid symbol-resolution
     -- flakiness on ffi.C.
-    ffi.cdef[[
+    -- u1064 (P-14884): cl.lua:628 declares the SAME symbol as
+    --   void SetEnvironmentVariableA(char *, char *);
+    -- and a second ffi.cdef of a name already declared differently is a
+    -- hard error that kills whichever module loads second -- the u996
+    -- class.  Both now go through one declaration, here, and cl.lua
+    -- requires it instead of writing its own.  pcall because another
+    -- module in the same process may legitimately have declared it
+    -- IDENTICALLY first, which is not an error worth dying over.
+    pcall(ffi.cdef, [[
     int __stdcall SetEnvironmentVariableA(const char* name, const char* value);
-    ]]
+    ]])
     local kernel32 = ffi.load("kernel32")
     set_env = function(k, v)
         kernel32.SetEnvironmentVariableA(k, v or "")
@@ -283,17 +340,57 @@ end
 
 -- Normalise a filesystem path, resolve "..", and guard against
 -- path traversal. Returns nil if the path escapes the root.
+--
+-- u1064 (P-14882) -- THE BUG THIS NOW REFUSES.  url_decode_path runs
+-- BEFORE this function (the path is decoded at request-parse time), and
+-- it decodes every %XX, `%5c' among them.  The old loop split only on
+-- `/', so a decoded backslash was an ORDINARY CHARACTER inside a
+-- segment: `..\..\..\Windows' was one segment, matched neither ".."
+-- nor ".", and was appended whole.  Demonstrated on her own tree with
+-- both functions lifted verbatim and IS_WINDOWS true:
+--
+--   /../../../Windows/win.ini           -> nil            (refused, correct)
+--   /..%2f..%2f..%2fWindows%2fwin.ini   -> nil            (refused, correct)
+--   /..%5c..%5c..%5cWindows%5cwin.ini   -> WWW_DIR\..\..\..\Windows\win.ini
+--   /a/..%5c..%5c..%5cUsers             -> WWW_DIR\a\..\..\..\Users
+--
+-- Three changes, each the answer to one way in:
+--
+--  1. BOTH separators split, on every platform.  Not `IS_WINDOWS and
+--     also backslash': the server has to be safe wherever it runs, and
+--     the pattern must not depend on the platform it is read on.  The
+--     cost is named rather than hidden -- a POSIX file whose NAME
+--     contains a literal backslash is no longer servable.  Nothing
+--     generates such a name here (the gallery builds names from the
+--     formula or flame name, outname.lua strips the rest), and no file
+--     in her tree has one.
+--  2. A `..' segment at depth 0 is refused, as before, and a final
+--     sweep asserts no `..' survived -- so a future change to the
+--     splitting cannot quietly reopen this.
+--  3. A segment that is a DRIVE LETTER (`C:') or an empty one from a
+--     UNC-style `\\server' prefix is refused rather than joined under
+--     the root, and so is a NUL byte, which would truncate the path at
+--     the C boundary and leave a different file open than the one
+--     checked.
 local function safe_join(root, rel)
-    -- Strip leading "/"; split on "/"
-    rel = rel:gsub("^/+", "")
+    if type(rel) ~= "string" then return nil end
+    if rel:find("%z") then return nil end        -- a NUL truncates at the C call
+    rel = rel:gsub("^[/\\]+", "")
     local parts = {}
-    for seg in rel:gmatch("[^/]+") do
+    for seg in rel:gmatch("[^/\\]+") do
         if seg == ".." then
             if #parts == 0 then return nil end
             parts[#parts] = nil
-        elseif seg ~= "." then
+        elseif seg == "." then                   -- drop
+        elseif seg:match("^%a:$") then
+            return nil                           -- a drive letter is not a name
+        else
             parts[#parts+1] = seg
         end
+    end
+    -- belt and braces: nothing above may have let one through
+    for i = 1, #parts do
+        if parts[i] == ".." then return nil end
     end
     local sep = IS_WINDOWS and "\\" or "/"
     if #parts == 0 then return root end
@@ -469,20 +566,59 @@ local function temp_path(suffix)
 end
 
 -- Quote a single arg for the host shell.
-local function shquote(s)
-    if s == nil then return IS_WINDOWS and '""' or "''" end
-    s = tostring(s)
-    if IS_WINDOWS then
-        s = s:gsub('(\\*)"', function(bs) return bs..bs..'\\"' end)
-        s = s:gsub('(\\+)$',  function(bs) return bs..bs end)
-        s = s:gsub("%%", "%%%%")
-        return '"' .. s .. '"'
-    else
-        return "'" .. s:gsub("'", [['\'']]) .. "'"
+--
+-- u1064 (P-14885): this was one of TEN copies, in three incompatible
+-- Windows dialects, and not one of the ten refused a CR or an LF.  The
+-- body now lives in shquote.lua; see its header for what each copy got
+-- wrong.  It returns nil and a reason for a value that cannot be put on
+-- a command line at all.  Every value this server quotes is a
+-- CONFIGURED path (CFG.LUAJIT, the CGI script, a temp file, OUT_DIR,
+-- the browser URL) rather than anything a request carries, so the
+-- never-nil contract its callers rely on is kept -- but a refusal is
+-- SAID OUT LOUD, and the token returned cannot name any file, so a
+-- command is never built from a value this process could not quote.
+-- u1064 (P-14909): this script is run BY FULL PATH from the server's
+-- working directory, which is the web root ABOVE cgi-bin/ -- so
+-- `require' must be told where this script's own modules are before the
+-- first one is asked for.  (4kfract_cgi.lua has carried the same three
+-- lines before require("example") since the formula dropdown silently
+-- fell back to its short inline list for the same reason.)
+do
+    local selfdir = (arg and arg[0] or ""):match("^(.*)[/\\]")
+    if selfdir and #selfdir > 0 then
+        package.path = selfdir .. "/?.lua;" .. package.path
     end
+end
+local SHQ = require("shquote")
+local function shquote(s)
+    local q, why = SHQ.arg(s, IS_WINDOWS)
+    if q == nil then
+        log_always("[server] refusing to quote a value: " .. tostring(why))
+        return IS_WINDOWS and '"\0"' or "'\0'"
+    end
+    return q
+end
+
+-- u212: which script a .lua URL runs.  The configured one, unless the
+-- URL names a SIBLING `<name>_cgi.lua' that exists next to it -- then
+-- that one (so flamehunt_cgi.lua runs on the same server as the form,
+-- /cgi-bin/flamehunt_cgi.lua on port 8765).  Only the `_cgi.lua' suffix
+-- and only the configured script's own folder: a URL cannot name an
+-- arbitrary Lua file to execute.
+local function cgi_script_for(path)
+    local base = path:match("([%w%-]+_cgi%.lua)$")
+    if not base then return CFG.CGI_SCRIPT end
+    local dir = CFG.CGI_SCRIPT:match("^(.*[/\\])") or ""
+    local cand = dir .. base
+    if cand ~= CFG.CGI_SCRIPT then
+        local f = io.open(cand, "rb")
+        if f then f:close(); return cand end
+    end
+    return CFG.CGI_SCRIPT
 end
 
 local function run_cgi(client, req)
+    local script = cgi_script_for(req.path)
     -- Populate the CGI environment. These variables are read by
     -- 4kfract_cgi.lua via os.getenv() in the child process.
     set_env("GATEWAY_INTERFACE", "CGI/1.1")
@@ -490,9 +626,24 @@ local function run_cgi(client, req)
     set_env("SERVER_SOFTWARE",   "4kfract_server/1.0")
     set_env("SERVER_NAME",       CFG.HOST)
     set_env("SERVER_PORT",       tostring(CFG.PORT))
-    set_env("REMOTE_ADDR",       "127.0.0.1")
+    -- u263 / P-607: this used to be the literal "127.0.0.1" for every
+    -- request, whoever connected.  4kfract_cgi.lua now decides from
+    -- REMOTE_ADDR whether it may offer a native preview window (which
+    -- blocks the renderer until a human closes it), so a constant here
+    -- would have told the CGI that a browser on another machine was
+    -- local -- the gate would have been decorative.  LuaSocket gives us
+    -- the real peer; the literal stays only as the fallback for a socket
+    -- that cannot answer, which is the conservative direction only
+    -- because this server is meant to be bound to loopback.  If you bind
+    -- it to a LAN address, the peer address is now what decides.
+    local _peer = "127.0.0.1"
+    do
+        local okP, ip = pcall(function() return (client:getpeername()) end)
+        if okP and type(ip) == "string" and ip ~= "" then _peer = ip end
+    end
+    set_env("REMOTE_ADDR",       _peer)
     set_env("SCRIPT_NAME",       req.path)
-    set_env("SCRIPT_FILENAME",   CFG.CGI_SCRIPT)
+    set_env("SCRIPT_FILENAME",   script)
     set_env("REQUEST_URI",       req.raw_path)
     set_env("REQUEST_METHOD",    req.method)
     set_env("QUERY_STRING",      req.query or "")
@@ -534,7 +685,7 @@ local function run_cgi(client, req)
     -- ENTIRE command in one extra outer pair of quotes so cmd
     -- peels them off first and only then interprets the rest.
     local cmd = string.format('%s %s < %s > %s 2>&1',
-        shquote(CFG.LUAJIT), shquote(CFG.CGI_SCRIPT),
+        shquote(CFG.LUAJIT), shquote(script),
         shquote(in_path),   shquote(out_path))
     if IS_WINDOWS then
         cmd = '"' .. cmd .. '"'
