@@ -1,0 +1,8 @@
+<!-- xf_fnformula.flame -- u502: a ONE-xform donor for --flame-xform-replace N:1:xf_fnformula.flame
+     (used by replace_xf1_fnformula.arg).  It carries its own formula
+       fnformula_formula = fn3(c2/fn2(sqr(z op1 fn1(z))) + c1)
+     (--flame-formula "..." on the command line replaces it) and the values a render WITHOUT
+     --random-par shows; --random-par re-rolls the pieces the formula uses per frame. -->
+<flame name="xf fnformula" version="JWildfire 9" size="1280 720" center="0 0" scale="200" oversample="1" filter="0" quality="50" background="0 0 0" brightness="4" gamma="4" vibrancy="1">
+  <xform weight="1" color="0.5" symmetry="0" fnformula="1" fnformula_formula="fn3(c2/fn2(sqr(z op1 fn1(z))) + c1)" fnformula_power="2" fnformula_c1_re="0.3" fnformula_c1_im="0.5" fnformula_c2_re="0.94" fnformula_c2_im="0" fnformula_fn1="tan" fnformula_op1="mul" fnformula_fn2="ident" fnformula_fn3="acosh" coefs="1 0 0 1 0 0"/>
+</flame>

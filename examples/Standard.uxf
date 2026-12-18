@@ -1,0 +1,1084 @@
+comment {
+
+  This file contains standard transformations for Ultra Fractal. Many of the
+  transformations here were written by other formula authors, as noted in the
+  comments with each formula. All formulas have been edited and simplified by
+  Frederik Slijkerman.
+  
+  These transformations are also available as objects for the common.ulb
+  framework in Standard.ulb.
+
+}
+
+
+Inverse {
+;
+; Inverts the complex plane before calculating the fractal.
+; Essentially turns the fractal "inside out".
+;
+transform:
+  if @usescreen
+    #pixel = #center + @radius / (#pixel - #center)
+  else
+    #pixel = @center + @radius / (#pixel - @center)
+  endif
+default:
+  title = "Inverse"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/inverse.html"
+  param radius
+    caption = "Radius"
+    default = 1.0
+$IFDEF VER40
+    exponential = true
+$ENDIF
+    hint = "This is the radius of the inversion circle. Larger values \
+            magnify the fractal."
+    min = 0
+  endparam
+  complex param center
+    caption = "Center"
+    default = (0, 0)
+    hint = "This is the center of the inversion circle."
+    enabled = !@usescreen
+  endparam
+  param usescreen
+    caption = "Use Screen Center"
+    default = false
+    hint = "If enabled, the Center parameter is ignored and the \
+            center set on the Location tab is used instead. \
+            Don't enable this while zooming, or the results may be \
+            confusing."
+  endparam
+}
+
+
+Aspect {
+;
+; Changes the aspect ratio of the fractal. You can use this to
+; create fractals for media with non-square pixels.
+;
+transform:
+  #pixel = #pixel * exp(flip(-#angle))
+  float ratio = #height / (#width * @ar)
+  if ratio < 1
+    #pixel = real(#pixel) * ratio + flip(imag(#pixel))
+  else
+    #pixel = real(#pixel) + flip(imag(#pixel) / ratio)
+  endif
+  #pixel = #pixel * exp(flip(#angle))
+default:
+  title = "Aspect Ratio"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/aspectratio.html"
+  param ar
+    caption = "Aspect Ratio"
+    default = 0.75
+    min = 0.1
+    max = 5
+$IFDEF VER40
+    exponential = true
+$ENDIF
+    hint = "Set this to the final media aspect ratio (height/width). \
+            The default value for computer monitors is 0.75, because \
+            the height of most monitors is 0.75 times the width."
+  endparam
+}
+
+
+3d-mapping {
+;
+; General 3D perspective mapping. This transformations wraps a
+; fractal on a 3D shape.
+;
+; The 3D transformations/formulas use the left-handed coordinate
+; system, where X points to the right, Y points up, and Z points
+; into the screen. To determine the direction of a rotation, 
+; hold your left hand such that your thumb points into the direction
+; of the axis around which the rotation takes place, and then your
+; curled fingers point into the direction of positive rotation.
+;
+; Rotation is performed first around the X axis, then around the
+; Y axis, and finally around the Z axis. Scaling must be done using
+; UF's zooming feature. Translation is performed after the rotation.
+;
+; The only shapes supported now are plane, sphere, and egg.
+;
+transform:
+  float tt = 0
+  float lambda = 0
+  float u = 0
+  float v = 0
+  float x = 0
+  float y = 0
+  float z = 0
+
+  ; Construct a line from the current pixel on the screen through 3D space.
+  ; The line is defined by (sx, sy, sz) + lambda * (dx, dy, dz) where
+  ; lambda can be any real value > 0. So the line does not extend behind
+  ; the screen.
+  
+  float sx = -@transx
+  float sy = -@transy
+  float sz = -@transz
+  float dx = real(#pixel)
+  float dy = imag(#pixel)
+  float dz = 4
+  
+  ; Convert angles from degrees to radians.
+  float angx = (@rotx * #pi) / 180
+  float angy = (@roty * #pi) / 180
+  float angz = (@rotz * #pi) / 180
+  
+  ; Rotate the line according to the (rotx, roty, rotz) angle.
+
+  ; Apply rotation around Z axis
+  tt = cos(angz) * sy - sin(angz) * sx
+  sx = cos(angz) * sx + sin(angz) * sy
+  sy = tt  
+  tt = cos(angz) * dy - sin(angz) * dx
+  dx = cos(angz) * dx + sin(angz) * dy
+  dy = tt
+  
+  ; Apply rotation around Y axis
+  tt = cos(angy) * sx - sin(angy) * sz
+  sz = cos(angy) * sz + sin(angy) * sx
+  sx = tt
+  tt = cos(angy) * dx - sin(angy) * dz
+  dz = cos(angy) * dz + sin(angy) * dx
+  dx = tt
+  
+  ; Apply rotation around X axis
+  tt = cos(angx) * sz - sin(angx) * sy
+  sy = cos(angx) * sy + sin(angx) * sz
+  sz = tt
+  tt = cos(angx) * dz - sin(angx) * dy
+  dy = cos(angx) * dy + sin(angx) * dz
+  dz = tt
+  
+  ; Now compute the intersection of the line with the shape, and return
+  ; the intersection point in #pixel (texture coordinates).
+  ; This is the only shape-dependent part.
+  
+  if @shape == 0
+    ; Plane shape.
+    ;
+    ; This equation must be solved:
+    ; [ sx ]          [ dx ]   [ u ]
+    ; [ sy ] + lambda [ dy ] = [ 0 ]
+    ; [ sz ]          [ dz ]   [ v ]
+    ; where (u,v) are the texture coordinates to return in #pixel.
+    
+    lambda = -sy / dy
+    if lambda <= 0
+      ; The line does not intersect the plane.
+      #solid = true
+    else   
+      ; Calculate intersection point.
+      u = sx + lambda * dx
+      v = sz + lambda * dz
+    endif
+    
+  elseif @shape == 1
+    ; Sphere shape (radius 0.5)
+    ;
+    ; This must be solved:
+    ; [ sx ]          [ dx ]   [ x ]
+    ; [ sy ] + lambda [ dy ] = [ y ]
+    ; [ sz ]          [ dz ]   [ z ]
+    ; and
+    ; x^2 + y^2 + z^2 = radius^2
+    
+    float a = sqr(dx) + sqr(dy) + sqr(dz)
+    float b = 2 * sx * dx + 2 * sy * dy + 2 * sz * dz
+    float c = sqr(sx) + sqr(sy) + sqr(sz) - 0.25
+    
+    float d = sqr(b) - 4 * a * c
+    
+    if d < 0
+      ; No roots exist.
+      #solid = true
+    else
+      ; One or two roots: select smallest.
+      if a > 0
+        lambda = (-b - sqrt(d)) / (2 * a)
+      else
+        lambda = (-b + sqrt(d)) / (2 * a)
+      endif
+      
+      if lambda <= 0
+        ; Intersection point is behind the screen.
+        #solid = true
+      else
+        x = sx + lambda * dx
+        y = sy + lambda * dy
+        z = sz + lambda * dz
+        
+        if z == 0
+          if x > 0
+            u = 2
+          else
+            u = -2
+          endif
+        else
+          u = (4 / #pi) * atan(x / abs(z))
+        endif
+        
+        v = (4 / #pi) * atan(y / sqrt(sqr(x) + sqr(z)))
+      endif
+    endif
+    
+  elseif @shape == 2
+    ; Egg shape (radius 0.5..0.6667)
+    ;
+    ; This must be solved:
+    ; [ sx ]          [ dx ]   [ x ]
+    ; [ sy ] + lambda [ dy ] = [ y ]
+    ; [ sz ]          [ dz ]   [ z ]
+    ; and
+    ; 1) x^2 + (6/7 * y)^2 + z^2 = radius^2
+    ; or
+    ; 2) x^2 + (24/35 * y)^2 + z^2 - radius^2
+    ;
+    ; If y > 0, equation 2 is the right one, otherwise equation 1.
+    
+    float x1 = 0
+    float y1 = 0
+    float z1 = 0
+    float x2 = 0
+    float y2 = 0
+    float z2 = 0
+    bool  solid = false
+    bool  solid1 = false
+    bool  solid2 = false
+    
+    ; First perform hit test for equation 1; store coordinates
+    ; in (x1, y1, z1)
+    
+    sy = sy * 6/7
+    dy = dy * 6/7
+    
+    float a = sqr(dx) + sqr(dy) + sqr(dz)
+    float b = 2 * sx * dx + 2 * sy * dy + 2 * sz * dz
+    float c = sqr(sx) + sqr(sy) + sqr(sz) - 0.25    
+    float d = sqr(b) - 4 * a * c
+    
+    if d < 0
+      ; No roots exist.
+      solid1 = true
+    else
+      ; One or two roots: select smallest.
+      if a > 0
+        lambda = (-b - sqrt(d)) / (2 * a)
+      else
+        lambda = (-b + sqrt(d)) / (2 * a)
+      endif
+      
+      if lambda <= 0
+        ; Intersection point is behind the screen.
+        solid1 = true
+      else
+        x1 = sx + lambda * dx
+        y1 = sy + lambda * dy
+        z1 = sz + lambda * dz        
+      endif
+    endif
+    
+    ; Now perform hit test for equation 2; store coordinates
+    ; in (x2, y2, z2)
+    
+    sy = sy * 4/5
+    dy = dy * 4/5
+    
+    float a = sqr(dx) + sqr(dy) + sqr(dz)
+    float b = 2 * sx * dx + 2 * sy * dy + 2 * sz * dz
+    float c = sqr(sx) + sqr(sy) + sqr(sz) - 0.25    
+    float d = sqr(b) - 4 * a * c
+    
+    if d < 0
+      ; No roots exist.
+      solid2 = true
+    else
+      ; One or two roots: select smallest.
+      if a > 0
+        lambda = (-b - sqrt(d)) / (2 * a)
+      else
+        lambda = (-b + sqrt(d)) / (2 * a)
+      endif
+      
+      if lambda <= 0
+        ; Intersection point is behind the screen.
+        solid2 = true
+      else
+        x2 = sx + lambda * dx
+        y2 = sy + lambda * dy
+        z2 = sz + lambda * dz        
+      endif
+    endif
+    
+    ; Now select proper coordinates (either set 1 or set 2)
+    
+    if solid1
+      if y2 < 0
+        solid = true
+      else
+        x = x2
+        y = y2
+        z = z2
+        solid = solid2
+      endif
+    else
+      if y2 > 0
+        x = x2
+        y = y2
+        z = z2
+      else
+        x = x1
+        y = y1
+        z = z1
+      endif
+    endif
+
+    #solid = solid
+          
+    if !solid
+      if z == 0
+        if x > 0
+          u = 2
+        else
+          u = -2
+        endif
+      else
+        u = (4 / #pi) * atan(x / abs(z))
+      endif
+      v = (4 / #pi) * atan(y / sqrt(sqr(x) + sqr(z)))
+    endif
+    
+  endif
+  
+  #pixel = u + flip(v)  
+  #pixel = @fraccenter + #pixel * exp(flip((@fracangle * #pi) / 180)) / @fracmagn
+
+default:
+  title = "3D Mapping"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/3dmapping.html"
+  precision = round(log(@fracmagn) / log(10))
+  
+  param shape
+    caption = "Shape"
+    enum = "Plane" "Sphere" "Egg"
+    hint = "The fractal is mapped onto this shape."
+  endparam
+  
+  param rotx
+    caption = "X Rotation"
+    default = 0.0
+    hint = "Rotation around the x-axis, in degrees. The x-axis points to \
+            the right. To determine the direction in which the rotation will \
+            take place, hold up your left hand with your thumb pointing to \
+            the right. Your (curled) fingers now indicate the direction of \
+            positive X rotation."
+  endparam
+  
+  param roty
+    caption = "Y Rotation"
+    default = 0.0
+    hint = "Rotation around the y-axis, in degrees. The y-axis points \
+            upwards. To determine the direction in which the rotation will \
+            take place, hold up your left hand with your thumb pointing \
+            upwards. Your (curled) fingers now indicate the direction of \
+            positive Y rotation."
+  endparam
+  
+  param rotz
+    caption = "Z Rotation"
+    default = 0.0
+    hint = "Rotation around the z-axis, in degrees. The z-axis points into \
+            the screen. To determine the direction in which the rotation will \
+            take place, hold up your left hand with your thumb pointing into \
+            the screen. Your (curled) fingers now indicate the direction of \
+            positive Z rotation."
+  endparam
+  
+  param transx
+    caption = "X Translation"
+    default = 0.0
+    hint = "Translation along the x-axis. The x-axis points to the right, \
+            so increasing this value will move the fractal to the right, too."
+  endparam
+  
+  param transy
+    caption = "Y Translation"
+    default = -0.5
+    hint = "Translation along the y-axis. The y-axis points upwards, \
+            so increasing this value will move the fractal upwards, too."
+  endparam
+  
+  param transz
+    caption = "Z Translation"
+    default = 2.0
+    hint = "Translation along the z-axis. The z-axis points into the screen, \
+            so increasing this value will move the fractal away."
+  endparam  
+  
+  complex param fraccenter
+    caption = "Fractal Center"
+    default = #center
+    hint = "Center of the fractal image. Use here what you would \
+            normally enter in the Location tab."
+  endparam
+  
+  float param fracmagn
+    caption = "Fractal Magnification"
+    default = #magn
+$IFDEF VER40
+    exponential = true
+$ENDIF
+    hint = "Magnification of the fractal image. Use here what you would \
+            normally enter in the Location tab."
+  endparam
+
+  float param fracangle
+    caption = "Fractal Rotation"
+    default = #angle
+    hint = "Rotation angle (in degrees) of the fractal image. Use here \
+            what you would normally enter in the Location tab."
+  endparam
+}
+
+
+Mirror {
+;
+; Mirrors a layer around any arbitrary axis. With the default
+; settings, it is reflected horizontally, so pixels originally 
+; on the left end up on the right.
+;
+; Written by Damien M. Jones.
+;
+transform:
+  float a = @angle
+  if @axis == "horizontal"
+    a = 90
+  elseif @axis == "vertical"
+    a = 0
+  endif
+  
+  complex center2 = @refcenter
+  IF (@centermove)
+    center2 = #center
+  ENDIF
+  complex r = (0,1) ^ (a / 90.0)
+  #pixel = (#pixel-center2) * r
+  #pixel = conj(#pixel)
+  #pixel = #pixel * conj(r) + center2
+  
+default:
+  title = "Mirror"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/mirror.html"
+
+  param axis
+    caption = "Reflection Axis"
+    default = 0
+    enum = "horizontal" "vertical" "arbitrary"
+    hint = "Gives the axis of reflection."
+  endparam  
+  param angle
+    caption = "Reflection Angle"
+    default = 0.0
+    hint = "This is the angle for the axis of reflection."
+    visible = @axis == "arbitrary"
+  endparam
+  complex param refcenter
+    caption = "Center"
+    default = #center
+    enabled = !@centermove
+    hint = "Sets the center of reflection. Use the eyedropper \
+            to pick it."
+  endparam
+  param centermove
+    caption = "Use Screen Center"
+    default = false
+    hint = "If set, reflection is assumed to be at the center of \
+            the window, regardless of the Reflection Center setting."
+  endparam
+}
+
+
+Kaleidoscope {
+;
+; Kaleidoscope transformation. Can be used to simulate many 
+; different kinds of symmetry.
+;
+; Written by Damien M. Jones.
+;
+transform:
+  float r2 = 0.0
+  float d = 0.0
+  complex r = (0,1) ^ (@angle/90)	; complex rotation vector
+  complex c = @symcenter		; assume symmetry center is fixed
+  IF (@centermove)			; relative symmetry center requested
+    c = #center				; symmetry center is image center
+  ENDIF
+  complex z2 = #pixel - c		; get coordinate relative to symcenter
+
+  ; convert z2 into angle and distance  
+  r2 = atan2(z2)
+  IF (r2 < 0); negative angle (we want 0 < atan < pi*2)
+    r2 = r2 + #pi * 2; rotate 360 degrees
+  ENDIF
+  d = cabs(z2)				; distance from symcenter
+
+  IF (@symorder > 0)			; Zero symmetry disables the transform.
+    ; apply symmetry
+    IF (@symreflect == 0)		; reflective
+      r2 = r2 - floor(r2*@symorder/#pi/2)*#pi*2/@symorder
+      IF (r2 > #pi/@symorder)		; upper half of the range
+        r2 = #pi*2/@symorder - r2	; reflect angle
+      ENDIF
+    ELSEIF (@symreflect == 1)		; left symmetry
+      r2 = r2 - floor(r2*@symorder/#pi/2)*#pi*2/@symorder
+    ELSEIF (@symreflect == 2)		; right symmetry
+      r2 = r2 - floor(r2*@symorder/#pi/2)*#pi*2/@symorder
+      r2 = #pi*2/@symorder - r2		; always reflect this
+    ELSEIF (@symreflect == 3)		; slice-only symmetry
+      IF (r2 > #pi*2/@symorder)		; outside of slice
+        r2 = 0				; reset angle
+	#solid = true			; this is outside now
+      ENDIF
+    ENDIF
+    #pixel = (cos(r2)*d + flip(sin(r2)*d))/r + c	; compute point
+  ENDIF
+  
+default:
+  title = "Kaleidoscope"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/kaleidoscope.html"
+
+  param symorder
+    caption = "Symmetry Order"
+    default = 8.0
+    hint = "Indicates the number of reflected components. \
+            Use 0 to temporarily disable symmetry."
+  endparam
+  param symreflect
+    caption = "Symmetry Mode"
+    default = 0
+    enum = "reflective" "left" "right" "slice only"
+    hint = "Style of symmetry.  Reflective will always be \
+            seamless; left and right may not be.  If Slice \
+	    is selected, only the section that will be \
+	    mirrored will be shown."
+  endparam
+  complex param symcenter
+    caption = "Center"
+    default = #center
+    enabled = !@centermove
+    hint = "Sets the center of symmetry.  If Use Screen \
+            Center is set, this item is ignored."
+  endparam
+  param centermove
+    caption = "Use Screen Center"
+    default = false
+    hint = "If set, symmetry will be around the center of \
+            the window, regardless of the Symmetry Center \
+	    setting."
+  endparam
+  param angle
+    caption = "Rotation angle"
+    default = 0.0
+    hint = "Sets how much to rotate the fractal (in degrees) \
+            before applying symmetry. Can be used to select \
+            a slice of the fractal."
+  endparam
+}
+
+
+Ripples {
+;
+; Adds water ripples to a fractal. Add multiple transforms 
+; for interference effects.
+;
+; Written by Damien M. Jones.
+;
+transform:
+  complex center2 = @twirlcenter
+  IF (@centermove)
+    center2 = #center
+  ENDIF
+  float d = cabs(#pixel-center2)
+  IF (d < @twirlfade)
+    IF (@twirltype == 0)	; side to side
+      #pixel = (#pixel-center2) * (0,1) ^ (cos(d*@twirlpitch*#pi) * @twirlscale * sqr(1-d/@twirlfade)) + center2
+
+    ELSEIF (@twirltype == 1)	; forward and back
+      #pixel = (#pixel-center2) * (1 - cos(d*@twirlpitch*#pi) * @twirlscale * sqr(1-d/@twirlfade)) + center2
+
+    ELSEIF (@twirltype == 2)	; in and out
+      float d2 = atan(imag(#pixel-center2)/real(#pixel-center2))
+      IF (real(d2) < 0)			; pointing to left
+        d2 = d2 + #pi			; rotate 180 degrees
+      ENDIF
+      IF (d2 < 0)			; negative angle (we want 0 < atan < pi*2)
+        d2 = d2 + #pi * 2		; rotate 360 degrees
+      ENDIF
+      #pixel = (#pixel-center2) * (1 - cos(d2*@twirlpitch) * @twirlscale * sqr(1-d/@twirlfade)) + center2
+
+    ELSEIF (@twirltype == 3)	; back and forth
+      float d2 = atan(imag(#pixel-center2)/real(#pixel-center2))
+      IF (real(d2) < 0)			; pointing to left
+        d2 = d2 + #pi			; rotate 180 degrees
+      ENDIF
+      IF (d2 < 0)			; negative angle (we want 0 < atan < pi*2)
+        d2 = d2 + #pi * 2		; rotate 360 degrees
+      ENDIF
+      #pixel = (#pixel-center2) * (0,1) ^ (cos(d2*@twirlpitch) * @twirlscale * sqr(1-d/@twirlfade)) + center2
+
+    ENDIF
+  ENDIF
+  
+default:
+  title = "Ripples"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/ripples.html"
+
+  complex param twirlcenter
+    caption = "Ripple Center"
+    default = #center
+    enabled = !@centermove
+    hint = "Sets the center of the ripples."
+  endparam
+  param centermove
+    caption = "Use Screen Center"
+    default = false
+    hint = "If set, ripples will be around the center of \
+            the window, regardless of the Ripple Center \
+            setting."
+  endparam
+  param twirlscale
+    caption = "Ripple Strength"
+    default = 0.5
+    hint = "Sets the height of the ripples."
+  endparam
+  param twirlpitch
+    caption = "Ripple Frequency"
+    default = 20.0
+    min = 0.0
+    hint = "Frequency of ripples; higher values will give \
+            more densely packed ripples."
+  endparam
+  param twirlfade
+    caption = "Ripple Fade"
+    default = 1.0
+    min = 0.00000001
+    hint = "Distance at which ripples fade."
+  endparam
+  param twirltype
+    caption = "Ripple Type"
+    default = 1
+    enum = "Side to Side" "Forward and Back" "In and Out" "Back and Forth"
+    hint = "Orientation of ripples with respect to the \
+            ripple center."
+  endparam
+}
+
+
+Twist {
+;
+; Adds a twisted spiral to the layer.
+;
+; Written by Luke Plant.
+;
+transform:
+  d = (#pixel-@center)
+  #pixel = d*exp(flip(@twist*exp(-|d|*@dec)))  + @center
+default:
+  title = "Twist"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/twist.html"
+  param center
+    caption = "Twist Center"
+    default = (0.5,0.1)
+    hint = "Center of the twisted spiral. Use the Eyedropper to set \
+            this parameter."
+  endparam
+  param twist
+    caption = "Strength"
+    default = 8.0
+    hint = "Adjusts the strength of the spiral. Larger values will \
+            create more strongly twisted spirals."
+  endparam
+  param dec
+    caption = "Decay Factor"
+    default = 10.0
+    hint = "Specifies how soon the spiral loses its strength. Larger \
+            values will create smaller spirals."
+  endparam 
+}
+
+
+Lake {
+;
+; Transforms the lower half of the layer so it appears to be
+; submerged in rippled water.
+;
+; Written by Sylvie Gallet.
+;
+transform:
+  float ang
+  float dy
+  float y
+
+  if (@use_sc)
+    centr = #center
+  else
+    centr = @wl
+  endif
+
+  if (@use_la)
+    ang = #angle
+  else
+    ang = @rot * pi / 180
+  endif
+
+  if (ang != 0)
+    #pixel = (#pixel - centr) * e^flip(-ang) + centr
+  endif
+  y = imag(#pixel)
+  if (y < imag(centr))
+    dy = imag(centr) - y
+    y = 2 * imag(centr) - y
+    y = y + @a * dy * sin (@f * dy^0.2)
+    #pixel = real(#pixel) + flip(y)
+  endif
+  if (ang != 0)
+    #pixel = (#pixel - centr) * e^flip(ang) + centr
+  endif
+
+default:
+  title = "Lake"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/lake.html"
+
+  complex param wl
+    caption = "Water level"
+    hint = "Selects the water level. Only the imaginary component is \
+            actually used. Use the eyedropper to select this easily."
+    default = #center
+    enabled = !@use_sc
+  endparam
+  param use_sc
+    caption = "Use screen center"
+    hint = "If checked, the water level is always centered on the screen, \
+            and the Center parameter is ignored."
+    default = false
+  endparam
+  float param rot
+    caption = "Rotation angle"
+    default = (#angle * 180) / #pi
+    hint = "Specifies the rotation of the water level in degrees. Use this \
+            together with the Rotation angle parameter on the Location \
+            tab to rotate the fractal instead of the water level."
+    min = -360.0
+    max = 360.0
+    enabled = !@use_la
+  endparam
+  param use_la
+    caption = "Use Location tab angle"
+    default = false
+    hint = "If checked, the rotation set on the Location tab is used \
+            instead of the Rotation angle parameter."
+  endparam
+  param a
+    caption = "Amplitude"
+    default = 0.2
+    hint = "Specifies the amplitude of the waves."
+  endparam
+  param f
+    caption = "Frequency"
+    default = 300.0
+    min = 0.0
+    hint = "Specifies the frequency of the waves."
+  endparam
+}
+
+
+GlassHemisphere {
+;
+; Glass hemisphere effect.
+;
+; Written by Luke Plant.
+;
+transform:
+  complex c = @ctr
+  if @screencenter
+    c = #center
+  endif
+  
+  complex z2 = #pixel - c
+  float x1 = 0
+  float y1 = 0
+  float beta = 0
+  float theta1 = 0
+  float x2 = 0
+
+  float x1 = cabs(z2)/@width
+  if x1 > 1
+    #pixel= #pixel
+  else
+  
+    ; refraction calcs
+    theta1 = acos(x1)
+    y1=sin(theta1)
+    beta = asin(x1/@n)
+    x2 = -y1/real(tan(theta1+beta))+ x1
+
+    ; move pixel
+    #pixel = z2/x1 * x2 + c
+  endif
+default:
+  title = "Glass Hemisphere"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/glasshemisphere.html"
+  param n
+    caption = "Refractive index"
+    default = 2.0
+    hint = "Refactive index of 'glass'"
+  endparam
+  param width
+    caption = "Width"
+    default = 1.0
+    hint = "Width of hemisphere"
+  endparam
+  complex param ctr
+    caption = "Center"
+    default = #center
+    enabled = !@screencenter
+    hint = "Center of hemisphere"
+  endparam
+  param screencenter
+    caption = "Use Screen Center"
+    default = false
+    hint = "If set, the hemisphere will be at the center of the \
+            window, regardless of the Center setting."
+  endparam
+}
+
+
+Clipping {
+;
+; Clips the fractal to regular shapes, such as rectangles and
+; circles. It's quite easy to use in combination with the eyedropper.
+;
+; Written by Damien M. Jones.
+;
+transform:
+  complex p = (0,0)
+  complex r = (0,0)
+  float re = 0.0
+  float te = 0.0
+  
+  ; determine pixel location
+  IF (@relative)			; relative coordinates
+    complex p = real(#screenpixel)/#width + flip(imag(#screenpixel)/#height)
+  ELSE					; absolute coordinates
+    complex p = #pixel
+  ENDIF
+
+  ; determine right edge
+  IF (@rotation)			; rotation is enabled
+    float re = cabs(@sciright-@scicenter)
+    complex r = conj(@sciright-@scicenter) / re
+  ELSEIF (@relative)			; relative coordinates
+    float re = abs(real(@sciright)-real(@scicenter))
+    complex r = (1,0)
+  ELSE					; rotation is disabled
+    complex r = conj(exp(flip(#angle)))
+    float re = abs(real((@sciright-@scicenter)*r))
+  ENDIF
+
+  ; determine top edge
+  float te = abs(imag((@scitop-@scicenter)*r))
+  
+  ; see if point is inside clipping shape
+  p = (p-@scicenter) * r
+
+  bool in = (@sciinside == 1)
+  IF (@scishape == 0)			; circle
+    IF (|p| < sqr(re))
+      in = !in
+    ENDIF
+  ELSEIF (@scishape == 1)		; ellipse
+    IF (sqr(real(p))/sqr(re)+sqr(imag(p))/sqr(te) < 1.0)
+      in = !in
+    ENDIF
+  ELSEIF (@scishape == 2)		; square
+    IF (abs(real(p)) < re && abs(imag(p)) < re)
+      in = !in
+    ENDIF
+  ELSEIF (@scishape == 3)		; rectangular
+    IF (abs(real(p)) < re && abs(imag(p)) < te)
+      in = !in
+    ENDIF
+  ENDIF
+  #solid = in
+
+default:
+  title = "Clipping"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/clipping.html"
+  param scicenter
+    caption = "Center"
+    default = (0,0)
+    hint = "Sets the center of clipping."
+  endparam
+  param sciright
+    caption = "Right Edge"
+    default = (1,0)
+    hint = "Sets the right edge of the clipping shape. If \
+            rotation is enabled, sets the center of the \
+	    right edge."
+  endparam
+  param scitop
+    caption = "Top Edge"
+    default = (0,-1)
+    hint = "Sets the top edge of the clipping shape. Has no \
+            effect for Circle and Square clipping shapes." 
+  endparam
+  param scishape
+    caption = "Shape"
+    default = 2
+    enum = "circle" "ellipse" "square" "rectangle"
+    hint = "Selects the clipping shape."
+  endparam
+  param rotation
+    caption = "Allow Rotation"
+    default = FALSE
+    hint = "If enabled, you can use the Right Edge setting \
+            to also select a rotation for the clipping shape."
+  endparam
+  param sciinside
+    caption = "Region"
+    default = 1
+    enum = "inside" "outside"
+  endparam
+  param relative
+    caption = "Screen-Relative"
+    default = FALSE
+    hint = "If set, all clipping coordinates are relative \
+            to the fractal window. This will leave the clipping \
+	    shape intact while zooming, but make it harder \
+	    to enter coordinates for clipping."
+  endparam
+}
+
+
+GenericTransform {
+;
+; Plug-In Transformation is a skeleton transformation that accepts
+; UserTransform objects. These are transformations that are not merely clipping
+; shapes, but actually transform the values that are passed to them. All
+; transformations in this file are implemented as UserTransform objects in
+; Standard.ulb to use with Plug-In Transformation.
+;
+; For clipping, use Generic Clipping instead.
+;
+global:
+  import "common.ulb"
+  import "Standard.ulb"
+  UserTransform t = new @transformClass(0)
+
+transform:
+  t.Init(#pixel)
+  #pixel = t.Iterate(#pixel)
+  #solid = t.IsSolid()
+
+default:
+  title = "Plug-In Transformation"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/plugintransformation.html"
+  rating = recommended
+  UserTransform param transformClass
+    caption = "Transformation"
+    default = Standard_Inverse
+  endparam
+}
+
+
+GenericClipping {
+;
+; Plug-In Clipping is a skeleton transformation that accepts ClipShape objects.
+; This allows you to use any ClipShape as a clipping transformation. By
+; default, the Clipping class from Standard.ulb is selected, which reproduces
+; the functionality in the Clipping transformation above.
+;
+global:
+  import "common.ulb"
+  import "Standard.ulb"
+  Handles h = new @handlesClass(0)
+  if @relative
+    h.setScreenRelative(1)
+  endif
+  ClipShape c = new @clippingClass(0)
+  c.setHandles(h)
+
+transform:
+  complex pz = #pixel
+
+  ; Apply the screen-relative coordinates setting.
+  if @relative
+    pz = real(#screenpixel)/#width + flip(imag(#screenpixel)/#height)
+  endif
+
+  ; Call the clipping shape object.
+  c.Init(pz)
+  c.Iterate(pz)
+  bool isSolid = c.IsSolid()
+
+  ; Invert the shape if needed.
+  if @region == "outside"
+    isSolid = !isSolid
+  endif
+
+  ; Is a handle visible at this point?
+  h.Init(#pixel)
+  h.Iterate(#pixel)
+  if h.IsSolid()
+    isSolid = !isSolid
+  endif
+  #solid = isSolid
+
+default:
+  title = "Plug-In Clipping"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/pluginclipping.html"
+  rating = recommended
+  param region
+    caption = "Clipping Region"
+    default = 1
+    enum = "inside" "outside"
+    hint = "Sets whether points inside or outside the selected shape are clipped."
+  endparam
+  param relative
+    caption = "Screen-Relative Coordinates"
+    default = false
+    hint = "If set, all clipping coordinates are relative to the fractal \
+            window, with (0,0) at the lower left corner and (1,1) at the upper \
+            right corner. This leaves the clipping shape intact while \
+            zooming, but makes it harder to enter the coordinates."
+  endparam
+  ClipShape param clippingClass
+    caption = "Clipping Shape"
+    default = Standard_Clipping
+    hint = "Selects a clipping shape to use."
+  endparam
+  heading
+    caption = "Handle options"
+    expanded = false
+  endheading
+  Handles param handlesClass
+    selectable = false
+  endparam
+}
+

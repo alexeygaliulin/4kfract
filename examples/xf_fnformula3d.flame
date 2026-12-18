@@ -1,0 +1,8 @@
+<!-- xf_fnformula3d.flame -- u508: a ONE-xform donor for --flame-xform-replace N:1:xf_fnformula3d.flame
+     (used by replace_xf1_fnformula3d.arg): xf_fnformula.flame's xform as fnformula3d -- its
+     formula (fnformula3d_formula, the same slot as fnformula_formula; --flame-formula overrides it)
+     in complex3d (re, i, j) = the point's (x, y, z), c1 and c2 with j parts.  No c3 in 3D.
+     --random-par re-rolls the pieces the formula uses, the j parts included. -->
+<flame name="xf fnformula3d" version="JWildfire 9" size="1280 720" center="0 0" scale="200" oversample="1" filter="0" quality="50" background="0 0 0" brightness="4" gamma="4" vibrancy="1">
+  <xform weight="1" color="0.5" symmetry="0" fnformula3d="1" fnformula3d_formula="fn3(c2/fn2(sqr(z op1 fn1(z))) + c1)" fnformula3d_power="2" fnformula3d_c1_re="0.3" fnformula3d_c1_im="0.5" fnformula3d_c1_j="0.35" fnformula3d_c2_re="0.94" fnformula3d_c2_im="0" fnformula3d_c2_j="-0.45" fnformula3d_fn1="tan" fnformula3d_op1="mul" fnformula3d_fn2="ident" fnformula3d_fn3="acosh" coefs="1 0 0 1 0 0"/>
+</flame>

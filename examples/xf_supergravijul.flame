@@ -1,0 +1,7 @@
+<!-- xf_supergravijul.flame -- u502: a ONE-xform donor for --flame-xform-replace N:1:xf_supergravijul.flame
+     (used by replace_xf1_supergravijul.arg).  The values are her test formula #3,
+     acosh(ident(0.94/sqr(ident(z)*tan(z)))+c) at c = 0.3+0.5i -- what a render WITHOUT
+     --random-par shows; --random-par re-rolls every one of them per frame. -->
+<flame name="xf supergravijul" version="JWildfire 9" size="1280 720" center="0 0" scale="200" oversample="1" filter="0" quality="50" background="0 0 0" brightness="4" gamma="4" vibrancy="1">
+  <xform weight="1" color="0.5" symmetry="0" supergravijul="1" supergravijul_power="2" supergravijul_c_re="0.3" supergravijul_c_im="0.5" supergravijul_c2_re="0.94" supergravijul_c2_im="0" supergravijul_fn1="ident" supergravijul_op1="mul" supergravijul_fn2="tan" supergravijul_fn3="ident" supergravijul_fn4="ident" supergravijul_fn5="acosh" coefs="1 0 0 1 0 0"/>
+</flame>

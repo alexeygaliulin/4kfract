@@ -1,0 +1,131 @@
+comment {
+
+  This file contains Ultra Fractal-style transformations to reproduce
+  some options found in Fractint: the skew and x-magnification parameters,
+  and the inversion options.
+  
+  These transformations are used by Ultra Fractal to import Fractint PAR
+  parameter files. Don't change them, or the PAR import feature might
+  not work correctly anymore. If this happens, you need to reinstall
+  Ultra Fractal.
+  
+  Written by Frederik Slijkerman.
+
+}
+
+
+SkewStretch {
+; Reproduces Fractint's skew and stretch features as found
+; on the Center-mag coordinates screen.
+transform:
+  float x = real(#pixel) - real(#center)
+  float y = imag(#pixel) - imag(#center)
+  
+  ; Undo rotation from Location tab
+  float rx = x * cos(#angle) + y * sin(#angle)
+  float ry = y * cos(#angle) - x * sin(#angle)
+  
+  rx = rx / @xmag
+  rx = rx + (ry * tan((@skew * #pi) / 180))
+  
+  ; Redo rotation and center
+  x = rx * cos(#angle) - ry * sin(#angle)
+  y = ry * cos(#angle) + rx * sin(#angle)
+  
+  #pixel = #center + x + flip(y)
+  
+default:
+  title = "Skew / Stretch"
+  
+  param skew
+    caption = "Skew Angle"
+    hint = "This is the skewing angle in degrees. The value can range \
+            from -90 to 90 degrees."
+    default = 0.0
+    min = -90
+    max = 90
+  endparam
+  
+  param xmag
+    caption = "X Magnification"
+    hint = "This is the magnification of the x-coordinates relative to \
+            the y-coordinates. Use it to stretch the image. Negative values \
+            will flip the left and right sides of the image."
+    default = 1.0
+  endparam
+}
+
+
+Inverse {
+; Reproduces the inversion options found on the Fractint y-options
+; screen.
+transform:
+  if @radius != 0
+    if @usecenter
+      c = #center
+    else
+      c = @center
+    endif
+    #pixel = #pixel - c
+    #pixel = c + #pixel * @radius / |#pixel|
+  endif
+  
+default:
+  title = "Inverse"
+  
+  param radius
+    caption = "Inversion Radius"
+    hint = "This is the radius of the inversion circle. The effect \
+            is to zoom in to or out of the image."
+    default = 1.0
+  endparam
+  
+  param center
+    caption = "Center"
+    hint = "This is the center of the inversion circle. Changing this \
+            can give amazing effects."
+    default = (0,0)
+  endparam
+  
+  param usecenter
+    caption = "Use Screen Center"
+    hint = "If set to true, the center coordinates of the image are \
+            used instead of the Center parameter. Note: zooming becomes \
+            rather counterintuitive when this option is in effect."
+    default = false
+  endparam
+}
+
+
+ViewWindow {
+transform:  
+  float factor = 1
+  if 3 * #width < 4 * #height
+    factor = (3 * #width) / (4 * #height)
+  else
+    factor = (4 * #height) / (3 * #width)
+  endif
+
+  #pixel = factor * (#pixel - #center) * exp(flip(-#angle))
+  
+  float ratio = #height / (#width * @ar)
+  if ratio < 1
+    #pixel = real(#pixel) * ratio + flip(imag(#pixel))
+  else
+    #pixel = real(#pixel) + flip(imag(#pixel) / ratio)
+  endif
+  
+  #pixel = #center + #pixel * exp(flip(#angle))
+  
+default:
+  title = "View Window Options"
+  param ar
+    caption = "Final Aspect Ratio"
+    default = 0.75
+    min = 0.1
+    max = 10
+    hint = "This is the Final Media Overall Aspect Ratio value \
+            in the View Window Options screen <v> in Fractint."
+  endparam
+}
+

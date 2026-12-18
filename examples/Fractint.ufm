@@ -1,0 +1,2638 @@
+comment {
+  
+  This file contains Ultra Fractal-style formulas for most built-in Fractint
+  fractal types. This file is used by the PAR import feature to look up the
+  fractal type referenced in the PAR file (using the type= parameter).
+  
+  These formulas are used by Ultra Fractal to import Fractint PAR parameter
+  files. Don't change them, or the PAR import feature might not work correctly
+  anymore. If this happens, you need to reinstall Ultra Fractal.
+
+  Formulas not present in this file cannot be reproduced by Ultra Fractal, as
+  far as I can see. But if you are able to create a formula file for your
+  favorite fractal type which is not available here, you can just insert it
+  and the PAR import feature will pick it automatically. There are a few
+  things you need to pay attention to:
+  
+  * The entry identifier, such as "mandel", should exactly match the Fractint
+    fractal type name. There is one exception: parentheses ( and ) must be
+    written as brackes [ and ] because they are used to specify the symmetry
+    of the formula.
+    
+  * The parameters of the formula will be automatically set, as long as they
+    appear in the same order as in the Fractint z-screen. Make sure the types
+    of the parameters match (complex and float). Some formulas use a bailout 
+    and bailouttest value: these parameters must be of type float and int
+    respectively, they must be called "@bailout" and "@test" (the captions
+    can be whatever you want, of course) and they must come after all other
+    parameters. Look at barnsleyj1 to see how to use the test parameter.
+    You must use the same order (mod, real, imag, ....).
+    
+  * The functions of the formula will be automatically set, as long as they
+    appear in the same order as in the Fractint z-screen.
+    
+  * The default maximum iterations value must be 149 instead of 150, because
+    Fractint always performs one iteration less than the value specified.
+  
+  Parts of this formula collection are based upon Builtin.frm by Chuck
+  Ebbert (76306.1226@compuserve.com), written January 14, 1993.
+  
+  Some formulas were written by Luke Plant (lp218@cam.ac.uk). This
+  is noted in the comments with each formula.
+  
+  All other formulas were written by Frederik Slijkerman.
+
+}
+
+
+barnsleyj1 {
+init:
+  z = pixel
+loop:
+  IF real(z) >= 0
+    z = (z - 1) * @start
+  ELSE
+    z = (z + 1) * @start
+  ENDIF
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Barnsley 1 (Julia)"
+  maxiter = 149
+  param start
+    caption = "Parameter"
+    default = (0.6, 1.1)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "barnsleym1"
+  bailout = bailout
+  test = test
+}
+
+    
+barnsleyj2 {
+init:
+  z = pixel
+loop:
+  IF real(z) * imag(@start) + real(@start) * imag(z) >= 0
+    z = (z - 1) * @start
+  ELSE
+    z = (z + 1) * @start
+  ENDIF
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Barnsley 2 (Julia)"
+  maxiter = 149
+  param start
+    caption = "Parameter"
+    default = (0.6, 1.1)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "barnsleym2"
+  bailout = bailout
+  test = test
+}
+
+  
+barnsleyj3 {
+init:
+  z = pixel
+loop:
+  IF real(z) > 0
+    z = sqr(z) - 1
+  ELSE
+    z = sqr(z) - 1 + @start * real(z)
+  ENDIF
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Barnsley 3 (Julia)"
+  maxiter = 149
+  param start
+    caption = "Parameter"
+    default = (0.1, 0.36)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "barnsleym3"
+  bailout = bailout
+  test = test
+}
+
+
+barnsleym1 {
+init:
+  z = pixel + @start
+loop:
+  IF real(z) >= 0
+    z = (z - 1) * pixel
+  ELSE
+    z = (z + 1) * pixel
+  ENDIF
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Barnsley 1 (Mandelbrot)"
+  maxiter = 149
+  param start
+    caption = "Perturbation"
+    default = (0, 0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "barnsleyj1"
+  start = pixel
+  bailout = bailout
+  test = test
+}
+
+
+barnsleym2 {
+init:
+  z = pixel + @start
+loop:
+  IF real(z) * imag(pixel) + real(pixel) * imag(z) >= 0
+    z = (z - 1) * pixel
+  ELSE
+    z = (z + 1) * pixel
+  ENDIF
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Barnsley 2 (Mandelbrot)"
+  maxiter = 149
+  param start
+    caption = "Perturbation"
+    default = (0, 0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "barnsleyj2"
+  start = pixel
+  bailout = bailout
+  test = test
+}
+
+
+barnsleym3 {
+init:
+  z = pixel + @start
+loop:
+  IF real(z) > 0
+    z = sqr(z) - 1
+  ELSE
+    z = sqr(z) - 1 + pixel * real(z)
+  ENDIF
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Barnsley 3 (Mandelbrot)"
+  maxiter = 149
+  param start
+    caption = "Perturbation"
+    default = (0, 0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "barnsleyj3"
+  start = pixel
+  bailout = bailout
+  test = test
+}
+
+
+cmplxmarksjul {
+init:
+  z = pixel
+loop:
+  z = (@start^(@exp - 1)) * sqr(z) + @start
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Mark's Julia (complex)"
+  maxiter = 149
+  param start
+    caption = "Parameter"
+    default = (0.1, 0.9)
+  endparam
+  param exp
+    caption = "Exponent"
+    default = (1,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "cmplxmarksmand"
+  exp = exp
+  bailout = bailout
+  test = test
+}
+
+
+cmplxmarksmand {
+init:
+  z = pixel + @start
+loop:
+  z = (pixel^(@exp - 1)) * sqr(z) + pixel
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Mark's Mandelbrot (complex)"
+  maxiter = 149
+  param start
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param exp
+    caption = "Exponent"
+    default = (1,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "cmplxmarksjul"
+  start = pixel
+  exp = exp
+  bailout = bailout
+  test = test
+}
+
+
+complexnewton {
+init:
+  z = pixel
+loop:
+  zold = z
+  z = ((p1 - 1) * z^p1 + @r) / (p1 * z ^ (p1 - 1))
+bailout:
+  |z - zold| >= 0.00001
+default:
+  title = "Newton (complex)"
+  maxiter = 149
+  param p1
+    caption = "Degree"
+    default = (3,0)
+  endparam
+  param r
+    caption = "Root"
+    default = (1,0)
+  endparam
+}
+
+
+fn[z]+fn[pix] {
+init:
+  z = pixel + @start
+loop:
+  z = fn1(z) + p1 * fn2(pixel)
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "fn(z) + fn(pix)"
+  maxiter = 149
+  magn = 0.5
+  param start
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param p1
+    caption = "Coefficient"
+    default = (1,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1.0
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sin()
+  endfunc
+  func fn2
+    caption = "Second Function"
+    default = acosh()
+  endfunc
+}
+
+
+fn[z*z] {
+init:
+  z = pixel
+loop:
+  z = fn1(sqr(z))
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "fn(z*z)"
+  magn = 0.5
+  maxiter = 149
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sin()
+  endfunc
+}
+
+
+fn*fn {
+init:
+  z = pixel
+loop:
+  z = fn1(z) * fn2(z)
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "fn * fn"
+  magn = 0.5
+  maxiter = 149
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1.0
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sin()
+  endfunc
+  func fn2
+    caption = "Second Function"
+    default = sqr()
+  endfunc
+}
+
+
+fn*z+z {
+init:
+  z = pixel
+loop:
+  z = (@first * fn1(z) + @second) * z
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "fn * z + z"
+  magn = 0.5
+  maxiter = 149
+  param first
+    caption = "First Coefficient"
+    default = (1,0)
+  endparam
+  param second
+    caption = "Second Coefficient"
+    default = (1,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1.0
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sin()
+  endfunc
+}
+
+
+fn+fn {
+init:
+  z = pixel
+loop:
+  z = p1 * fn1(z) + p2 * fn2(z)
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "fn + fn"
+  magn = 0.5
+  maxiter = 149
+  param p1
+    caption = "First Coefficient"
+    default = (1,0)
+  endparam
+  param p2
+    caption = "Second Coefficient"
+    default = (1,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1.0
+  endparam
+  func fn1
+    caption = "First Function"
+    default = acos()
+  endfunc
+  func fn2
+    caption = "Second Function"
+    default = acosh()
+  endfunc
+}
+
+
+halley {
+; Note: you may need to increase the Density value in the Outside tab
+; of the Layer Properties tool a bit to see anything. 4 seems to work
+; pretty good.
+init:
+  z = pixel
+  float zmod = |z|
+  float oldzmod = 0
+  complex relaxation = @relax_r + flip(@relax_i)
+loop:
+  IF @order == 2
+    f0 = z * (sqr(z) - 1)
+    f1 = 3 * sqr(z) - 1
+    f2 = 6 * z
+  ELSEIF @order == 3
+    z2 = sqr(z)
+    z3 = z * z2
+    f0 = z * (z3 - 1)
+    f1 = 4 * z3 - 1
+    f2 = 12 * z2
+  ELSEIF @order == 4
+    z3 = z^3
+    z4 = z * z3
+    f0 = z * (z4 - 1)
+    f1 = 5 * z4 - 1
+    f2 = 20 * z3
+  ELSEIF @order == 5
+    z4 = z^4
+    z5 = z * z^4
+    f0 = z * (z5 - 1)
+    f1 = 6 * z5 - 1
+    f2 = 30 * z4
+  ELSEIF @order == 6
+    z5 = z^2 * z^3
+    z6 = z * z5
+    f0 = z * (z6 - 1)
+    f1 = 7 * z6 - 1
+    f2 = 42 * z5
+  ELSEIF @order == 7
+    z6 = sqr(z^3)
+    z7 = z * z6
+    f0 = z * (z7 - 1)
+    f1 = 8 * z7 - 1
+    f2 = 56 * z6
+  ELSEIF @order == 8
+    z7 = z^3 * z^4
+    z8 = z * z^7
+    f0 = z * (z8 - 1)
+    f1 = 9 * z8 - 1
+    f2 = 72 * z7
+  ELSEIF @order == 9
+    z8 = sqr(z^4)
+    z9 = z * z8
+    f0 = z * (z9 - 1)
+    f1 = 10 * z9 - 1
+    f2 = 90 * z8
+  ELSE
+    z9 = z * sqr(z^4)
+    z10 = z * z9
+    f0 = z * (z10 - 1)
+    f1 = 11 * z10 - 1
+    f2 = 110 * z9
+  ENDIF
+  z = z - relaxation * f0 / (f1 - (f2 * f0 / (2 * f1)))
+  oldzmod = zmod
+  zmod = |z|
+bailout:
+  abs(zmod - oldzmod) >= @epsilon
+default:
+  title = "Halley"
+  maxiter = 149
+  param order
+    caption = "Order"
+    default = 2
+    min = 2
+    max = 10
+  endparam
+  param relax_r
+    caption = "Relaxation (real)"
+    default = 1.0
+  endparam
+  param epsilon
+    caption = "Epsilon"
+    default = 0.0001
+  endparam
+  param relax_i
+    caption = "Relaxation (imag)"
+    default = 0.0
+  endparam
+}
+
+
+hypercomplex {
+init:
+  z = zi = 0
+loop:
+  a = fn1(z - imag(zi) + flip(real(zi)))
+  b = fn1(z + imag(zi) - flip(real(zi)))
+  z = (a + b) / 2 + pixel
+  zi = (flip(real(b)) + imag(a) - imag(b) - flip(real(a))) / 2 + p1
+bailout:
+  |zi| + |z| <= @bailout
+default:
+  title = "Hypercomplex Mandelbrot"
+  maxiter = 149
+  param p1
+    caption = "(cj, ck)"
+    default = (0,0)
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sin()
+  endfunc
+switch:
+  type = "hypercomplexj"
+  seed1 = pixel
+  seed2 = p1
+  bailout = bailout
+  fn1 = fn1
+}
+
+
+hypercomplexj {
+init:
+  z = pixel
+  zi = p1
+loop:
+  a = fn1(z - imag(zi) + flip(real(zi)))
+  b = fn1(z + imag(zi) - flip(real(zi)))
+  z = (a + b) / 2 + @seed1
+  zi = (flip(real(b)) + imag(a) - imag(b) - flip(real(a))) / 2 + @seed2
+bailout:
+  |zi| + |z| <= @bailout
+default:
+  title = "Hypercomplex Julia"
+  maxiter = 149
+  param seed1 
+    caption = "(c1, ci)"
+    default = (-0.745, 0)
+  endparam
+  param seed2 
+    caption = "(cj, ck)"
+    default = (0.113, 0.05)
+  endparam
+  param p1
+    caption = "(zj, zk)"
+    default = (0,0)
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sqr()
+  endfunc
+switch:
+  type = "hypercomplex"
+  p1 = seed2
+  bailout = bailout
+  fn1 = fn1
+}
+
+
+julfn+exp {
+init:
+  z = pixel
+loop:
+  z = fn1(z) + exp(z) + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Julia fn(z) + e^z"
+  magn = 0.5
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sqr()
+  endfunc
+switch:
+  type = "manfn+exp"
+  bailout = bailout
+  test = test
+  fn1 = fn1
+}
+
+
+julfn+zsqrd {
+init:
+  z = pixel
+loop:
+  z = fn1(z) + sqr(z) + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Julia fn(z) + z^2"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sqr()
+  endfunc
+switch:
+  type = "manfn+zsqrd"
+  bailout = bailout
+  test = test
+  fn1 = fn1
+}
+
+
+julia {
+init:
+  z = #pixel
+loop:
+  z = z^2 + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Julia"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0.3, 0.6)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "mandel"
+  bailout = bailout
+  test = test
+}
+
+
+julia[fn||fn] {
+init:
+  z = pixel
+loop:
+  IF |z| < @shift
+    z = fn1(z) + @seed
+  ELSE
+    z = fn2(z) + @seed
+  ENDIF
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Julia (fn || fn)"
+  maxiter = 149
+  magn = 0.5
+  param seed
+    caption = "Parameter"
+    default = (0,0)
+  endparam
+  param shift
+    caption = "Function Shift"
+    default = 8.0
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sqr()
+  endfunc
+  func fn2
+    caption = "Second Function"
+    default = sqr()
+  endfunc
+switch:
+  type = "man[fn||fn]"
+  shift = shift
+  bailout = bailout
+  test = test
+  fn1 = fn1
+  fn2 = fn2
+}
+
+
+julia4 {
+init:
+  z = pixel
+loop:
+  z = z^4 + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Julia z^4"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0.6, 0.55)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "mandel4"
+  bailout = bailout
+  test = test
+}
+
+
+julzpower {
+init:
+  z = pixel
+loop:
+  z = z^@exp + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Julia z^n"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0.3, 0.6)
+  endparam
+  param exp
+    caption = "Exponent"
+    default = (2, 0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "manzpower"
+  exp = exp
+  bailout = bailout
+  test = test
+}
+
+
+julzzpwr {
+init:
+  z = pixel
+loop:
+  z = z^z + z^@exp + @seed
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Julia z^z + z^n"
+  maxiter = 149
+  param seed
+    caption = "Parameter"
+    default = (0.3, 0.6)
+  endparam
+  param exp
+    caption = "Exponent"
+    default = (2, 0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "manzzpwr"
+  exp = exp
+  bailout = bailout
+  test = test
+}
+
+
+lambda {
+init:
+  z = pixel
+loop:
+  z = @lambda * z * (1 - z)
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Lambda"
+  maxiter = 149
+  center = (0.5, 0)
+  param lambda
+    caption = "Parameter"
+    default = (0.85, 0.6)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "mandellambda"
+  bailout = bailout
+  test = test
+}
+
+
+lambda[fn||fn] {
+init:
+  z = pixel
+loop:
+  if |z| < @shift
+    z = @lambda * fn1(z)
+  else
+    z = @lambda * fn2(z)
+  endif
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Lambda (fn || fn)"
+  maxiter = 149
+  magn = 0.5
+  param lambda
+    caption = "Parameter"
+    default = (1, 0.1)
+  endparam
+  param shift
+    caption = "Function Shift"
+    default = 1.0
+    min = 0
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sin()
+  endfunc
+  func fn2
+    caption = "Second Function"
+    default = sqr()
+  endfunc
+switch:
+  type = "manlam[fn||fn]"
+  shift = shift
+  test = test
+  bailout = bailout
+  fn1 = fn1
+  fn2 = fn2
+}
+
+
+lambdafn {
+init:
+  z = pixel
+loop:
+  z = @lambda * fn1(z)
+bailout:
+  |z| < @bailout
+default:
+  title = "Lambda c * fn(z)"
+  maxiter = 149
+  magn = 0.5
+  param lambda
+    caption = "Parameter"
+    default = (1, 0.4)
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sin()
+  endfunc
+switch:
+  type = "mandelfn"  
+  bailout = bailout
+  fn1 = fn1
+}
+
+
+magnet1j {
+init:
+  z = pixel
+loop:
+  zold = z
+  z = sqr( (z^2 + p1 - 1) / (2*z + p1 - 2) )
+bailout:
+  |z| < @bailout && |z - zold| > 0.0001
+default:
+  title = "Magnet 1 (Julia)"
+  magn = 0.25
+  maxiter = 149
+  param p1
+    caption = "Parameter"
+    default = (0, 0)
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 100.0
+    min = 1
+  endparam
+switch:
+  type = "magnet1m"
+  bailout = bailout
+}
+
+
+magnet1m {
+init:
+  z = p1
+loop:
+  z = sqr( (z^2 + pixel - 1) / (2*z + pixel - 2) )
+bailout:
+  |z| < @bailout && |z - 1| > 0.00005
+default:
+  title = "Magnet 1 (Mandelbrot)"
+  magn = 0.5
+  maxiter = 149
+  param p1
+    caption = "Perturbation"
+    default = (0, 0)
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 100.0
+    min = 1
+  endparam
+switch:
+  type = "magnet1j"
+  p1 = pixel
+  bailout = bailout
+}
+
+
+magnet2j {
+init:
+  z = pixel
+loop:
+  zold = z
+  z = sqr( (z^3 + 3 * (p1-1) * z + (p1-1) * (p1-2))  /            \
+           (3 * z^2 + 3 * (p1-2) * z + (p1-1) * (p1-2) + 1) )
+bailout:
+  |z| < @bailout && |z - zold| > 0.000008
+default:
+  title = "Magnet 2 (Julia)"
+  magn = 0.25
+  maxiter = 149
+  param p1
+    caption = "Parameter"
+    default = (0, 0)
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 100.0
+    min = 1
+  endparam
+switch:
+  type = "magnet2m"
+  bailout = bailout
+}
+
+
+magnet2m {
+init:
+  z = p1
+loop:
+  z = sqr( (z^3 + 3 * (pixel-1) * z + (pixel-1) * (pixel-2))  /        \
+           (3 * z^2 + 3 * (pixel-2) * z + (pixel-1) * (pixel-2) + 1) )
+bailout:
+  |z| < @bailout && |z - 1| > 0.00005
+default:
+  title = "Magnet 2 (Mandelbrot)"
+  center = (1.1, 0)
+  magn = 0.77
+  maxiter = 149
+  param p1
+    caption = "Perturbation"
+    default = (0, 0)
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 100.0
+    min = 1
+  endparam
+switch:
+  type = "magnet2j"
+  bailout = bailout
+}
+
+
+mandel {
+init:
+  z = @start + #pixel
+loop:
+  z = z^2 + #pixel
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Mandelbrot"
+  maxiter = 149
+  center = (-0.5, 0)
+  param start
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "julia"
+  seed = pixel
+  bailout = bailout
+  test = test
+}
+
+
+mandel[fn||fn] {
+init:
+  z = @start + pixel
+loop:
+  IF |z| < @shift
+    z = fn1(z) + pixel
+  ELSE
+    z = fn2(z) + pixel
+  ENDIF
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Mandelbrot (fn || fn)"
+  maxiter = 149
+  magn = 0.5
+  param start
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param shift
+    caption = "Function Shift"
+    default = 0.5
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sqr()
+  endfunc
+  func fn2
+    caption = "Second Function"
+    default = sqr()
+  endfunc
+switch:
+  type = "julia[fn||fn]"
+  seed = pixel
+  shift = shift
+  bailout = bailout
+  test = test
+  fn1 = fn1
+  fn2 = fn2
+}
+
+
+mandel4 {
+init:
+  z = @start + pixel
+loop:
+  z = z^4 + pixel
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Mandelbrot z^4"
+  maxiter = 149
+  param start
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "julia4"
+  seed = pixel
+  bailout = bailout
+  test = test
+}
+
+
+mandelfn {
+init:
+  z = @start + #pixel
+loop:
+  z = #pixel * fn1(z)
+bailout:
+  |z| < @bailout
+default:
+  title = "Mandelbrot c * fn(z)"
+  maxiter = 149
+  magn = 0.25
+  param start
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sin()
+  endfunc
+switch:
+  type = "lambdafn"
+  lambda = pixel
+  bailout = bailout
+  fn1 = fn1
+}
+
+
+mandellambda {
+init:
+  z = @start + 0.5
+loop:
+  z = pixel * z * (1 - z)
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Mandelbrot Lambda"
+  maxiter = 149
+  center = (1, 0)
+  magn = 0.5
+  param start
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "lambda"
+  lambda = pixel
+  bailout = bailout
+  test = test
+}
+
+
+mandphoenix {
+init:
+  complex z = p1 + pixel
+  complex y = 0
+  complex oldz = 0
+loop:
+  oldz = z
+  if @degree >= 2
+    z = z^@degree + real(pixel) * z^(@degree - 1) + imag(pixel) * y
+  elseif @degree <= -3
+    z = z^(-@degree) + real(pixel) * z^(-@degree - 2) + imag(pixel) * y
+  else
+    z = z^2 + real(pixel) + imag(pixel) * y
+  endif
+  y = oldz
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Phoenix Mandelbrot"
+  maxiter = 149
+  param p1
+    caption = "Perturbation"
+    default = (0, 0)
+  endparam
+  param degree
+    caption = "Degree"
+    default = 0
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "phoenix"
+  p1 = pixel
+  degree = degree
+  test = test
+  bailout = bailout
+}
+
+
+mandphoenixclx {
+init:
+  complex z = p1 + pixel
+  complex y = 0
+  complex oldz = 0
+loop:
+  oldz = z
+  if @degree >= 2
+    z = z^@degree + pixel * z^(@degree - 1) + p2 * y
+  elseif @degree <= -3
+    z = z^(-@degree) + pixel * z^(-@degree - 2) + p2 * y
+  else
+    z = z^2 + pixel + p2 * y
+  endif
+  y = oldz
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Phoenix Mandelbrot (complex)"
+  maxiter = 149
+  param p1
+    caption = "Perturbation"
+    default = (0, 0)
+  endparam
+  param p2
+    caption = "Parameter 2"
+    default = (0.5, 0)
+  endparam
+  param degree
+    caption = "Degree"
+    default = 0
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "phoenixcplx"
+  p1 = pixel
+  degree = degree
+  test = test
+  bailout = bailout
+}
+
+
+manfn+exp {
+init:
+  z = @start + pixel
+loop:
+  z = fn1(z) + exp(z) + pixel
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Mandelbrot fn(z) + e^z"
+  maxiter = 149
+  magn = 0.25
+  param start
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sqr()
+  endfunc
+switch:
+  type = "julfn+exp"
+  seed = pixel
+  bailout = bailout
+  test = test
+  fn1 = fn1
+}
+
+
+manfn+zsqrd {
+init:
+  z = @start + pixel
+loop:
+  z = fn1(z) + sqr(z) + pixel
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Mandelbrot fn(z) + z^2"
+  maxiter = 149
+  center = (-0.5, 0)
+  param start
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sqr()
+  endfunc
+switch:
+  type = "julfn+zsqrd"
+  seed = pixel
+  bailout = bailout
+  test = test
+  fn1 = fn1
+}
+
+
+manlam[fn||fn] {
+init:
+  z = pixel + p1
+loop:
+  if |z| < @shift
+    z = pixel * fn1(z)
+  else
+    z = pixel * fn2(z)
+  endif
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Lambda Mandelbrot (fn || fn)"
+  maxiter = 149
+  magn = 0.5
+  param p1
+    caption = "Perturbation"
+    default = (0, 0)
+  endparam
+  param shift
+    caption = "Function Shift"
+    default = 10.0
+    min = 0
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sin()
+  endfunc
+  func fn2
+    caption = "Second Function"
+    default = sqr()
+  endfunc
+switch:
+  type = "lambda[fn||fn]"
+  lambda = pixel
+  shift = shift
+  test = test
+  bailout = bailout
+  fn1 = fn1
+  fn2 = fn2
+}
+
+
+manowar {
+init:
+  complex z = p1 + pixel
+  complex z1 = pixel
+  complex oldz = z
+loop:
+  oldz = z
+  z = z^2 + z1 + pixel
+  z1 = oldz
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Manowar"
+  maxiter = 149
+  param p1
+    caption = "Perturbation"
+    default = (0, 0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "manowarj"
+  p1 = pixel
+  test = test
+  bailout = bailout
+}
+
+
+manzpower {
+init:
+  z = @start + pixel
+loop:
+  z = z^@exp + pixel
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Mandelbrot z^n"
+  maxiter = 149
+  param start
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param exp
+    caption = "Exponent"
+    default = (2, 0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "julzpower"
+  seed = pixel
+  exp = exp
+  bailout = bailout
+  test = test
+}
+
+
+manzzpwr {
+init:
+  z = @start + pixel
+loop:
+  z = z^z + z^@exp + pixel
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Mandelbrot z^z + z^n"
+  maxiter = 149
+  param start
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param exp
+    caption = "Exponent"
+    default = (2, 0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+switch:
+  type = "julzzpwr"
+  seed = pixel
+  exp = exp
+  bailout = bailout
+  test = test
+}
+
+
+marksjulia {
+init:
+  z = pixel
+loop:
+  z = (@start^(@exp - 1)) * sqr(z) + @start
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Mark's Julia"
+  maxiter = 149
+  param start
+    caption = "Parameter"
+    default = (0.1, 0.9)
+  endparam
+  param exp
+    caption = "Exponent"
+    default = 1.0
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "marksmandel"
+  exp = exp
+  bailout = bailout
+  test = test
+}
+
+
+marksmandel {
+init:
+  z = pixel + @start
+loop:
+  z = (pixel^(@exp - 1)) * sqr(z) + pixel
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Mark's Mandelbrot"
+  maxiter = 149
+  param start
+    caption = "Perturbation"
+    default = (0, 0)
+  endparam
+  param exp
+    caption = "Exponent"
+    default = 1.0
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "marksjulia"
+  start = pixel
+  exp = exp
+  bailout = bailout
+  test = test
+}
+
+
+marksmandelpwr {
+init:
+  z = pixel + @start
+  c = z ^ (z - 1)
+loop:
+  z = c * fn1(z) + pixel
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Mark's Mandelbrot (power)"
+  center = (-0.5, 0)
+  maxiter = 149
+  param start
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sin()
+  endfunc
+}
+
+
+newton {
+init:
+  z = pixel
+loop:
+  zold = z
+  z = ((p1 - 1) * z^p1 + @r) / (p1 * z ^ (p1 - 1))
+bailout:
+  |z - zold| >= 0.00001
+default:
+  title = "Newton"
+  maxiter = 149
+  param p1
+    caption = "Degree"
+    default = 3.0
+    min = 2
+  endparam
+}
+
+
+phoenix {
+; Parameters 1 and 2 have been merged into one complex parameter
+; because switching would not be possible otherwise.
+init:
+  complex z = pixel  
+  complex y = 0
+  complex oldz = 0
+loop:
+  oldz = z
+  if @degree >= 2
+    z = z^@degree + real(p1) * z^(@degree - 1) + imag(p1) * y
+  elseif @degree <= -3
+    z = z^(-@degree) + real(p1) * z^(-@degree - 2) + imag(p1) * y
+  else
+    z = z^2 + real(p1) + imag(p1) * y
+  endif
+  y = oldz
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Phoenix"
+  maxiter = 149
+  param p1
+    caption = "Parameter"
+    default = (0.56667, -0.5)
+  endparam
+  param degree
+    caption = "Degree"
+    default = 0
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "mandphoenix"
+  degree = degree
+  test = test
+  bailout = bailout
+}
+
+
+phoenixcplx {
+init:
+  complex z = pixel  
+  complex y = 0
+  complex oldz = 0
+loop:
+  oldz = z
+  if @degree >= 2
+    z = z^@degree + p1 * z^(@degree - 1) + p2 * y
+  elseif @degree <= -3
+    z = z^(-@degree) + p1 * z^(-@degree - 2) + p2 * y
+  else
+    z = z^2 + p1 + p2 * y
+  endif
+  y = oldz
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Phoenix (complex)"
+  maxiter = 149
+  param p1
+    caption = "Parameter 1"
+    default = (0.2, 0)
+  endparam
+  param p2
+    caption = "Parameter 2"
+    default = (0.3, 0)
+  endparam
+  param degree
+    caption = "Degree"
+    default = 0
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "mandphoenixclx"
+  degree = degree
+  test = test
+  bailout = bailout
+}
+
+
+popcornjul {
+; Written by Luke Plant
+; Modified by Frederik Slijkerman
+init:
+  float x = real(pixel)
+  float y = imag(pixel)
+  float h = @step
+  float temp = 0
+  
+loop:
+  temp=x
+  x=x-h*sin(y+tan(3*y))
+  y=y-h*sin(temp+tan(3*temp))
+  z = x+flip(y)
+  
+bailout:
+  |z| <= @bailout
+  
+default:
+  title = "Popcorn Julia"
+  maxiter = 149
+  magn = 0.66666666666666
+  param step
+    caption = "Step size"
+    default = 0.05
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+}
+
+
+quat {
+; Written by Luke Plant
+; Modified by Frederik Slijkerman
+; quaternion mandelbrot
+init:
+  z = (0,0)
+  z3 = (0,0) ;temp  of z
+  z2 = (0,0)
+  c1 = pixel
+  c2 = @cjk
+  
+  ; Somehow in Fractint the quat type uses one more iteration.
+  ; This is a rather inelegant way to fix this, but it works -FS.
+  bool first = true
+
+loop:
+  if first
+    first = false
+  else
+    z3 = sqr(z) - sqr(real(z2)) - sqr(imag(z2)) + c1
+    z2 = 2*real(z)*real(z2) + flip(2*real(z)*imag(z2)) +c2
+    z = z3
+  endif
+
+bailout:
+  (|z| + |z2|) < @bailout
+
+default:
+  title = "Quaternion Mandelbrot Set"
+  maxiter = 149
+  param notused
+    caption = "notused"
+    default = (0,0)
+  endparam
+  param cjk
+    caption = "(cj, ck)"
+    default = (0,0)
+  endparam
+  param bailout
+    caption = "Bailout"
+    default = 64.0
+    min = 1
+  endparam
+
+switch:
+  type = "quatjul"
+  c1i = pixel
+  cjk = cjk
+  bailout = bailout
+}
+
+
+quatjul {
+; Written by Luke Plant
+; Modified by Frederik Slijkerman
+; quaternion julia
+init:
+  z = pixel
+  z2 = @zjk
+  z3 = (0,0) ;temp  of z
+  c1 = @c1i
+  c2 = @cjk
+
+  ; Somehow in Fractint the quat type uses one more iteration.
+  ; This is a rather inelegant way to fix this, but it works -FS.
+  bool first = true
+
+loop:
+  if first 
+    first = false
+  else
+    z3 = sqr(z) - sqr(real(z2)) - sqr(imag(z2)) + c1
+    z2 = 2*real(z)*real(z2) + flip(2*real(z)*imag(z2)) +c2
+    z = z3
+  endif
+
+bailout:
+  (|z| + |z2|) < @bailout
+
+default:
+  title = "Quaternion Julia Set"
+  maxiter = 149
+  param c1i
+    caption = "(c1, ci)"
+    default = (-0.745, 0)
+  endparam
+  param cjk
+    caption = "(cj, ck)"
+    default = (0.113, 0.05)
+  endparam
+  param zjk
+    caption = "(zj, zk)"
+    default = (0,0)
+  endparam
+  param bailout
+    caption = "Bailout"
+    default = 64.0
+    min = 1
+  endparam
+
+switch:
+  type = "quat"
+  bailout = bailout
+}
+
+
+sierpinski {
+; Written by Luke Plant
+; Modified by Frederik Slijkerman
+init:
+  complex z = pixel
+
+loop:
+  IF (imag(z)>0.5)
+    z = 2*real(z) + flip(2*imag(z)-1)
+  ELSEIF (real(z)>0.5)
+    z = 2*real(z)-1 + flip(2*imag(z))
+  ELSE
+    z = 2*real(z) + flip(2*imag(z))
+  ENDIF
+
+bailout:
+  |z| < @bailout
+
+default:
+  title = "Sierpinksi Triangle"
+  center = (0.4, 0.4)
+  magn = 1.1538
+  maxiter = 149
+  param bailout
+    caption = "Bailout value"
+    default = 127
+    min = 1
+  endparam
+}
+
+
+spider {
+init:
+  z = pixel + p1 
+  c = pixel
+loop:
+  z = sqr(z) + c
+  c = z + c/2
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Spider"
+  param p1
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam    
+}
+
+
+sqr[1/fn] {
+; Written by Luke Plant
+; Modified by Frederik Slijkerman
+init:
+  complex z = pixel
+
+loop:
+  z = sqr(1/fn1(z))
+
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                        \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                               \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                               \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||  \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||  \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||         \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+  
+default:
+  title = "Sqr(1/fn(z))"
+  center = (0,0)
+  magn = 0.5
+  maxiter = 149
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sin ()
+  endfunc
+}
+
+
+sqr[fn] {
+; Written by Luke Plant
+; Modified by Frederik Slijkerman
+init:
+  complex z = pixel
+
+loop:
+  z = sqr(fn1(z))
+
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                        \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                               \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                               \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||  \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||  \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||         \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+  
+default:
+  title = "Sqr(fn(z))"
+  center = (0,0)
+  magn = 0.5
+  maxiter = 149
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 64.0
+    min = 1
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sin ()
+  endfunc
+}
+
+
+tetrate {
+; Written by Luke Plant
+; Modified by Frederik Slijkerman
+init:
+  complex z = #pixel + p1
+
+loop:
+  z = #pixel^z
+
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                        \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                               \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                               \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||  \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||  \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||         \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+  
+default:
+  title = "Tetrate"
+  maxiter = 149
+  param p1
+    caption = "Peturbation"
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 4.0
+    min = 1
+  endparam
+}
+
+
+tim's_error {
+init:
+  z = pixel + @start
+  c = z ^ (z - 1)
+loop:
+  tmp = fn1(z)
+  tmp = real(tmp) * real(c) - imag(tmp) * imag(c) + flip(real(tmp) * imag(c) - imag(tmp) * real(c))
+  z = tmp + pixel
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Tim's Error"
+  center = (0.7, 0)
+  magn = 0.6
+  maxiter = 149
+  param start
+    caption = "Perturbation"
+    default = (0,0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+  func fn1
+    caption = "First Function"
+    default = sqr()
+  endfunc
+}
+
+
+unity {
+init:
+  float ddelmin = 2 / (#magn * #width)
+  float x = 0
+  float y = 0
+  float one = 0
+  z = pixel
+  
+loop:
+  x = real(z)
+  y = imag(z)
+  one = |z|
+  y = (2 - one) * x
+  x = (2 - one) * y
+  z = x + flip(y)
+  
+bailout:
+  (one <= 2.0) && (abs(one - 1) >= ddelmin)
+
+default:
+  title = "Unity"
+  maxiter = 149
+}
+
+
+volterra-lotka {
+; Written by Luke Plant
+; Modified by Frederik Slijkerman
+init:
+  float x = real(pixel)
+  float y = imag(pixel)
+  float f = 0.0
+  float g = 0.0
+  float x2 = 0.0
+  float y2 = 0.0
+  z = pixel
+
+loop:
+  f = x - x * y
+  g = -y + x * y
+  x2 = x + @p * f
+  y2 = y + @p * g 
+  x = x + @h/2 * (f + ( x2 - x2*y2))
+  y = y + @h/2 * (g + (-y2 + x2*y2))
+  z = x + flip(y)
+
+bailout:
+  |z| < @bailout
+
+default:
+  title = "Volterra-Lotka"
+  maxiter = 149
+  center = (3.0,2.25)
+  magn = 0.666666666666
+  param h
+    caption = "Parameter h"
+    default = 0.739
+    min = 0
+    max = 1
+  endparam
+  param p
+    caption = "Parameter p"
+    default = 0.739
+    min = 0
+    max = 1
+  endparam
+  param bailout
+    caption = "Bailout value"
+    default = 256.0
+    min = 1
+  endparam
+}
+
+manowarj {
+init:
+  complex z = pixel
+  complex z1 = pixel
+  complex oldz = z
+loop:
+  oldz = z
+  z = z^2 + z1 + p1
+  z1 = oldz
+bailout:
+  (@test == 0 && |z| <= @bailout) ||                                         \
+  (@test == 1 && sqr(real(z)) <= @bailout) ||                                \
+  (@test == 2 && sqr(imag(z)) <= @bailout) ||                                \
+  (@test == 3 && (sqr(real(z)) <= @bailout && sqr(imag(z)) < @bailout)) ||   \
+  (@test == 4 && (sqr(real(z)) <= @bailout || sqr(imag(z)) < @bailout)) ||   \
+  (@test == 5 && (sqr(abs(real(z)) + abs(imag(z))) <= @bailout)) ||          \
+  (@test == 6 && (sqr(real(z) + imag(z)) <= @bailout))
+default:
+  title = "Manowar Julia"
+  center = (-0.5, 0)
+  maxiter = 149
+  param p1
+    caption = "Parameter"
+    default = (0, 0)
+  endparam
+  param test
+    caption = "Bailout Test"
+    default = 0
+    enum = "mod" "real" "imag" "or" "and" "manh" "manr"
+  endparam
+  param bailout 
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+  endparam
+switch:
+  type = "manowar"
+  test = test
+  bailout = bailout
+}

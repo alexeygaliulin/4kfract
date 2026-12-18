@@ -1,0 +1,398 @@
+AlienWaves {
+fractal:
+  title="Alien Waves" width=1515 height=743 layers=1
+  credits="pgmatg;8/28/2026"
+layer:
+  caption="Background" opacity=100 transparent=yes
+mapping:
+  center=-0.5/0 magn=1
+formula:
+  maxiter=250 filename="Standard.ufm" entry="Mandelbrot" p_start=0/0
+  p_power=2/0 p_bailout=128
+inside:
+  transfer=none
+outside:
+  transfer=linear filename="tma.ucl" entry="kcc/tm-PlaneCurveTrapsII"
+  p_trapsVersion=190 p_trapType="Alien Waves" p_light=yes
+  p_trapMode="First Iteration" p_offset=0/0 p_size=1 p_width=0.1
+  p_borderWidth=0 p_rotation=0 p_ratio=1 p_skip=0 p_skip2=100000
+  p_trapalliterations=no p_trapskip=3 p_trapiter=3 p_ipattern=0
+  p_reverse=no p_follow=yes p_shapeAdjust1=1 p_shapeAdjust2=1
+  p_shapeAdjust3=1 p_shapeAdjust4=1 p_shapeAdjust5=1 p_shapeAdjust6=1
+  p_shapeAdjust7=1 p_shapeAdjust8=1 p_shapeAdjust9=1 p_shapeAdjust10=1
+  p_shapeAdjust11=1 p_shapeAdjust12=1 p_distort=0 p_distort2=0
+  f_fn1=abs f_fn2=ident f_fn3=ident f_fn4=ident f_fn5=ident
+  f_fn6=ident f_fn7=ident f_fn8=ident f_fn9=ident f_fn10=ident
+  f_fn11=ident p_adv=yes p_trp=yes p_zt1=0/0 p_zt2=1/0 p_zt3=1/0
+  p_dist=no f_thisfn=ident f_thatfn=ident p_zp1=0/0 p_zp2=1/0
+  p_zp3=1/0 f_xfunc=ident f_yfunc=ident p_x1=0/0 p_y1=0/0 p_x2=1/0
+  p_y2=1/0 p_x3=1/0 p_y3=1/0 p_varType=Normal f_varFn=ident p_xb1=0/0
+  p_xb2=1/0 p_xb3=1/0 p_opadd=None f_nufuncxtx=sin f_nufuncxty=sin
+  p_nuflav=no p_xtra1x=0/0 p_xtra1y=0/0 p_xtra2x=1/0 p_xtra2y=1/0
+  p_xtra3x=1/0 p_xtra3y=1/0 p_showm=no p_tha2=no p_change=1
+  p_mmode="z+|z|" p_zchange1="|z|" p_mmode2="z+|z|" p_zchange2="|z|"
+  p_mmode3="z+|z|" p_zchange3="|z|" p_exp1=1/0 p_exp3=1/0 p_exp2=1/0
+  p_exp4=1/0 p_exp5=1/0 p_exp6=1/0 p_tw=0/0 p_tw2=0/0 p_tw3=0/0
+  p_tw4=0/0 p_tw5=0/0 p_tw6=0/0 p_op=+ f_nufunc=ident f_nufunc2=ident
+  f_nufunc3=ident f_nufunc4=ident f_nufunc5=zero f_nufunc6=zero
+  p_colorPreset="Showtime 8" p_customize=no p_colorMode=Normal
+  p_luminanceUpper=0.6 p_luminanceLower=0.1 p_colorRanges=8
+  p_numRanges=8 p_colorsPerRange=30 p_perturbRanges=None
+  p_rangeOrder=12345678 p_colorMax1=4294901971 p_colorMin1=4285005888
+  p_colorMax2=4294901760 p_colorMin2=4284219392 p_colorMax3=4294931968
+  p_colorMin3=4284752896 p_colorMax4=4294967040 p_colorMin4=4284235008
+  p_colorMax5=4278255415 p_colorMin5=4278210048 p_colorMax6=4278255615
+  p_colorMin6=4278208330 p_colorMax7=4278213375 p_colorMin7=4278190182
+  p_colorMax8=4289659135 p_colorMin8=4281925718
+  p_customMax9=4294901894 p_customMin9=4285136951
+  p_customMax10=4294915584 p_customMin10=4284355072
+  p_customMax11=4294941952 p_customMin11=4284098560
+  p_customMax12=4293263104 p_customMin12=4282663936
+  p_customMax13=4278255496 p_customMin13=4278207006
+  p_customMax14=4278244607 p_customMin14=4278204754
+  p_customMax15=4284239359 p_customMin15=4280025182
+  p_customMax16=4291887359 p_customMin16=4282712146
+  p_customMax17=4294902015 p_customMin17=4283695188
+  p_customMax18=4294910808 p_customMin18=4284219423
+  p_customMax19=4294923520 p_customMin19=4284226048
+  p_customMax20=4294953728 p_customMin20=4283577856
+  p_customMax21=4290772736 p_customMin21=4280303616
+  p_customMax22=4278255563 p_customMin22=4278206000
+  p_customMax23=4278229503 p_customMin23=4278199656
+  p_customMax24=4286792703 p_customMin24=4281925744
+  p_defaultMax1=4289487100 p_defaultMin1=4282908752
+  p_defaultMax2=4294705324 p_defaultMin2=4284481568
+  p_defaultMax3=4294713376 p_defaultMin3=4284481536
+  p_defaultMax4=4294737920 p_defaultMin4=4288679936
+  p_defaultMax5=4294769664 p_defaultMin5=4288167936
+  p_defaultMax6=4278254720 p_defaultMin6=4278202384
+  p_defaultMax7=4278254844 p_defaultMin7=4278202416
+  p_defaultMax8=4282401020 p_defaultMin8=4278190176
+  p_default12Max1=4294923773 p_default12Min1=4284612684
+  p_default12Max2=4294705295 p_default12Min2=4284612662
+  p_default12Max3=4294909984 p_default12Min3=4284481536
+  p_default12Max4=4294926592 p_default12Min4=4285012736
+  p_default12Max5=4294949632 p_default12Min5=4285412864
+  p_default12Max6=4294965248 p_default12Min6=4284890118
+  p_default12Max7=4278255418 p_default12Min7=4278209536
+  p_default12Max8=4278255565 p_default12Min8=4278212928
+  p_default12Max9=4278239999 p_default12Min9=4278210652
+  p_default12Max10=4280511999 p_default12Min10=4278191206
+  p_default12Max11=4287968767 p_default12Min11=4281663584
+  p_default12Max12=4290969852 p_default12Min12=4281991252
+  p_default16Max1=4294909810 p_default16Min1=4284350504
+  p_default16Max2=4294901760 p_default16Min2=4284219392
+  p_default16Max3=4294921728 p_default16Min3=4283964160
+  p_default16Max4=4294929920 p_default16Min4=4284096000
+  p_default16Max5=4294949663 p_default16Min5=4283966976
+  p_default16Max6=4294967040 p_default16Min6=4284496128
+  p_default16Max7=4289396517 p_default16Min7=4280894464
+  p_default16Max8=4278255454 p_default16Min8=4278205952
+  p_default16Max9=4278251211 p_default16Min9=4278206518
+  p_default16Max10=4278953727 p_default16Min10=4278199886
+  p_default16Max11=4278207743 p_default16Min11=4278195288
+  p_default16Max12=4284678399 p_default16Min12=4281270366
+  p_default16Max13=4287693055 p_default16Min13=4282712166
+  p_default16Max14=4292673791 p_default16Min14=4283826276
+  p_default16Max15=4294902015 p_default16Min15=4284088395
+  p_default16Max16=4294901900 p_default16Min16=4284481596
+  p_default24Max1=4294901971 p_default24Min1=4285005888
+  p_default24Max2=4294901894 p_default24Min2=4285136951
+  p_default24Max3=4294910808 p_default24Min3=4284219423
+  p_default24Max4=4294901760 p_default24Min4=4284219392
+  p_default24Max5=4294915584 p_default24Min5=4284226048
+  p_default24Max6=4294923520 p_default24Min6=4284488448
+  p_default24Max7=4294931968 p_default24Min7=4284753408
+  p_default24Max8=4294941952 p_default24Min8=4284098560
+  p_default24Max9=4294953728 p_default24Min9=4283577856
+  p_default24Max10=4294967040 p_default24Min10=4284235008
+  p_default24Max11=4293263104 p_default24Min11=4282663936
+  p_default24Max12=4290772736 p_default24Min12=4280303616
+  p_default24Max13=4278255415 p_default24Min13=4278210048
+  p_default24Max14=4278255496 p_default24Min14=4278207006
+  p_default24Max15=4278255563 p_default24Min15=4278206000
+  p_default24Max16=4278255615 p_default24Min16=4278208330
+  p_default24Max17=4278244607 p_default24Min17=4278204754
+  p_default24Max18=4278229503 p_default24Min18=4278199656
+  p_default24Max19=4278213375 p_default24Min19=4278190182
+  p_default24Max20=4284239359 p_default24Min20=4280025182
+  p_default24Max21=4286792703 p_default24Min21=4281925744
+  p_default24Max22=4289659135 p_default24Min22=4281925718
+  p_default24Max23=4291887359 p_default24Min23=4282384460
+  p_default24Max24=4294902015 p_default24Min24=4283695188
+  p_colorWheel12Max1=4287526399 p_colorWheel12Min1=4281598052
+  p_colorWheel12Max2=4292872703 p_colorWheel12Min2=4283826260
+  p_colorWheel12Max3=4294909984 p_colorWheel12Min3=4284219392
+  p_colorWheel12Max4=4294747904 p_colorWheel12Min4=4284429824
+  p_colorWheel12Max5=4290707200 p_colorWheel12Min5=4282340352
+  p_colorWheel12Max6=4278249429 p_colorWheel12Min6=4278468158
+  p_colorWheel12Max7=4290124799 p_colorWheel12Min7=4281663580
+  p_colorWheel12Max8=4294910354 p_colorWheel12Min8=4283433013
+  p_colorWheel12Max9=4294929920 p_colorWheel12Min9=4284815637
+  p_colorWheel12Max10=4294963456 p_colorWheel12Min10=4283974912
+  p_colorWheel12Max11=4278253671 p_colorWheel12Min11=4278211343
+  p_colorWheel12Max12=4279990271 p_colorWheel12Min12=4278198108
+  p_alhambra8Max1=4279230207 p_alhambra8Min1=4278201140
+  p_alhambra8Max2=4294954059 p_alhambra8Min2=4284234240
+  p_alhambra8Max3=4290550015 p_alhambra8Min3=4280877126
+  p_alhambra8Max4=4294941549 p_alhambra8Min4=4284425230
+  p_alhambra8Max5=4286166271 p_alhambra8Min5=4278202203
+  p_alhambra8Max6=4294935422 p_alhambra8Min6=4285010944
+  p_alhambra8Max7=4280418268 p_alhambra8Min7=4278207281
+  p_alhambra8Max8=4294947165 p_alhambra8Min8=4284754944
+  p_belvedere8Max1=4294967295 p_belvedere8Min1=4284243066
+  p_belvedere8Max2=4294967295 p_belvedere8Min2=4284243066
+  p_belvedere8Max3=4286302718 p_belvedere8Min3=4278201668
+  p_belvedere8Max4=4294960640 p_belvedere8Min4=4288814080
+  p_belvedere8Max5=4294960640 p_belvedere8Min5=4288814080
+  p_belvedere8Max6=4278255577 p_belvedere8Min6=4278203950
+  p_belvedere8Max7=4294906950 p_belvedere8Min7=4284743680
+  p_belvedere8Max8=4284437759 p_belvedere8Min8=4278190169
+  p_bouquet8Max1=4278255491 p_bouquet8Min1=4278211584
+  p_bouquet8Max2=4281663430 p_bouquet8Min2=4278211132
+  p_bouquet8Max3=4278252799 p_bouquet8Min3=4278206538
+  p_bouquet8Max4=4290030079 p_bouquet8Min4=4280814656
+  p_bouquet8Max5=4294677734 p_bouquet8Min5=4284748867
+  p_bouquet8Max6=4294927756 p_bouquet8Min6=4283698944
+  p_bouquet8Max7=4294940015 p_bouquet8Min7=4283245568
+  p_bouquet8Max8=4294966397 p_bouquet8Min8=4284432640
+  p_colorSwitch8Max1=4294910260 p_colorSwitch8Min1=4284088320
+  p_colorSwitch8Max2=4282222847 p_colorSwitch8Min2=4278190162
+  p_colorSwitch8Max3=4278255404 p_colorSwitch8Min3=4278208007
+  p_colorSwitch8Max4=4294935296 p_colorSwitch8Min4=4285081600
+  p_colorSwitch8Max5=4294908927 p_colorSwitch8Min5=4285005902
+  p_colorSwitch8Max6=4289222655 p_colorSwitch8Min6=4280483898
+  p_colorSwitch8Max7=4278254844 p_colorSwitch8Min7=4278205500
+  p_colorSwitch8Max8=4294967078 p_colorSwitch8Min8=4284111360
+  p_eveningSky8Max1=4294962910 p_eveningSky8Min1=4281475875
+  p_eveningSky8Max2=4294959701 p_eveningSky8Min2=4283774464
+  p_eveningSky8Max3=4294546648 p_eveningSky8Min3=4283372601
+  p_eveningSky8Max4=4288651263 p_eveningSky8Min4=4279636022
+  p_eveningSky8Max5=4294946639 p_eveningSky8Min5=4282264064
+  p_eveningSky8Max6=4286365435 p_eveningSky8Min6=4279052350
+  p_eveningSky8Max7=4294930299 p_eveningSky8Min7=4281931776
+  p_eveningSky8Max8=4285530101 p_eveningSky8Min8=4278205504
+  p_fantasia8Max1=4294960743 p_fantasia8Min1=4284895488
+  p_fantasia8Max2=4293283536 p_fantasia8Min2=4285005876
+  p_fantasia8Max3=4290017279 p_fantasia8Min3=4281860178
+  p_fantasia8Max4=4278248598 p_fantasia8Min4=4278202910
+  p_fantasia8Max5=4286813439 p_fantasia8Min5=4280688469
+  p_fantasia8Max6=4294948352 p_fantasia8Min6=4283181056
+  p_fantasia8Max7=4294705265 p_fantasia8Min7=4283695138
+  p_fantasia8Max8=4278249721 p_fantasia8Min8=4278206542
+  p_floweringOrchard8Max1=4294950101
+  p_floweringOrchard8Min1=4286848578
+  p_floweringOrchard8Max2=4293953535
+  p_floweringOrchard8Min2=4282777659
+  p_floweringOrchard8Max3=4294921113
+  p_floweringOrchard8Min3=4285009664
+  p_floweringOrchard8Max4=4282897783
+  p_floweringOrchard8Min4=4278202384
+  p_floweringOrchard8Max5=4294928081
+  p_floweringOrchard8Min5=4285794902
+  p_floweringOrchard8Max6=4288333619
+  p_floweringOrchard8Min6=4280036352
+  p_floweringOrchard8Max7=4294943460
+  p_floweringOrchard8Min7=4285399095
+  p_floweringOrchard8Max8=4294953453
+  p_floweringOrchard8Min8=4287697974 p_morningSky8Max1=4294947545
+  p_morningSky8Min1=4283374905 p_morningSky8Max2=4285265663
+  p_morningSky8Min2=4279060043 p_morningSky8Max3=4294952841
+  p_morningSky8Min3=4282264064 p_morningSky8Max4=4294047231
+  p_morningSky8Min4=4279244846 p_morningSky8Max5=4294947260
+  p_morningSky8Min5=4281732608 p_morningSky8Max6=4294503660
+  p_morningSky8Min6=4281411107 p_morningSky8Max7=4286695935
+  p_morningSky8Min7=4278204486 p_morningSky8Max8=4294967186
+  p_morningSky8Min8=4284042240 p_pastel8Max1=4287889345
+  p_pastel8Min1=4278202384 p_pastel8Max2=4287889407
+  p_pastel8Min2=4278202416 p_pastel8Max3=4287927549
+  p_pastel8Min3=4278190176 p_pastel8Max4=4291270141
+  p_pastel8Min4=4282908752 p_pastel8Max5=4294939613
+  p_pastel8Min5=4284481568 p_pastel8Max6=4294874260
+  p_pastel8Min6=4284481536 p_pastel8Max7=4294953619
+  p_pastel8Min7=4288679936 p_pastel8Max8=4294967187
+  p_pastel8Min8=4288167936 p_pastelRainbow8Max1=4294112942
+  p_pastelRainbow8Min1=4279513100 p_pastelRainbow8Max2=4290179839
+  p_pastelRainbow8Min2=4279512128 p_pastelRainbow8Max3=4291480319
+  p_pastelRainbow8Min3=4280558640 p_pastelRainbow8Max4=4294945450
+  p_pastelRainbow8Min4=4284022808 p_pastelRainbow8Max5=4294964914
+  p_pastelRainbow8Min5=4280811520 p_pastelRainbow8Max6=4294962894
+  p_pastelRainbow8Min6=4281602088 p_pastelRainbow8Max7=4292271777
+  p_pastelRainbow8Min7=4278460416 p_pastelRainbow8Max8=4294960886
+  p_pastelRainbow8Min8=4282790464 p_showtime8Max1=4293997906
+  p_showtime8Min1=4283957248 p_showtime8Max2=4294932788
+  p_showtime8Min2=4285209856 p_showtime8Max3=4294813763
+  p_showtime8Min3=4284557824 p_showtime8Max4=4294960917
+  p_showtime8Min4=4287381504 p_showtime8Max5=4282047487
+  p_showtime8Min5=4278199379 p_showtime8Max6=4278809855
+  p_showtime8Min6=4280360529 p_showtime8Max7=4285089791
+  p_showtime8Min7=4280549452 p_showtime8Max8=4290453759
+  p_showtime8Min8=4281466936 p_soleil8Max1=4294967075
+  p_soleil8Min1=4283182080 p_soleil8Max2=4294955264
+  p_soleil8Min2=4282062848 p_soleil8Max3=4293389823
+  p_soleil8Min3=4281736448 p_soleil8Max4=4294937905
+  p_soleil8Min4=4284227584 p_soleil8Max5=4294967196
+  p_soleil8Min5=4283182080 p_soleil8Max6=4294942225
+  p_soleil8Min6=4282062848 p_soleil8Max7=4294967257
+  p_soleil8Min7=4283181312 p_soleil8Max8=4294948917
+  p_soleil8Min8=4283178240 p_chillMax1=4293522943
+  p_chillMin1=4278195516 p_chillMax2=4290169343 p_chillMin2=4278190156
+  p_chillMax3=4278198920 p_chillMin3=4278782267 p_chillMax4=4278209535
+  p_chillMin4=4278190105 p_chillMax5=4293522943 p_chillMin5=4278195516
+  p_chillMax6=4290169343 p_chillMin6=4278190156 p_chillMax7=4278198920
+  p_chillMin7=4278782267 p_chillMax8=4278209535 p_chillMin8=4278190105
+  p_cloudNineMax1=4294967213 p_cloudNineMin1=4287577088
+  p_cloudNineMax2=4294432511 p_cloudNineMin2=4287299584
+  p_cloudNineMax3=4292149241 p_cloudNineMin3=4278203668
+  p_cloudNineMax4=4294958553 p_cloudNineMin4=4285732096
+  p_cloudNineMax5=4294967213 p_cloudNineMin5=4287381248
+  p_cloudNineMax6=4294432511 p_cloudNineMin6=4287299584
+  p_cloudNineMax7=4292149241 p_cloudNineMin7=4278203668
+  p_cloudNineMax8=4294958553 p_cloudNineMin8=4285732096
+  p_laTerraMax1=4294946407 p_laTerraMin1=4284886784
+  p_laTerraMax2=4294963751 p_laTerraMin2=4284758528
+  p_laTerraMax3=4289353216 p_laTerraMin3=4284226816
+  p_laTerraMax4=4290672141 p_laTerraMin4=4283705600
+  p_laTerraMax5=4294946407 p_laTerraMin5=4284886784
+  p_laTerraMax6=4294963751 p_laTerraMin6=4284758528
+  p_laTerraMax7=4289353216 p_laTerraMin7=4284226816
+  p_laTerraMax8=4290672141 p_laTerraMin8=4283705600
+  p_santaFe8Max1=4294961996 p_santaFe8Min1=4286198784
+  p_santaFe8Max2=4278248926 p_santaFe8Min2=4278202419
+  p_santaFe8Max3=4294953100 p_santaFe8Min3=4283569408
+  p_santaFe8Max4=4294942034 p_santaFe8Min4=4286709760
+  p_santaFe8Max5=4294961996 p_santaFe8Min5=4286198784
+  p_santaFe8Max6=4278248926 p_santaFe8Min6=4278202419
+  p_santaFe8Max7=4294953100 p_santaFe8Min7=4283569408
+  p_santaFe8Max8=4294942034 p_santaFe8Min8=4286709760
+  p_spring8Max1=4294967185 p_spring8Min1=4285415680
+  p_spring8Max2=4292327167 p_spring8Min2=4283826286
+  p_spring8Max3=4290639615 p_spring8Min3=4278203190
+  p_spring8Max4=4294948333 p_spring8Min4=4284219423
+  p_spring8Max5=4294967185 p_spring8Min5=4285415680
+  p_spring8Max6=4292327167 p_spring8Min6=4283826286
+  p_spring8Max7=4290639615 p_spring8Min7=4278203190
+  p_spring8Max8=4294948333 p_spring8Min8=4284219423
+  p_summer8Max1=4294967040 p_summer8Min1=4282392576
+  p_summer8Max2=4294918208 p_summer8Min2=4282384384
+  p_summer8Max3=4278255461 p_summer8Min3=4278205974
+  p_summer8Max4=4282449919 p_summer8Min4=4278190144
+  p_summer8Max5=4294967040 p_summer8Min5=4282392576
+  p_summer8Max6=4294918208 p_summer8Min6=4282384384
+  p_summer8Max7=4278255461 p_summer8Min7=4278205974
+  p_summer8Max8=4282449919 p_summer8Min8=4278190144
+  p_fall8Max1=4294961920 p_fall8Min1=4287114752 p_fall8Max2=4294917408
+  p_fall8Min2=4284488192 p_fall8Max3=4294948890 p_fall8Min3=4283832320
+  p_fall8Max4=4294929152 p_fall8Min4=4285537536 p_fall8Max5=4294961920
+  p_fall8Min5=4287114752 p_fall8Max6=4294917408 p_fall8Min6=4284488192
+  p_fall8Max7=4294948890 p_fall8Min7=4283832320 p_fall8Max8=4294929152
+  p_fall8Min8=4285537536 p_winter8Max1=4294967295
+  p_winter8Min1=4282466647 p_winter8Max2=4288920273
+  p_winter8Min2=4280492861 p_winter8Max3=4289570461
+  p_winter8Min3=4283318580 p_winter8Max4=4285625996
+  p_winter8Min4=4279509060 p_winter8Max5=4294967295
+  p_winter8Min5=4282466647 p_winter8Max6=4288920273
+  p_winter8Min6=4280492861 p_winter8Max7=4289570461
+  p_winter8Min7=4283318580 p_winter8Max8=4285625996
+  p_winter8Min8=4279509060 p_mojave8Max1=4294945074
+  p_mojave8Min1=4285792256 p_mojave8Max2=4294964088
+  p_mojave8Min2=4283834112 p_mojave8Max3=4294945074
+  p_mojave8Min3=4285792256 p_mojave8Max4=4294964088
+  p_mojave8Min4=4283834112 p_mojave8Max5=4294945074
+  p_mojave8Min5=4285792256 p_mojave8Max6=4294964088
+  p_mojave8Min6=4283834112 p_mojave8Max7=4294945074
+  p_mojave8Min7=4285792256 p_mojave8Max8=4294964088
+  p_mojave8Min8=4283834112 p_goldGreen8Max1=4294967040
+  p_goldGreen8Min1=4288233472 p_goldGreen8Max2=4294967040
+  p_goldGreen8Min2=4288233472 p_goldGreen8Max3=4294967040
+  p_goldGreen8Min3=4288233472 p_goldGreen8Max4=4294967040
+  p_goldGreen8Min4=4288233472 p_goldGreen8Max5=4278223112
+  p_goldGreen8Min5=4278198272 p_goldGreen8Max6=4278223112
+  p_goldGreen8Min6=4278198272 p_goldGreen8Max7=4278223112
+  p_goldGreen8Min7=4278198272 p_goldGreen8Max8=4278223112
+  p_goldGreen8Min8=4278198272 p_goldGreenAlt8Max1=4294967040
+  p_goldGreenAlt8Min1=4288233472 p_goldGreenAlt8Max2=4278223112
+  p_goldGreenAlt8Min2=4278198272 p_goldGreenAlt8Max3=4294967040
+  p_goldGreenAlt8Min3=4288233472 p_goldGreenAlt8Max4=4278223112
+  p_goldGreenAlt8Min4=4278198272 p_goldGreenAlt8Max5=4294967040
+  p_goldGreenAlt8Min5=4288233472 p_goldGreenAlt8Max6=4278223112
+  p_goldGreenAlt8Min6=4278198272 p_goldGreenAlt8Max7=4294967040
+  p_goldGreenAlt8Min7=4288233472 p_goldGreenAlt8Max8=4278223112
+  p_goldGreenAlt8Min8=4278198272 p_goldSilver8Max1=4294967040
+  p_goldSilver8Min1=4288233472 p_goldSilver8Max2=4294967040
+  p_goldSilver8Min2=4288233472 p_goldSilver8Max3=4294967040
+  p_goldSilver8Min3=4288233472 p_goldSilver8Max4=4294967040
+  p_goldSilver8Min4=4288233472 p_goldSilver8Max5=4294967295
+  p_goldSilver8Min5=4286414205 p_goldSilver8Max6=4294967295
+  p_goldSilver8Min6=4286414205 p_goldSilver8Max7=4294967295
+  p_goldSilver8Min7=4286414205 p_goldSilver8Max8=4294967295
+  p_goldSilver8Min8=4286414205 p_goldSilverAlt8Max1=4294967040
+  p_goldSilverAlt8Min1=4288233472 p_goldSilverAlt8Max2=4294967295
+  p_goldSilverAlt8Min2=4286414205 p_goldSilverAlt8Max3=4294967040
+  p_goldSilverAlt8Min3=4288233472 p_goldSilverAlt8Max4=4294967295
+  p_goldSilverAlt8Min4=4286414205 p_goldSilverAlt8Max5=4294967040
+  p_goldSilverAlt8Min5=4288233472 p_goldSilverAlt8Max6=4294967295
+  p_goldSilverAlt8Min6=4286414205 p_goldSilverAlt8Max7=4294967040
+  p_goldSilverAlt8Min7=4288233472 p_goldSilverAlt8Max8=4294967295
+  p_goldSilverAlt8Min8=4286414205 p_purpleYellow8Max1=4289487100
+  p_purpleYellow8Min1=4282908752 p_purpleYellow8Max2=4289487100
+  p_purpleYellow8Min2=4282908752 p_purpleYellow8Max3=4289487100
+  p_purpleYellow8Min3=4282908752 p_purpleYellow8Max4=4289487100
+  p_purpleYellow8Min4=4282908752 p_purpleYellow8Max5=4294967040
+  p_purpleYellow8Min5=4288364800 p_purpleYellow8Max6=4294967040
+  p_purpleYellow8Min6=4288364800 p_purpleYellow8Max7=4294967040
+  p_purpleYellow8Min7=4288364800 p_purpleYellow8Max8=4294967040
+  p_purpleYellow8Min8=4288364800 p_purpleYellowAlt8Max1=4289487100
+  p_purpleYellowAlt8Min1=4282908752 p_purpleYellowAlt8Max2=4294967040
+  p_purpleYellowAlt8Min2=4288364800 p_purpleYellowAlt8Max3=4289487100
+  p_purpleYellowAlt8Min3=4282908752 p_purpleYellowAlt8Max4=4294967040
+  p_purpleYellowAlt8Min4=4288364800 p_purpleYellowAlt8Max5=4289487100
+  p_purpleYellowAlt8Min5=4282908752 p_purpleYellowAlt8Max6=4294967040
+  p_purpleYellowAlt8Min6=4288364800 p_purpleYellowAlt8Max7=4289487100
+  p_purpleYellowAlt8Min7=4282908752 p_purpleYellowAlt8Max8=4294967040
+  p_purpleYellowAlt8Min8=4288364800 p_silverBlue8Max1=4294967295
+  p_silverBlue8Min1=4284572001 p_silverBlue8Max2=4294967295
+  p_silverBlue8Min2=4284572001 p_silverBlue8Max3=4294967295
+  p_silverBlue8Min3=4284572001 p_silverBlue8Max4=4294967295
+  p_silverBlue8Min4=4284572001 p_silverBlue8Max5=4282401023
+  p_silverBlue8Min5=4278190176 p_silverBlue8Max6=4282401023
+  p_silverBlue8Min6=4278190176 p_silverBlue8Max7=4282401023
+  p_silverBlue8Min7=4278190176 p_silverBlue8Max8=4282401023
+  p_silverBlue8Min8=4278190176 p_silverBlueAlt8Max1=4294967295
+  p_silverBlueAlt8Min1=4284572001 p_silverBlueAlt8Max2=4282401023
+  p_silverBlueAlt8Min2=4278190176 p_silverBlueAlt8Max3=4294967295
+  p_silverBlueAlt8Min3=4284572001 p_silverBlueAlt8Max4=4282401023
+  p_silverBlueAlt8Min4=4278190176 p_silverBlueAlt8Max5=4294967295
+  p_silverBlueAlt8Min5=4284572001 p_silverBlueAlt8Max6=4282401023
+  p_silverBlueAlt8Min6=4278190176 p_silverBlueAlt8Max7=4294967295
+  p_silverBlueAlt8Min7=4284572001 p_silverBlueAlt8Max8=4282401023
+  p_silverBlueAlt8Min8=4278190176 p_fourthOfJuly3Max1=4294901760
+  p_fourthOfJuly3Min1=4286578688 p_fourthOfJuly3Max2=4282401023
+  p_fourthOfJuly3Min2=4278190208 p_fourthOfJuly3Max3=4294967295
+  p_fourthOfJuly3Min3=4286611584 p_blueSilver2Max1=4282401023
+  p_blueSilver2Min1=4278190177 p_blueSilver2Max2=4294967295
+  p_blueSilver2Min2=4284572001 p_blueWhite2Max1=4282401023
+  p_blueWhite2Min1=4278190177 p_blueWhite2Max2=4294967295
+  p_blueWhite2Min2=4286348412 p_cyanMagenta2Max1=4286644223
+  p_cyanMagenta2Min1=4278206528 p_cyanMagenta2Max2=4294934783
+  p_cyanMagenta2Min2=4282384448 p_cyanYellow2Max1=4286644223
+  p_cyanYellow2Min1=4278206528 p_cyanYellow2Max2=4294967040
+  p_cyanYellow2Min2=4288364800 p_goldGreen2Max1=4294967040
+  p_goldGreen2Min1=4288233472 p_goldGreen2Max2=4278223104
+  p_goldGreen2Min2=4278198272 p_purpleYellow2Max1=4289487100
+  p_purpleYellow2Min1=4282908752 p_purpleYellow2Max2=4294967040
+  p_purpleYellow2Min2=4288364800 p_redTan2Max1=4294909984
+  p_redTan2Min1=4284481536 p_redTan2Max2=4294955160
+  p_redTan2Min2=4286606396 p_maxColor=4278190080
+  p_backColor=4278190080 p_borderColor=4278190080 p_solidBorder=no
+  p_colorOffset=0 p_solid=no p_useFBM=no p_mask_type=Distance
+  p_mask=0.0 p_mask_mod=0 p_inverse=no p_texture_type=Random p_rnd=0.0
+  p_initial=Pixel p_fbmfunc=Ident p_fbmscale=1.0 p_fbmoffset=0/0
+  p_angle=0.0 p_step=0.5 p_anglestep=37.0 p_octaves=7 p_power=2.0
+  p_pattern=None p_pfreq=1.0 p_turb=1.0
+gradient:
+  smooth=yes rotation=1 index=0 color=6555392 index=64 color=13331232
+  index=168 color=16777197 index=257 color=43775 index=343 color=512
+opacity:
+  smooth=no index=0 opacity=255
+}

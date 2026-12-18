@@ -1,0 +1,49 @@
+# Kali's "Fractal Cartoon" -- the cheap flythrough.
+#
+# One kernel compile for the whole loop, because the CAMERA moves and the
+# world stays put (u324).  Sweeping --qrepeat-offset or --qwave-phase
+# instead is the same picture at one compile per frame.
+#
+# Run:    4kfract.lua --args kali.args
+# Bigger: 4kfract.lua --args kali.args -width:1920 -height:1080
+#         (anything after the file wins)
+
+-qjulia -qformula:amazing
+-jpeg-encoder:C:\util\MP4Tools\bin\ffmpeg.exe
+--no-auto-denoise
+
+[world]
+qrepeat     = z,6             # the corridor: one mirrored cell every 6
+qwave       = 0.15            # Kali's ripple: pos.y += sin(pos.z)*0.15
+qwave-freq  = 1
+qmax-dist   = 25
+qsteps      = 150
+
+[camera]
+qcam    = -1,0.95,0
+qcenter = -1,0.95,-10
+
+[look]
+qshade      = toon
+qtoon-edge  = de              # creases, not the silhouette
+qcolor-mode = 4               # colour from the surface normal
+qtoon-bands = 16
+qgamma      = 1.4             # Kali's closing grade
+qsaturation = 0.65
+qtint       = 1,0.9,0.85
+qbright     = 1.2
+qcr         = 0.1             # pinned: amazing ignores c, and leaving it
+qci         = 0.1             # unset lets random-par re-roll every run
+
+[frame]
+loop   = 48
+width  = 960
+height = 540
+qaa    = 2
+
+# the flythrough: one period of the corridor, so the loop closes
+--qcam-z:expr "-6*k/n"
+
+--gif
+video-fps = 24
+display-3d = true

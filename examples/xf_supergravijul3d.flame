@@ -1,0 +1,8 @@
+<!-- xf_supergravijul3d.flame -- u508: a ONE-xform donor for --flame-xform-replace N:1:xf_supergravijul3d.flame
+     (used by replace_xf1_supergravijul3d.arg): xf_supergravijul.flame's xform as supergravijul3d --
+     the same formula in complex3d (re, i, j) = the point's (x, y, z), c and c2 with j parts
+     (supergravijul3d_c_j, _c2_j: they lift the fractal out of the plane).  --random-par re-rolls
+     every value, the j parts included. -->
+<flame name="xf supergravijul3d" version="JWildfire 9" size="1280 720" center="0 0" scale="200" oversample="1" filter="0" quality="50" background="0 0 0" brightness="4" gamma="4" vibrancy="1">
+  <xform weight="1" color="0.5" symmetry="0" supergravijul3d="1" supergravijul3d_power="2" supergravijul3d_c_re="0.3" supergravijul3d_c_im="0.5" supergravijul3d_c_j="0.35" supergravijul3d_c2_re="0.94" supergravijul3d_c2_im="0" supergravijul3d_c2_j="-0.45" supergravijul3d_fn1="ident" supergravijul3d_op1="mul" supergravijul3d_fn2="tan" supergravijul3d_fn3="ident" supergravijul3d_fn4="ident" supergravijul3d_fn5="acosh" coefs="1 0 0 1 0 0"/>
+</flame>

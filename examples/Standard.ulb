@@ -1,0 +1,3847 @@
+comment {
+
+  Standard.ulb implements the transformations, formulas and coloring algorithms
+  from Standard.uxf/ufm/ucl as objects for the common.ulb framework. This makes
+  them useful as building blocks for other formulas.
+  
+  Many of these were originally written by other formula authors, as noted in
+  the comments. Object conversions were done by Frederik Slijkerman.
+
+}
+
+
+;******************** Transformations from Standard.uxf ***********************
+
+class Standard_3DMapping(common.ulb:UserTransform) {
+;
+; Object version of 3d-mapping in Standard.uxf.
+;
+; General 3D perspective mapping. This transformations wraps a fractal on a 3D
+; shape.
+;
+; The 3D transformations/formulas use the left-handed coordinate system, where
+; X points to the right, Y points up, and Z points into the screen. To
+; determine the direction of a rotation, hold your left hand such that your
+; thumb points into the direction of the axis around which the rotation takes
+; place, and then your curled fingers point into the direction of positive
+; rotation.
+;
+; Rotation is performed first around the X axis, then around the Y axis, and
+; finally around the Z axis. Scaling must be done using UF's zooming feature.
+; Translation is performed after the rotation.
+;
+; Any shape is supported via the MappingShape class.
+;
+public:
+  func Standard_3DMapping(Generic pparent)
+    Transform(pparent)
+    fShape = new @shapeClass(this)
+  endfunc
+
+  complex func Iterate(complex pz)
+    ; Construct a line from the current pixel on the screen through 3D space.
+    ; The line is defined by (sx, sy, sz) + lambda * (dx, dy, dz) where
+    ; lambda can be any real value > 0. So the line does not extend behind
+    ; the screen.
+
+    float sx = -@transx
+    float sy = -@transy
+    float sz = -@transz
+    float dx = real(pz)
+    float dy = imag(pz)
+    float dz = 4
+
+    ; Convert angles from degrees to radians.
+    float angx = (@rotx * #pi) / 180
+    float angy = (@roty * #pi) / 180
+    float angz = (@rotz * #pi) / 180
+
+    ; Rotate the line according to the (rotx, roty, rotz) angle.
+
+    ; Apply rotation around Z axis
+    float tt = cos(angz) * sy - sin(angz) * sx
+    sx = cos(angz) * sx + sin(angz) * sy
+    sy = tt
+    tt = cos(angz) * dy - sin(angz) * dx
+    dx = cos(angz) * dx + sin(angz) * dy
+    dy = tt
+
+    ; Apply rotation around Y axis
+    tt = cos(angy) * sx - sin(angy) * sz
+    sz = cos(angy) * sz + sin(angy) * sx
+    sx = tt
+    tt = cos(angy) * dx - sin(angy) * dz
+    dz = cos(angy) * dz + sin(angy) * dx
+    dx = tt
+
+    ; Apply rotation around X axis
+    tt = cos(angx) * sz - sin(angx) * sy
+    sy = cos(angx) * sy + sin(angx) * sz
+    sz = tt
+    tt = cos(angx) * dz - sin(angx) * dy
+    dy = cos(angx) * dy + sin(angx) * dz
+    dz = tt
+
+    ; Now compute the intersection of the line with the shape, and return
+    ; the intersection point (texture coordinates).
+    complex result
+    if fShape.GetTextureCoordinates(sx, sy, sz, dx, dy, dz, result)
+      return @fraccenter + \
+        result * exp(flip((@fracangle * #pi) / 180)) / @fracmagn
+    else
+      m_Solid = true
+      return pz
+    endif
+  endfunc
+  
+private:
+  MappingShape fShape
+
+default:
+  title = "3D Mapping"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/3dmapping.html"
+  MappingShape param shapeClass
+    caption = "Shape"
+    default = Standard_MappingShapePlane
+    hint = "The fractal is mapped onto this shape."
+  endparam
+  param rotx
+    caption = "X Rotation"
+    default = 0.0
+    hint = "Rotation around the x-axis, in degrees. The x-axis points to \
+            the right. To determine the direction in which the rotation will \
+            take place, hold up your left hand with your thumb pointing to \
+            the right. Your (curled) fingers now indicate the direction of \
+            positive X rotation."
+  endparam
+  param roty
+    caption = "Y Rotation"
+    default = 0.0
+    hint = "Rotation around the y-axis, in degrees. The y-axis points \
+            upwards. To determine the direction in which the rotation will \
+            take place, hold up your left hand with your thumb pointing \
+            upwards. Your (curled) fingers now indicate the direction of \
+            positive Y rotation."
+  endparam
+  param rotz
+    caption = "Z Rotation"
+    default = 0.0
+    hint = "Rotation around the z-axis, in degrees. The z-axis points into \
+            the screen. To determine the direction in which the rotation will \
+            take place, hold up your left hand with your thumb pointing into \
+            the screen. Your (curled) fingers now indicate the direction of \
+            positive Z rotation."
+  endparam
+  param transx
+    caption = "X Translation"
+    default = 0.0
+    hint = "Translation along the x-axis. The x-axis points to the right, \
+            so increasing this value will move the fractal to the right, too."
+  endparam
+  param transy
+    caption = "Y Translation"
+    default = -0.5
+    hint = "Translation along the y-axis. The y-axis points upwards, \
+            so increasing this value will move the fractal upwards, too."
+  endparam
+  param transz
+    caption = "Z Translation"
+    default = 2.0
+    hint = "Translation along the z-axis. The z-axis points into the screen, \
+            so increasing this value will move the fractal away."
+  endparam
+  complex param fraccenter
+    caption = "Fractal Center"
+    default = #center
+    hint = "Center of the fractal image. Use here what you would \
+            normally enter in the Location tab."
+  endparam
+  float param fracmagn
+    caption = "Fractal Magnification"
+    default = #magn
+    exponential = true
+    hint = "Magnification of the fractal image. Use here what you would \
+            normally enter in the Location tab."
+  endparam
+  float param fracangle
+    caption = "Fractal Rotation"
+    default = #angle
+    hint = "Rotation angle (in degrees) of the fractal image. Use here \
+            what you would normally enter in the Location tab."
+  endparam
+}
+
+class Standard_Aspect(common.ulb:UserTransform) {
+;
+; Object version of Aspect in Standard.uxf.
+;
+; Changes the aspect ratio of the fractal. You can use this to create fractals
+; for media with non-square pixels.
+;
+public:
+  complex func Iterate(complex pz)
+    complex result = pz * exp(flip(-#angle))
+    float ratio = #height / (#width * @ar)
+    if ratio < 1
+      result = real(result) * ratio + flip(imag(result))
+    else
+      result = real(result) + flip(imag(result) / ratio)
+    endif
+    return result * exp(flip(#angle))
+  endfunc
+
+default:
+  title = "Aspect Ratio"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/aspectratio.html"
+  param ar
+    caption = "Aspect Ratio"
+    default = 0.75
+    min = 0.1
+    max = 5
+    exponential = true
+    hint = "Set this to the final media aspect ratio (height/width). \
+            The default value for computer monitors is 0.75, because \
+            the height of most monitors is 0.75 times the width."
+  endparam
+}
+
+class Standard_Clipping(common.ulb:ClipShape) {
+;
+; Object version of Clipping in Standard.uxf. Needs to be combined with
+; Generic Clipping instead of Generic Transformation.
+;
+; Clips the fractal to regular shapes, such as rectangles and circles. It's
+; quite easy to use in combination with the eyedropper.
+;
+; Originally written by Damien M. Jones.
+;
+public:
+  complex func Iterate(complex pz)
+    complex r
+    float re
+
+    ; determine right edge
+    if @rotation
+      re = cabs(@sciright-@scicenter)
+      r = conj(@sciright-@scicenter) / re
+    else
+      r = conj(exp(flip(#angle)))
+      re = abs(real((@sciright-@scicenter)*r))
+    endif
+
+    ; determine top edge
+    float te = abs(imag((@scitop-@scicenter)*r))
+
+    ; see if point is inside clipping shape
+    complex p = (pz-@scicenter) * r
+
+    if @scishape == "circle"
+      m_Solid = |p| < sqr(re)
+    elseif @scishape == "ellipse"
+      m_Solid = sqr(real(p))/sqr(re)+sqr(imag(p))/sqr(te) < 1.0
+    elseif @scishape == "square"
+      m_Solid = abs(real(p)) < re && abs(imag(p)) < re
+    else ; "rectangle"
+      m_Solid = abs(real(p)) < re && abs(imag(p)) < te
+    endif
+    return pz
+  endfunc
+  
+  func SetHandles(Handles phandles)
+    ClipShape.setHandles(phandles)
+    phandles.SetHandleCount(3, 0, 0, 0)
+    phandles.SetHandlePoint(0, 1, -34279628, 0, @scicenter, 0) ; "CENTR"
+    phandles.SetHandlePoint(1, 1, -72923950, 0, @sciright, 0)  ; "RIGHT"
+    phandles.SetHandlePoint(2, 1, -49026, 0, @scitop, 0)       ; "TOP"
+  endfunc
+
+default:
+  title = "Clipping"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/clipping.html"
+  param scicenter
+    caption = "Center"
+    default = (0,0)
+    hint = "Sets the center of clipping."
+  endparam
+  param sciright
+    caption = "Right Edge"
+    default = (1,0)
+    hint = "Sets the right edge of the clipping shape. If \
+            rotation is enabled, sets the center of the \
+	    right edge."
+  endparam
+  param scitop
+    caption = "Top Edge"
+    default = (0,-1)
+    hint = "Sets the top edge of the clipping shape. Has no \
+            effect for Circle and Square clipping shapes."
+  endparam
+  param scishape
+    caption = "Shape"
+    default = 2
+    enum = "circle" "ellipse" "square" "rectangle"
+    hint = "Selects the clipping shape."
+  endparam
+  param rotation
+    caption = "Allow Rotation"
+    default = false
+    hint = "If enabled, you can use the Right Edge setting \
+            to also select a rotation for the clipping shape."
+  endparam
+}
+
+class Standard_GlassHemisphere(common.ulb:UserTransform) {
+;
+; Object version of GlassHemisphere in Standard.uxf.
+; Glass hemisphere effect.
+;
+; Originally written by Luke Plant.
+;
+public:
+  complex func Iterate(complex pz)
+    complex c = @ctr
+    if @screencenter
+      c = #center
+    endif
+
+    complex z2 = pz - c
+    float x1 = 0
+    float y1 = 0
+    float beta = 0
+    float theta1 = 0
+    float x2 = 0
+
+    float x1 = cabs(z2)/@width
+    if x1 > 1
+      return pz
+    else
+      ; refraction calcs
+      theta1 = acos(x1)
+      y1=sin(theta1)
+      beta = asin(x1/@n)
+      x2 = -y1/real(tan(theta1+beta))+ x1
+      return z2/x1 * x2 + c
+    endif
+  endfunc
+  
+default:
+  title = "Glass Hemisphere"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/glasshemisphere.html"
+  param n
+    caption = "Refractive index"
+    default = 2.0
+    hint = "Refactive index of 'glass'"
+  endparam
+  param width
+    caption = "Width"
+    default = 1.0
+    hint = "Width of hemisphere"
+  endparam
+  complex param ctr
+    caption = "Center"
+    default = #center
+    enabled = !@screencenter
+    hint = "Center of hemisphere"
+  endparam
+  param screencenter
+    caption = "Use Screen Center"
+    default = false
+    hint = "If set, the hemisphere will be at the center of the \
+            window, regardless of the Center setting."
+  endparam
+}
+
+class Standard_Inverse(common.ulb:UserTransform) {
+;
+; Object version of Inverse in Standard.uxf.
+;
+; Inverts the complex plane before calculating the fractal. Essentially turns
+; the fractal "inside out".
+;
+public:
+  complex func Iterate(complex pz)
+    if @usescreen
+      return #center + @radius / (pz - #center)
+    else
+      return @center + @radius / (pz - @center)
+    endif
+  endfunc
+  
+default:
+  title = "Inverse"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/inverse.html"
+  param radius
+    caption = "Radius"
+    default = 1.0
+    exponential = true
+    hint = "This is the radius of the inversion circle. Larger values \
+            magnify the fractal."
+    min = 0
+  endparam
+  complex param center
+    caption = "Center"
+    default = (0, 0)
+    hint = "This is the center of the inversion circle."
+    enabled = !@usescreen
+  endparam
+  param usescreen
+    caption = "Use Screen Center"
+    default = false
+    hint = "If enabled, the Center parameter is ignored and the \
+            center set on the Location tab is used instead. \
+            Don't enable this while zooming, or the results may be \
+            confusing."
+  endparam
+}
+
+class Standard_Kaleidoscope(common.ulb:UserTransform) {
+;
+; Object version of Kaleidoscope in Standard.uxf.
+;
+; Kaleidoscope transformation. Can be used to simulate many different kinds
+; of symmetry.
+;
+; Originally written by Damien M. Jones.
+;
+public:
+  complex func Iterate(complex pz)
+    float r2 = 0.0
+    float d = 0.0
+    complex r = (0,1) ^ (@angle/90)	; complex rotation vector
+    complex c = @symcenter		; assume symmetry center is fixed
+    IF (@centermove)			; relative symmetry center requested
+      c = #center				; symmetry center is image center
+    ENDIF
+    complex z2 = pz - c		; get coordinate relative to symcenter
+
+    ; convert z2 into angle and distance
+    r2 = atan2(z2)
+    IF (r2 < 0); negative angle (we want 0 < atan < pi*2)
+      r2 = r2 + #pi * 2; rotate 360 degrees
+    ENDIF
+    d = cabs(z2)				; distance from symcenter
+
+    IF (@symorder > 0)			; Zero symmetry disables the transform.
+      ; apply symmetry
+      IF (@symreflect == 0)		; reflective
+        r2 = r2 - floor(r2*@symorder/#pi/2)*#pi*2/@symorder
+        IF (r2 > #pi/@symorder)		; upper half of the range
+          r2 = #pi*2/@symorder - r2	; reflect angle
+        ENDIF
+      ELSEIF (@symreflect == 1)		; left symmetry
+        r2 = r2 - floor(r2*@symorder/#pi/2)*#pi*2/@symorder
+      ELSEIF (@symreflect == 2)		; right symmetry
+        r2 = r2 - floor(r2*@symorder/#pi/2)*#pi*2/@symorder
+        r2 = #pi*2/@symorder - r2		; always reflect this
+      ELSEIF (@symreflect == 3)		; slice-only symmetry
+        IF (r2 > #pi*2/@symorder)		; outside of slice
+          r2 = 0				; reset angle
+          m_Solid = true
+        ENDIF
+      ENDIF
+      return (cos(r2)*d + flip(sin(r2)*d))/r + c	; compute point
+    else
+      return pz
+    ENDIF
+  endfunc
+
+default:
+  title = "Kaleidoscope"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/kaleidoscope.html"
+  param symorder
+    caption = "Symmetry Order"
+    default = 8.0
+    hint = "Indicates the number of reflected components. \
+            Use 0 to temporarily disable symmetry."
+  endparam
+  param symreflect
+    caption = "Symmetry Mode"
+    default = 0
+    enum = "reflective" "left" "right" "slice only"
+    hint = "Style of symmetry.  Reflective will always be \
+            seamless; left and right may not be.  If Slice \
+	    is selected, only the section that will be \
+	    mirrored will be shown."
+  endparam
+  complex param symcenter
+    caption = "Center"
+    default = #center
+    enabled = !@centermove
+    hint = "Sets the center of symmetry.  If Use Screen \
+            Center is set, this item is ignored."
+  endparam
+  param centermove
+    caption = "Use Screen Center"
+    default = false
+    hint = "If set, symmetry will be around the center of \
+            the window, regardless of the Symmetry Center \
+	    setting."
+  endparam
+  param angle
+    caption = "Rotation angle"
+    default = 0.0
+    hint = "Sets how much to rotate the fractal (in degrees) \
+            before applying symmetry. Can be used to select \
+            a slice of the fractal."
+  endparam
+}
+
+class Standard_Lake(common.ulb:UserTransform) {
+;
+; Object version of Lake in Standard.uxf.
+;
+; Transforms the lower half of the layer so it appears to be submerged in
+; rippling water.
+;
+; Originally written by Sylvie Gallet.
+;
+public:
+  complex func Iterate(complex pz)
+    float ang
+    float dy
+    float y
+
+    if (@use_sc)
+      centr = #center
+    else
+      centr = @wl
+    endif
+
+    if (@use_la)
+      ang = #angle
+    else
+      ang = @rot * #pi / 180
+    endif
+
+    if (ang != 0)
+      pz = (pz - centr) * e^flip(-ang) + centr
+    endif
+    y = imag(pz)
+    if (y < imag(centr))
+      dy = imag(centr) - y
+      y = 2 * imag(centr) - y
+      y = y + @a * dy * sin (@f * dy^0.2)
+      pz = real(pz) + flip(y)
+    endif
+    if (ang != 0)
+      pz = (pz - centr) * e^flip(ang) + centr
+    endif
+    return pz
+  endfunc
+
+default:
+  title = "Lake"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/lake.html"
+  complex param wl
+    caption = "Water level"
+    hint = "Selects the water level. Only the imaginary component is \
+            actually used. Use the eyedropper to select this easily."
+    default = #center
+    enabled = !@use_sc
+  endparam
+  param use_sc
+    caption = "Use screen center"
+    hint = "If checked, the water level is always centered on the screen, \
+            and the Center parameter is ignored."
+    default = false
+  endparam
+  float param rot
+    caption = "Rotation angle"
+    default = (#angle * 180) / #pi
+    hint = "Specifies the rotation of the water level in degrees. Use this \
+            together with the Rotation angle parameter on the Location \
+            tab to rotate the fractal instead of the water level."
+    min = -360.0
+    max = 360.0
+    enabled = !@use_la
+  endparam
+  param use_la
+    caption = "Use Location tab angle"
+    default = false
+    hint = "If checked, the rotation set on the Location tab is used \
+            instead of the Rotation angle parameter."
+  endparam
+  param a
+    caption = "Amplitude"
+    default = 0.2
+    hint = "Specifies the amplitude of the waves."
+  endparam
+  param f
+    caption = "Frequency"
+    default = 300.0
+    min = 0.0
+    hint = "Specifies the frequency of the waves."
+  endparam
+}
+
+class Standard_Mirror(common.ulb:UserTransform) {
+;
+; Object version of Mirror in Standard.uxf.
+;
+; Mirrors a layer around any arbitrary axis. With the default
+; settings, it is reflected horizontally, so pixels originally
+; on the left end up on the right.
+;
+; Originally written by Damien M. Jones.
+;
+public:
+  complex func Iterate(complex pz)
+    float a = @angle
+    if @axis == "horizontal"
+      a = 90
+    elseif @axis == "vertical"
+      a = 0
+    endif
+
+    complex center2 = @refcenter
+    IF (@centermove)
+      center2 = #center
+    ENDIF
+    complex r = (0,1) ^ (a / 90.0)
+    pz = (pz-center2) * r
+    pz = conj(pz)
+    return pz * conj(r) + center2
+  endfunc
+
+default:
+  title = "Mirror"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/mirror.html"
+
+  param axis
+    caption = "Reflection Axis"
+    default = 0
+    enum = "horizontal" "vertical" "arbitrary"
+    hint = "Gives the axis of reflection."
+  endparam
+  param angle
+    caption = "Reflection Angle"
+    default = 0.0
+    hint = "This is the angle for the axis of reflection."
+    visible = @axis == "arbitrary"
+  endparam
+  complex param refcenter
+    caption = "Center"
+    default = #center
+    enabled = !@centermove
+    hint = "Sets the center of reflection. Use the eyedropper \
+            to pick it."
+  endparam
+  param centermove
+    caption = "Use Screen Center"
+    default = false
+    hint = "If set, reflection is assumed to be at the center of \
+            the window, regardless of the Reflection Center setting."
+  endparam
+}
+
+class Standard_Randomize(common.ulb:UserTransform) {
+;
+; Implements the randomize option from the Gaussian Integer coloring algorithm
+; in Standard.ucl. This applies a random factor.
+;
+; Originally written by Kerry Mitchell.
+;
+public:
+  func Init(complex pz)
+    fLogFactor = @logseed
+    m_Solid = false
+  endfunc
+  
+  complex func Iterate(complex pz)
+    fLogFactor = 4 * fLogFactor * (1 - fLogFactor)
+    return pz * (1 - @randomsize * fLogFactor)
+  endfunc
+
+private:
+  complex fLogFactor
+
+default:
+  title = "Randomize"
+  param randomsize
+    caption="Random Size"
+    default=(0.1,0)
+    hint="Specifies the size of the random factor to use. Larger values give \
+          more randomization."
+  endparam
+  param logseed
+    caption="Random Seed"
+    default=0.1
+    min=0.0
+    max=1.0
+    hint="Specifies the randomization seed, between 0 and 1. Every seed gives \
+          a different image."
+  endparam
+}
+
+class Standard_Ripples(common.ulb:UserTransform) {
+;
+; Object version of Ripples in Standard.uxf.
+;
+; Adds water ripples to a fractal. Add multiple transforms
+; for interference effects.
+;
+; Originally written by Damien M. Jones.
+;
+public:
+  complex func Iterate(complex pz)
+    complex center2 = @twirlcenter
+    if (@centermove)
+      center2 = #center
+    endif
+    float d = cabs(pz-center2)
+    if (d < @twirlfade)
+      if (@twirltype == 0)	; side to side
+        return (pz-center2) * (0,1) ^ (cos(d*@twirlpitch*#pi) * @twirlscale * sqr(1-d/@twirlfade)) + center2
+
+      elseif (@twirltype == 1)	; forward and back
+        return (pz-center2) * (1 - cos(d*@twirlpitch*#pi) * @twirlscale * sqr(1-d/@twirlfade)) + center2
+
+      elseif (@twirltype == 2)	; in and out
+        float d2 = atan(imag(pz-center2)/real(pz-center2))
+        if (real(d2) < 0)			; pointing to left
+          d2 = d2 + #pi			; rotate 180 degrees
+        endif
+        if (d2 < 0)			; negative angle (we want 0 < atan < pi*2)
+          d2 = d2 + #pi * 2		; rotate 360 degrees
+        endif
+        return (pz-center2) * (1 - cos(d2*@twirlpitch) * @twirlscale * sqr(1-d/@twirlfade)) + center2
+
+      else	; back and forth
+        float d2 = atan(imag(pz-center2)/real(pz-center2))
+        if (real(d2) < 0)			; pointing to left
+          d2 = d2 + #pi			; rotate 180 degrees
+        endif
+        if (d2 < 0)			; negative angle (we want 0 < atan < pi*2)
+          d2 = d2 + #pi * 2		; rotate 360 degrees
+        endif
+        return (pz-center2) * (0,1) ^ (cos(d2*@twirlpitch) * @twirlscale * sqr(1-d/@twirlfade)) + center2
+
+      endif
+    else
+      return pz
+    endif
+  endfunc
+
+default:
+  title = "Ripples"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/ripples.html"
+  complex param twirlcenter
+    caption = "Ripple Center"
+    default = #center
+    enabled = !@centermove
+    hint = "Sets the center of the ripples."
+  endparam
+  param centermove
+    caption = "Use Screen Center"
+    default = false
+    hint = "If set, ripples will be around the center of \
+            the window, regardless of the Ripple Center \
+            setting."
+  endparam
+  param twirlscale
+    caption = "Ripple Strength"
+    default = 0.5
+    hint = "Sets the height of the ripples."
+  endparam
+  param twirlpitch
+    caption = "Ripple Frequency"
+    default = 20.0
+    min = 0.0
+    hint = "Frequency of ripples; higher values will give \
+            more densely packed ripples."
+  endparam
+  param twirlfade
+    caption = "Ripple Fade"
+    default = 1.0
+    min = 0.00000001
+    hint = "Distance at which ripples fade."
+  endparam
+  param twirltype
+    caption = "Ripple Type"
+    default = 1
+    enum = "Side to Side" "Forward and Back" "In and Out" "Back and Forth"
+    hint = "Orientation of ripples with respect to the \
+            ripple center."
+  endparam
+}
+
+class Standard_Twist(common.ulb:UserTransform) {
+;
+; Object version of Twist in Standard.uxf.
+; Adds a twisted spiral to the layer.
+;
+; Originally written by Luke Plant.
+;
+public:
+  complex func Iterate(complex pz)
+    d = (pz-@center)
+    return d*exp(flip(@twist*exp(-|d|*@dec)))  + @center
+  endfunc
+  
+default:
+  title = "Twist"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/transformations/standard/twist.html"
+  param center
+    caption = "Twist Center"
+    default = (0.5,0.1)
+    hint = "Center of the twisted spiral. Use the Eyedropper to set \
+            this parameter."
+  endparam
+  param twist
+    caption = "Strength"
+    default = 8.0
+    hint = "Adjusts the strength of the spiral. Larger values will \
+            create more strongly twisted spirals."
+  endparam
+  param dec
+    caption = "Decay Factor"
+    default = 10.0
+    hint = "Specifies how soon the spiral loses its strength. Larger \
+            values will create smaller spirals."
+  endparam
+}
+
+
+;******************* Fractal formulas from Standard.ufm ***********************
+
+class Standard_EmbossedHelper {
+; Helper class for Standard_Embossed.
+public:
+  import "common.ulb"
+
+  func Standard_EmbossedHelper(Standard_Embossed owner)
+    fOwner = owner
+    fFormula = new @formulaClass(owner)
+  endfunc
+  
+  func Init(const complex pz)
+    fZ = fFormula.Init(pz)
+    fBailedOut = false
+    fResult = 0
+  endfunc
+  
+  complex func Iterate()
+    if !fBailedOut
+      fZ = fFormula.Iterate(fZ)
+      if fFormula.IsBailedOut(fZ)
+        fBailedOut = true
+
+        ; Handle emboss types that only work with the last iteration.
+        if (@parttype == 0)
+          fResult = fOwner.getIteration()
+        elseif (@parttype == 4)
+          fResult = real(trunc(log(fZ)))
+        elseif (@parttype == 5)
+          float t = 0.5 * atan2(fZ) / #pi
+          if (t < 0.0)
+            t = t + 1.0
+          endif
+          t = t * @numsect
+          fResult = real(trunc(t))
+        endif
+      endif
+
+      ; Handle emboss types that need to do something for each iteration.
+      if (@parttype == 1)
+        if (real(fZ) > 0.0)
+          fResult = fResult + 1.0
+        endif
+      elseif (@parttype == 2)
+        if (imag(fZ) > 0.0)
+          fResult = fResult + 1.0
+        endif
+      elseif (@parttype == 3)
+        float r = |fZ|
+        if fOwner.updateRMin(r)
+          fResult = fOwner.getIteration()
+        endif
+      endif
+    endif
+    return fZ
+  endfunc
+  
+  bool func IsBailedOut()
+    return fBailedOut
+  endfunc
+
+  float func GetResult()
+    return fResult
+  endfunc
+  
+private:
+  bool fBailedOut
+  Formula fFormula
+  Standard_Embossed fOwner
+  float fResult
+  complex fZ
+  
+default:
+  Formula param formulaClass
+    caption = "Fractal formula"
+    default = Standard_Mandelbrot
+    hint = "Sets the actual fractal formula to use for the embossing effect."
+  endparam
+  param parttype
+    caption="Emboss Type"
+    default=0
+    hint = "Specifies what information from the fractal is used to \
+            create the embossing effect. This changes the shape of \
+            the embossing lines."
+    enum="Iteration" "Real(z) > 0" "Imag(z) > 0" "Smallest Magnitude" \
+      "Magnitude" "Angle"
+  endparam
+  param numsect
+    caption="Number of Sections"
+    default=2
+    min=1
+    hint = "Specifies the number of sections to use for the Angle \
+            emboss type."
+    visible = @parttype == "Angle"
+  endparam
+}
+
+class Standard_Embossed(common.ulb:Formula) {
+;
+; Object version of the Embossed* formulas in Standard.ufm which allows any
+; fractal formula to be used. Creates 3D "embossed" lighting effects when
+; combined with the Emboss coloring algorithm in Standard.ucl.
+; Note: Periodicity checking needs to be off.
+;
+; Originally written by Kerry Mitchell.
+;
+public:
+  func Standard_Embossed(Generic pparent)
+    Formula(pparent)
+    fHelper[0] = new @helperClass(this)
+    fHelper[1] = new @helperClass(this)
+  endfunc
+
+  complex func Init(complex pz)
+    float theta=(90-@lightangle)*pi/180.0
+    float size=@sizefac*0.0065/#magn
+    dr=size*(cos(theta)+flip(sin(theta)))
+    fHelper[0].Init(pz - dr)
+    fHelper[1].Init(pz + dr)
+    fIteration = 0
+    fRMin = 1e20
+    m_BailedOut = false
+    return pz
+  endfunc
+
+  complex func Iterate(complex pz)
+    ; We can't use the pz value because we need to keep track of two z values.
+    fIteration = fIteration + 1
+    complex z1 = fHelper[0].Iterate()
+    complex z2 = fHelper[1].Iterate()
+    if fHelper[0].IsBailedOut()
+      z1 = z2  ; Return second z orbit instead of first.
+      m_BailedOut = fHelper[1].IsBailedOut()
+    endif
+    if m_BailedOut || fIteration == #maxiter
+      return fHelper[0].GetResult() + flip(fHelper[1].GetResult())
+    else
+      ; Return z to keep periodicity checking working. This is a trick that's
+      ; not in the original Embossed formulas, but I borrowed it from Damien's
+      ; Slope formulas because it's such a good idea -FS.
+      return z1
+    endif
+  endfunc
+
+  ; Accessor functions for the helper class.
+  
+  int func getIteration()
+    return fIteration
+  endfunc
+
+  bool func updateRMin(const float r)
+    if r < fRMin
+      fRMin = r
+      return true
+    else
+      return false
+    endif
+  endfunc
+
+private:
+  Standard_EmbossedHelper fHelper[2]
+  int fIteration
+  float fRMin
+
+default:
+  title = "Embossed"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/embossed.html"
+  heading
+    text = "Tip: Use with the Emboss coloring algorithm, and select one of the \
+            Linear drawing methods."
+  endheading
+  Standard_EmbossedHelper param helperClass
+    selectable = false
+  endparam
+  param lightangle
+    caption="Light Angle"
+    default=0.0
+    hint="Angle of apparent light source, in degrees. With 0, the light \
+          comes from above. Positive values give clockwise rotation."
+  endparam
+  param sizefac
+    caption="Contour Size"
+    default=1.0
+    hint="Specifies the relative size of the contour bands. Larger values \
+          give thicker bands."
+    exponential = true
+  endparam
+  complex param p_power ; Hide p_power from Formula
+    visible = false
+  endparam
+}
+
+class Standard_Julia(common.ulb:DivergentFormula) {
+;
+; Object version of Julia in Standard.ufm.
+; Generic Julia set.
+;
+public:
+  complex func Init(complex pz)
+    return pz
+  endfunc
+  
+  complex func Iterate(complex pz)
+    return pz^@p_power + @seed
+  endfunc
+  
+default:
+  title = "Julia"
+  rating = recommended
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/julia.html"
+  param seed
+    caption = "Julia seed"
+    default = (-1.25, 0)
+    hint = "Use this parameter to create many different Julia sets. A good \
+            way to set this parameter is with the Eyedropper or Explore features."
+  endparam
+  param p_power ; Overrides p_power from Formula
+    caption = "Power"
+    default = (2,0)
+    hint = "This parameter sets the exponent for the Julia formula. \
+            Increasing the real part to 3, 4, and so on, will multiply the \
+            symmetry of the Julia figure. Non-integer real values and non-zero \
+            imaginary values will create distorted Julia fractals. Use (2, 0) \
+            for the standard Julia set."
+  endparam
+  param p_bailout ; Overrides p_bailout from DivergentFormula
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+    exponential = true
+    hint = "This parameter defines how soon an orbit bails out while \
+            iterating. Larger values give smoother outlines; values around 4 \
+            give more interesting shapes around the set. Values less than 4 \
+            will distort the fractal."
+  endparam
+}
+
+class Standard_LambdaJulia(common.ulb:DivergentFormula) {
+;
+; Object version of LambdaJulia in Standard.ufm.
+;
+; Alternative Julia set that iterates the classical Logistics
+; equation using complex numbers. All Julia sets created with
+; this type can be recreated with the classical Julia set,
+; but the parameters work differently, and the corresponding
+; Mandelbrot set is different, too.
+;
+; Originally written by Damien M. Jones.
+;
+public:
+  complex func Init(complex pz)
+    return pz
+  endfunc
+
+  complex func Iterate(complex pz)
+    return @seed * pz * (1 - pz) ^ (@p_power - 1)
+  endfunc
+
+default:
+  title = "Lambda (Julia)"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/lambda.html"
+  param seed
+    caption = "Julia Seed"
+    default = (1,0)
+    hint = "Use this parameter to create many different Julia sets. A good \
+            way to set this parameter is with the Eyedropper or Explore features."
+  endparam
+  param p_power ; Overrides p_power from Formula
+    caption = "Exponent"
+    default = (2,0)
+    hint = "This parameter sets the exponent for the Julia formula. \
+            Increasing the real part to 3, 4, and so on, will multiply the \
+            symmetry of the Julia figure. Non-integer real values and non-zero \
+            imaginary values will create distorted Julia fractals. Use (2, 0) \
+            for the standard Julia set."
+  endparam
+  param p_bailout ; Overrides p_bailout from DivergentFormula
+    caption = "Bailout"
+    default = 1.0e20
+    exponential = true
+    hint = "This parameter defines how soon an orbit bails out while \
+            iterating. Larger values give smoother outlines; values around 4 \
+            give more interesting shapes around the set. Values less than 4 \
+            will distort the fractal."
+  endparam
+}
+
+class Standard_LambdaMandelbrot(common.ulb:DivergentFormula) {
+;
+; Object version of LambdaMandelbrot in Standard.ufm
+;
+; Mandelbrot set corresponding to the classical Lambda Julia
+; set. Use this fractal in Switch mode to find interesting
+; Julia sets.
+;
+; Originally written by Damien M. Jones.
+;
+public:
+  complex func Init(complex pz)
+    fPixel = pz
+    return @start
+  endfunc
+
+  complex func Iterate(complex pz)
+    return fPixel * pz * (1 - pz) ^ (@p_power - 1)
+  endfunc
+
+private:
+  complex fPixel
+  
+default:
+  title = "Lambda (Mandelbrot)"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/lambda.html"
+  param start
+    caption = "Start Value"
+    default = (0.5, 0)
+    hint = "The starting value parameter can be used to distort the Mandelbrot \
+            set. Use (0.5, 0) for the standard Mandelbrot set."
+  endparam
+  param p_power ; Overrides p_power from Formula
+    caption = "Exponent"
+    default = (2, 0)
+    hint = "This parameter sets the exponent for the Lambda formula. \
+            Increasing the real part to 3, 4, and so on, will add discs to \
+            the fractal. Non-integer real values and non-zero imaginary values \
+            will create distorted Mandelbrot fractals. Use (2, 0) for the \
+            classic Lambda set."
+  endparam
+  param p_bailout ; Overrides p_bailout from DivergentFormula
+    caption = "Bailout"
+    default = 1.0e20
+    exponential = true
+    hint = "This parameter defines how soon an orbit bails out while \
+            iterating. Larger values give smoother outlines; values around 4 \
+            give more interesting shapes around the set. Values less than 4 \
+            will distort the fractal."
+  endparam
+}
+
+class Standard_Magnet1Julia(common.ulb:ConvergentDivergentFormula) {
+;
+; Object version of Magnet1Julia in Standard.ufm.
+; Magnetic Julia set type 1.
+;
+public:
+  complex func Init(complex pz)
+    ConvergentDivergentFormula.Init(pz)
+    return pz
+  endfunc
+
+  complex func Iterate(complex pz)
+    ConvergentDivergentFormula.Iterate(pz)
+    return sqr( (pz^2 + @p1 - 1) / (2*pz + @p1 - 2) )
+  endfunc
+
+default:
+  title = "Magnet 1 (Julia)"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/magnet.html"
+  param p1
+    caption = "Parameter"
+    default = (0, 0)
+    hint = "This parameter defines the shape of the fractal. Use the Explore \
+            or Eyedropper feature in combination with the Magnet 1 \
+            (Mandelbrot) formula to find interesting values."
+  endparam
+  param p_upperbailout ; Overrides p_upperbailout from ConvergentDivergentFormula
+    caption = "Bailout value"
+    default = 100.0
+    min = 1
+    exponential = true
+    hint = "This parameter defines how soon an orbit bails out while \
+            iterating. Larger values give smoother outlines; smaller values \
+            generally produce more interesting shapes around the set."
+  endparam
+  param p_lowerbailout ; Overrides p_lowerbailout from ConvergentDivergentFormula
+    caption = "Convergent bailout value"
+    default = 0.0001
+    min = 0
+    exponential = true
+    hint = "This parameter defines how soon a convergent orbit bails out while \
+            iterating. Smaller values give more precise results but usually \
+            require more iterations."
+  endparam
+  complex param p_power ; Hide p_power from Formula
+    visible = false
+  endparam
+}
+
+class Standard_Magnet1Mandelbrot(common.ulb:ConvergentDivergentFormula) {
+;
+; Object version of Magnet1Mandelbrot in Standard.ufm.
+; Magnetic Mandelbrot set type 1.
+;
+public:
+  complex func Init(complex pz)
+    fPixel = pz
+    return @p1
+  endfunc
+
+  complex func Iterate(complex pz)
+    return sqr( (pz^2 + fPixel - 1) / (2*pz + fPixel - 2) )
+  endfunc
+
+  bool func IsBailedOut(complex pz)
+    return |pz| >= @p_upperbailout || |pz - 1| <= @p_lowerbailout
+  endfunc
+
+private:
+  complex fPixel
+
+default:
+  title = "Magnet 1 (Mandelbrot)"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/magnet.html"
+  param p1
+    caption = "Perturbation"
+    default = (0, 0)
+    hint = "Starting value for each point. You can use this to \
+            'perturb' the fractal. Use (0, 0) for the classic set."
+  endparam
+  param p_upperbailout ; Overrides p_upperbailout from ConvergentDivergentFormula
+    caption = "Bailout value"
+    default = 100.0
+    min = 1
+    exponential = true
+    hint = "This parameter defines how soon an orbit bails out while \
+            iterating. Larger values give smoother outlines; smaller values \
+            generally produce more interesting shapes around the set."
+  endparam
+  param p_lowerbailout ; Overrides p_lowerbailout from ConvergentDivergentFormula
+    caption = "Convergent bailout value"
+    default = 0.00005
+    min = 0
+    exponential = true
+    hint = "This parameter defines how soon a convergent orbit bails out while \
+            iterating. Smaller values give more precise results but usually \
+            require more iterations."
+  endparam
+  complex param p_power ; Hide p_power from Formula
+    visible = false
+  endparam
+}
+
+class Standard_Magnet2Julia(common.ulb:ConvergentDivergentFormula) {
+;
+; Object version of Julia in Standard.ufm.
+; Magnetic Julia set type 2.
+;
+public:
+  complex func Init(complex pz)
+    ConvergentDivergentFormula.Init(pz)
+    return pz
+  endfunc
+
+  complex func Iterate(complex pz)
+    ConvergentDivergentFormula.Iterate(pz)
+    return sqr( (pz^3 + 3 * (@p1-1) * pz + (@p1-1) * (@p1-2))  /            \
+           (3 * pz^2 + 3 * (@p1-2) * pz + (@p1-1) * (@p1-2) + 1) )
+  endfunc
+
+default:
+  title = "Magnet 2 (Julia)"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/magnet.html"
+  param p1
+    caption = "Parameter"
+    default = (0, 0)
+    hint = "This parameter defines the shape of the fractal. Use the Switch \
+            feature in combination with the Magnet 2 (Mandelbrot) formula to \
+            find interesting values."
+  endparam
+  param p_upperbailout ; Overrides p_upperbailout from ConvergentDivergentFormula
+    caption = "Bailout value"
+    default = 100.0
+    min = 1
+    exponential = true
+    hint = "This parameter defines how soon an orbit bails out while \
+            iterating. Larger values give smoother outlines; smaller values \
+            generally produce more interesting shapes around the set."
+  endparam
+  param p_lowerbailout ; Overrides p_lowerbailout from ConvergentDivergentFormula
+    caption = "Convergent bailout value"
+    default = 0.000008
+    min = 0
+    exponential = true
+    hint = "This parameter defines how soon a convergent orbit bails out while \
+            iterating. Smaller values give more precise results but usually \
+            require more iterations."
+  endparam
+  complex param p_power ; Hide p_power from Formula
+    visible = false
+  endparam
+}
+
+class Standard_Magnet2Mandelbrot(common.ulb:ConvergentDivergentFormula) {
+;
+; Object version of Magnet2Mandelbrot in Standard.ufm.
+; Magnetic Mandelbrot set type 2.
+;
+public:
+  complex func Init(complex pz)
+    fPixel = pz
+    return @p1
+  endfunc
+
+  complex func Iterate(complex pz)
+    return sqr( (pz^3 + 3 * (fPixel-1) * pz + (fPixel-1) * (fPixel-2))  /     \
+           (3 * pz^2 + 3 * (fPixel-2) * pz + (fPixel-1) * (fPixel-2) + 1) )
+  endfunc
+
+  bool func IsBailedOut(complex pz)
+    return |pz| >= @p_upperbailout || |pz - 1| <= @p_lowerbailout
+  endfunc
+  
+private:
+  complex fPixel
+
+default:
+  title = "Magnet 2 (Mandelbrot)"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/magnet.html"
+  param p1
+    caption = "Perturbation"
+    default = (0, 0)
+    hint = "Starting value for each point. You can use this to \
+            'perturb' the fractal. Use (0, 0) for the classic set."
+  endparam
+  param p_upperbailout ; Overrides p_upperbailout from ConvergentDivergentFormula
+    caption = "Bailout value"
+    default = 100.0
+    min = 1
+    exponential = true
+    hint = "This parameter defines how soon an orbit bails out while \
+            iterating. Larger values give smoother outlines; smaller values \
+            generally produce more interesting shapes around the set."
+  endparam
+  param p_lowerbailout ; Overrides p_lowerbailout from ConvergentDivergentFormula
+    caption = "Convergent bailout value"
+    default = 0.00005
+    min = 0
+    exponential = true
+    hint = "This parameter defines how soon a convergent orbit bails out while \
+            iterating. Smaller values give more precise results but usually \
+            require more iterations."
+  endparam
+  complex param p_power ; Hide p_power from Formula
+    visible = false
+  endparam
+}
+
+class Standard_Mandelbrot(common.ulb:DivergentFormula) {
+;
+; Object version of Mandelbrot in Standard.ufm.
+; Generic Mandelbrot set.
+;
+public:
+  complex func Init(complex pz)
+    fPixel = pz
+    return @start
+  endfunc
+
+  complex func Iterate(complex pz)
+    return pz^@p_power + fPixel
+  endfunc
+
+private:
+  complex fPixel
+
+default:
+  title = "Mandelbrot"
+  rating = recommended
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/mandelbrot.html"
+  param start
+    caption = "Starting point"
+    default = (0,0)
+    hint = "The starting point parameter can be used to distort the Mandelbrot \
+            set. Use (0, 0) for the standard Mandelbrot set."
+  endparam
+  param p_power ; Overrides p_power from Formula
+    caption = "Power"
+    default = (2,0)
+    hint = "This parameter sets the exponent for the Mandelbrot formula. \
+            Increasing the real part to 3, 4, and so on, will add discs to \
+            the Mandelbrot figure. Non-integer real values and non-zero \
+            imaginary values will create distorted Mandelbrot sets. Use (2, 0) \
+            for the standard Mandelbrot set."
+  endparam
+  float param p_bailout ; Overrides p_bailout from DivergentFormula
+    caption = "Bailout value"
+    default = 4.0
+    min = 1.0
+    exponential = true
+    hint = "This parameter defines how soon an orbit bails out while \
+            iterating. Larger values give smoother outlines; values around 4 \
+            give more interesting shapes around the set. Values less than 4 \
+            will distort the fractal."
+  endparam
+}
+
+class Standard_Newton(common.ulb:ConvergentFormula) {
+;
+; Object version of Newton in Standard.ufm.
+; Standard Newton fractal.
+;
+public:
+  complex func Init(complex pz)
+    ConvergentFormula.Init(pz)
+    return pz
+  endfunc
+
+  complex func Iterate(complex pz)
+    ConvergentFormula.Iterate(pz)
+    return ((@p_power - 1) * pz^@p_power + @r) / (@p_power * pz ^ (@p_power - 1))
+  endfunc
+
+default:
+  title = "Newton"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/newton.html"
+  rating = recommended
+  param p_power ; Overrides p_power from Formula
+    caption = "Exponent"
+    default = (3,0)
+    hint = "Specifies the exponent of the equation that is solved by \
+            Newton's method. Use real numbers (set the imaginary part \
+            to zero) to obtain classic Newton fractals."
+  endparam
+  param r
+    caption = "Root"
+    default = (1,0)
+    hint = "Specifies the root of the equation that is solved. Use larger \
+            numbers for slower convergence."
+  endparam
+  param p_bailout ; Overrides p_bailout from ConvergentFormula
+    caption = "Bailout value"
+    default = 0.00001
+    min = 0
+    exponential = true
+    hint = "This parameter defines how soon a convergent orbit bails out while \
+            iterating. Smaller values give more precise results but usually \
+            require more iterations."
+  endparam
+}
+
+class Standard_NovaJulia(common.ulb:ConvergentFormula) {
+;
+; Object version of NovaJulia in Standard.ufm.
+;
+; Nova fractal (Julia form), a modified Newtonian-style fractal.
+; The formula was first shown to me by Paul Derbyshire (who named it
+; Nova). It has also appeared elsewhere under other names. If you
+; leave the Julia seed at the default (0,0), you can use this as a
+; general Newton-style fractal as in FractInt.
+;
+; Originally written by Damien M. Jones.
+;
+public:
+  complex func Init(complex pz)
+    ConvergentFormula.Init(pz)
+    return pz
+  endfunc
+
+  complex func Iterate(complex pz)
+    ConvergentFormula.Iterate(pz)
+    if @p_power == (3, 0)  ; special optimized routine for power 3
+      complex zsquared = sqr(pz)
+      complex zcubed = zsquared * pz
+      return pz - @relax * (zcubed-1) / (3*zsquared) + @seed
+    else
+      return pz - @relax * (pz^@p_power-1) / (@p_power * pz^(@p_power-1)) + @seed
+    endif
+  endfunc
+
+default:
+  title = "Nova (Julia)"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/nova.html"
+  rating = recommended
+  param seed
+    caption = "Julia Seed"
+    default = (0,0)
+    hint = "This is the Julia seed, a constant parameter which \
+            defines the shape of the fractal. Use the Explore or Eyedropper \
+            features to find interesting values."
+  endparam
+  param p_power ; Overrides p_power from Formula
+    caption = "Exponent"
+    default = (3,0)
+    hint = "Overall exponent for the equation. The value (3,0) gives \
+            the classic Nova type."
+  endparam
+  param p_bailout ; Overrides p_bailout from ConvergentFormula
+    caption = "Bailout"
+    default = 0.00001
+    exponential = true
+    hint = "Bailout value; smaller values will cause more \
+            iterations to be done for each point."
+  endparam
+  param relax
+    caption = "Relaxation"
+    default = (1,0)
+    hint = "This can be used to slow down the convergence of \
+            the formula."
+  endparam
+}
+
+class Standard_NovaMandel(common.ulb:ConvergentFormula) {
+;
+; Object version of NovaMandel in Standard.ufm.
+;
+; Nova fractal (Mandelbrot form), a modified Newtonian-style fractal.
+; The formula was first shown to me by Paul Derbyshire (who named it
+; Nova).  It has also appeared elsewhere under other names.
+;
+; Originally written by Damien M. Jones
+;
+public:
+  complex func Init(complex pz)
+    ConvergentFormula.Init(pz)
+    fPixel = pz
+    return @start
+  endfunc
+
+  complex func Iterate(complex pz)
+    ConvergentFormula.Iterate(pz)
+    if @p_power == (3, 0)  ; special optimized routine for power 3
+      complex zsquared = sqr(pz)
+      complex zcubed = zsquared * pz
+      return pz - @relax * (zcubed-1) / (3*zsquared) + fPixel
+    else
+      return pz - @relax * (pz^@p_power-1) / (@p_power * pz^(@p_power-1)) + fPixel
+    endif
+  endfunc
+
+private:
+  complex fPixel
+
+default:
+  title = "Nova (Mandelbrot)"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/nova.html"
+  rating = recommended
+  param start
+    caption = "Start Value"
+    default = (1,0)
+    hint = "Starting value for each point.  You can use this to \
+            'perturb' the fractal."
+  endparam
+  param p_power ; Overrides p_power from Formula
+    caption = "Exponent"
+    default = (3,0)
+    hint = "Overall exponent for the equation. The value (3,0) gives \
+            the classic Nova Mandelbrot-type fractal."
+  endparam
+  param p_bailout ; Overrides p_bailout from ConvergentFormula
+    caption = "Bailout"
+    default = 0.00001
+    exponential = true
+    hint = "Bailout value; smaller values will cause more \
+            iterations to be done for each point."
+  endparam
+  param relax
+    caption = "Relaxation"
+    default = (1,0)
+    hint = "This can be used to slow down the convergence of \
+            the formula."
+  endparam
+}
+
+class Standard_PhoenixJulia(common.ulb:DivergentFormula) {
+;
+; Object version of PhoenixJulia in Standard.ufm.
+;
+; Phoenix fractal type discovered by Shigehiro Ushiki. The
+; general equation is of the form
+;
+;     z(n+1) = z(n)^a + c*z(n)^b + p*z(n-1)
+;
+; If a=2 and b=0 (classic Phoenix) then this type will
+; work with the Smooth and Triangle Inequality coloring
+; algorithms.
+;
+; Originally written by Damien M. Jones.
+;
+public:
+  complex func Init(complex pz)
+    fY = (0, 0)
+    return pz
+  endfunc
+
+  complex func Iterate(complex pz)
+    complex newz = pz^@p_power + pz^@power2 * @seed + @induct * fY
+    fY = pz
+    return newz
+  endfunc
+
+private:
+  complex fY
+
+default:
+  title = "Phoenix (Julia)"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/phoenix.html"
+  rating = recommended
+  param seed
+    caption = "Julia Seed"
+    default = (0.56667,0)
+    hint = "This is the Julia seed, a constant parameter which \
+            defines the shape of the fractal. Use the Explore or Eyedropper \
+            features to find interesting values for this parameter."
+  endparam
+  param p_power ; Overrides p_power from Formula
+    caption = "Exponent 1"
+    default = (2,0)
+    hint = "Defines the primary exponent for the fractal.  The classic \
+            Phoenix curve uses exponent (2, 0)."
+  endparam
+  param power2
+    caption = "Exponent 2"
+    default = (0,0)
+    hint = "Defines the secondary exponent for the fractal.  The classic \
+            Phoenix curve uses exponent (0, 0)."
+  endparam
+  param induct
+    caption = "Distortion"
+    default = (-0.5,0)
+    hint = "Sets how 'strong' the previous iteration's effect should be \
+            on the fractal."
+  endparam
+  param p_bailout ; Overrides p_bailout from DivergentFormula
+    caption = "Bailout"
+    default = 1.0e20
+    exponential = true
+    hint = "This parameter defines how soon an orbit bails out while \
+            iterating. Larger values will give smoother outlines."
+  endparam
+}
+
+class Standard_PhoenixMandel(common.ulb:DivergentFormula) {
+;
+; Object version of PhoenixMandel in Standard.ufm.
+;
+; Mandelbrot variant of the Phoenix fractal type discovered by
+; Shigehiro Ushiki. The general equation is of the form
+;
+;     z(n+1) = z(n)^a + c*z(n)^b + p*z(n-1)
+;
+; If a=2 and b=0 (classic Phoenix) then this type will
+; work with the Smooth and Triangle Inequality coloring
+; algorithms.
+;
+; Originally written by Damien M. Jones
+;
+public:
+  complex func Init(complex pz)
+    fY = (0, 0)
+    fPixel = pz
+    if (@start == (0,0)); bug in beta 5
+      return pz
+    else
+      return @start
+    endif
+  endfunc
+
+  complex func Iterate(complex pz)
+    complex newz = pz^@p_power + pz^@power2 * fPixel + @induct * fY
+    fY = pz
+    return newz
+  endfunc
+
+private:
+  complex fPixel
+  complex fY
+
+default:
+  title = "Phoenix (Mandelbrot)"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/phoenix.html"
+  rating = recommended
+  param start
+    caption = "Start Value"
+    default = (0,0)
+    hint = "Starting value for each point. You can use this to \
+            'perturb' the fractal."
+  endparam
+  param p_power ; Overrides p_power from Formula
+    caption = "Exponent 1"
+    default = (2,0)
+    hint = "Defines the primary exponent for the fractal. The classic \
+            Phoenix curve uses exponent (2, 0)."
+  endparam
+  param power2
+    caption = "Exponent 2"
+    default = (0,0)
+    hint = "Defines the secondary exponent for the fractal.  The classic \
+            Phoenix curve uses exponent (0, 0)."
+  endparam
+  param induct
+    caption = "Distortion"
+    default = (0.5,0)
+    hint = "Sets how 'strong' the previous iteration's effect should be \
+            on the fractal."
+  endparam
+  param p_bailout ; Overrides p_bailout from DivergentFormula
+    caption = "Bailout"
+    default = 1.0e20
+    exponential = true
+    hint = "This parameter defines how soon an orbit bails out while \
+            iterating. Larger values will give smoother outlines."
+  endparam
+}
+
+class Standard_Pixel(common.ulb:Formula) {
+; Based on mt-pixel by Mark Townsend. Coincidentally, the base Formula class
+; behaves the same so nothing needs to be overridden.
+default:
+  title = "Pixel"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/pixel.html"
+  heading
+    text = "Tip: the Pixel formula object marks all pixels in this layer as \
+      outside, so the layer is exclusively controlled by the coloring \
+      algorithm selected on the Outside tab."
+  endheading
+  complex param p_power ; Hide p_power from Formula
+    visible = false
+  endparam
+}
+
+class Standard_SlopeHelper {
+; Helper class for Standard_Slope.
+public:
+  import "common.ulb"
+
+  func Standard_SlopeHelper(Standard_Slope owner)
+    fFormula = new @formulaClass(owner)
+    fTransfer = new @transferClass(owner)
+    if @formulaClass == DivergentFormula
+      fFormulaPower = fFormula.GetPrimaryExponent()
+      fFormulaBailout = fFormula.GetUpperBailout()
+    else
+      fFormulaPower = @power
+      fFormulaBailout = @bailout
+    endif
+    fInvLog2 = 1/log(real(fFormulaPower))
+    fPotOffset = 2 + fInvLog2 * log(log(fFormulaBailout))
+  endfunc
+
+  complex func Init(const complex pz)
+    fZ = fFormula.Init(pz)
+    fTransfer.Init(pz)
+    fMinDist = 1e20
+    fDistEst = 0
+    fOldDistEst = 0
+    fIterExp = 0
+    return fZ
+  endfunc
+
+  complex func Iterate()
+    float d
+    if @zmode == "smoothed iteration"
+      fOldZ = fZ
+    endif
+    fZ = fFormula.Iterate(fZ)
+    if @zmode >= 1 && @zmode <= 5
+      if (@zmode == 1); smallest |z|
+        d = |fZ|; get current distance from origin
+      elseif (@zmode == 2); smallest |real(z)|
+        d = abs(real(fZ)); get current distances from i axis
+      elseif (@zmode == 3); smallest |imag(z)|
+        d = abs(imag(fZ)); get current distances from r axis
+      elseif (@zmode == 4); smallest |real(z)|+|imag(z)|
+        d = abs(real(fZ))+abs(imag(fZ)); get current distances from i axis
+      else ; smallest |atan(z)|
+        d = abs(atan2(fZ)); get current angles
+      endif
+      if d < fMinDist
+        fMinDist = d
+      endif
+    elseif @zmode == "distance estimator"
+      fOldDistEst = fDistEst
+      ; update distance estimate
+      fDistEst = fFormulaPower * fZ^(fFormulaPower-1) * fDistEst + 1
+    elseif @zmode == "smoothed iteration"
+      fIterExp = fIterExp + exp(-1/(cabs(fOldZ - fZ)))
+    endif
+    return fZ
+  endfunc
+  
+  bool func IsBailedOut()
+    return fFormula.IsBailedOut(fZ)
+  endfunc
+
+  float func CalcHeight(int iter)
+    ; determine continuous iteration (height)
+    float height
+    if @zmode == "potential"
+      height = iter + fPotOffset - fInvLog2*log(log(cabs(fZ)))
+    elseif @zmode == "distance estimator"
+      float cabsZ = cabs(fZ)
+      height = sqrt(2*log(cabsZ) * cabsZ / cabs(fOldDistEst))
+    elseif @zmode == "smoothed iteration"
+      height = fIterExp
+    else ; height based on smallest |z|
+      height = fMinDist
+    endif
+    return fTransfer.Iterate(height)
+  endfunc
+
+private:
+  complex fDistEst
+  Formula fFormula
+  float fFormulaBailout
+  complex fFormulaPower
+  float fInvLog2
+  float fIterExp
+  float fMinDist
+  complex fOldDistEst
+  complex fOldZ
+  float fPotOffset
+  Transfer fTransfer
+  complex fZ
+
+default:
+  Formula param formulaClass
+    caption = "Fractal Formula"
+    default = Standard_Mandelbrot
+    hint = "Sets the actual fractal formula to use for the lighting effect."
+  endparam
+  param zmode
+    caption = "Height Value"
+    default = 0
+    enum = "potential" "smallest |z|" "smallest |real(z)|" \
+           "smallest |imag(z)|" "smallest summ(z)" "smallest |atan(z)|" \
+           "distance estimator" "smoothed iteration"
+    hint = "Specifies what will be used to construct a height value."
+  endparam
+  heading
+    text = "Tip: To calculate the potential correctly, the Exponent and Bail-out \
+            parameters below should match those of the selected fractal \
+            formula."
+    visible = @zmode == 0 && @formulaClass != DivergentFormula
+  endheading
+  heading
+    text = "Tip: To estimate the distance correctly, the Exponent parameter below \
+            should match that of the selected fractal formula."
+    visible = @zmode == 6 && @formulaClass != DivergentFormula
+  endheading
+  param power
+    caption = "Exponent"
+    default = (2,0)
+    hint = "Overall exponent for the equation. The value (2,0) gives \
+            the classic Mandelbrot type."
+    visible = (@zmode == 0 || @zmode == 6) && @formulaClass != DivergentFormula
+  endparam
+  param bailout
+    caption = "Bail-out Value"
+    default = 1.0e20
+    min = 0.0
+    exponential = true
+    hint = "This parameter defines how soon an orbit bails out while \
+            iterating. Larger values give smoother outlines and better \
+            coloring; values around 4 give more interesting shapes around the \
+            set. Values less than 4 will distort the fractal."
+    visible = @zmode == 0 && @formulaClass != DivergentFormula
+  endparam
+  Transfer param transferClass
+    caption = "Height Transfer"
+    default = Standard_HeightTransfer
+    hint = "Selects a class that can transform the calculated height value."
+    expanded = false
+  endparam
+}
+
+class Standard_Slope(common.ulb:Formula) {
+;
+; Object version of the Slope formulas in Standard.ufm which allows any fractal
+; formula to be used. Creates 3D lighting effects when combined with the
+; Lighting coloring algorithm. The calculations are modified so that z contains
+; a surface normal to the set instead of the orbit value.  This is intended
+; primarily for the Lighting coloring method, but might have interesting
+; results for other methods, too.
+;
+; Originally written by Damien M. Jones.
+;
+public:
+  func Standard_Slope(Generic pparent)
+    Formula(pparent)
+    fHelper[0] = new @helperClass(this)
+    fHelper[1] = new @helperClass(this)
+    fHelper[2] = new @helperClass(this)
+  endfunc
+
+  complex func Init(complex pz)
+    complex z1 = fHelper[0].Init(pz) ; primary iterated point
+    fHelper[1].Init(pz + @offset) ; horizontally offset point
+    fHelper[2].Init(pz + flip(@offset)) ; vertically offset point
+    fIteration = 0
+    return z1
+  endfunc
+
+  complex func Iterate(complex pz)
+    ; We can't use the pz value because we need to keep track of three z values.
+    fIteration = fIteration + 1
+    complex z1 = fHelper[0].Iterate()
+    fHelper[1].Iterate()
+    fHelper[2].Iterate()
+    m_BailedOut = fHelper[0].IsBailedOut()
+    if @everyiter || m_BailedOut || fIteration == #maxiter
+      ; done, or every iteration, or last
+      float e1 = fHelper[0].CalcHeight(fIteration)
+      float e2 = fHelper[1].CalcHeight(fIteration)
+      float e3 = fHelper[2].CalcHeight(fIteration)
+
+      ; determine surface normal
+      ; that is, the normal to the surface defined by:
+      ; (real(c1), imag(c1), e1)
+      ; (real(c2), imag(c2), e2)
+      ; (real(c3), imag(c3), e3)
+      float vx = e2-e1
+      float vy = e3-e1
+      float vz = -@offset
+      ; normalize vector
+      float vd = 1/sqrt(sqr(vx)+sqr(vy)+sqr(vz))
+      vx = vx*vd
+      vy = vy*vd
+      vz = vz*vd
+      return vx + flip(vy); fudge z from vector
+    else ; didn't compute z this time
+      ; use primary iteration value to keep periodicity working
+      return z1
+    endif
+  endfunc
+
+private:
+  Standard_SlopeHelper fHelper[3]
+  int fIteration
+
+default:
+  title = "Slope"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/formulas/standard/slope.html"
+  heading
+    text = "Tip: Use with the Lighting coloring algorithm."
+  endheading
+  Standard_SlopeHelper param helperClass
+    selectable = false
+  endparam
+  float param offset
+    caption = "Orbit Separation"
+    default = 0.00000001
+    exponential = true
+    hint = "Defines how far apart the simultaneous orbits are.  Smaller \
+            distances will produce more accurate results."
+  endparam
+  bool param everyiter
+    caption = "Every Iteration"
+    default = false
+    hint = "If set, the surface normal will be computed at every \
+            iteration.  If you are using a coloring algorithm which \
+            processes every iteration, you will need this."
+  endparam
+  complex param p_power ; Hide p_power from Formula
+    visible = false
+  endparam
+}
+
+
+;****************** Coloring algorithms from Standard.ucl *********************
+
+class Standard_Basic(common.ulb:GradientColoring) {
+;
+; Object version of Basic in Standard.ucl.
+;
+; Four basic and classic ways to color a fractal. Other classic
+; algorithms are Decomposition, Binary Decomposition, and
+; Distance Estimator.
+;
+public:
+  float func ResultIndex(complex pz)
+    if @type == "Iteration"
+      return 0.01 * m_Iterations
+    elseif @type == "Real"
+      return 0.05 * (4 + real(pz))
+    elseif @type == "Imaginary"
+      return 0.05 * (4 + imag(pz))
+    else
+      return 0.05 * (4 + real(pz) + imag(pz))
+    endif
+  endfunc
+
+default:
+  title = "Basic"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/coloring/standard/basic.html"
+  param type
+    caption = "Coloring Type"
+    enum = "Iteration" "Real" "Imaginary" "Sum"
+    hint = "Specifies how the fractal is colored. Most options work best \
+            with low bail-out values for the fractal formula, like 4. \
+            The Iteration option is the classic way to color fractals."
+  endparam
+}
+
+class Standard_BinaryDecomposition(common.ulb:GradientColoring) {
+;
+; Object version of BinaryDecomposition in Standard.ucl.
+;
+; Classic binary decomposition. Can give quite abstract effects.
+; Use low bail-out values in the fractal formula (if possible) for
+; best effects. This coloring algorithm uses just two colors from
+; the gradient: one from the left end and one from the middle.
+;
+public:
+  float func ResultIndex(complex pz)
+    if @type == "Type 1"
+      if real(pz) * imag(pz) >= 0
+        return 0.5
+      else
+        return 0
+      endif
+    else
+      if atan2(pz) > 0
+        return 0.5
+      else
+        return 0
+      endif
+    endif
+  endfunc
+  
+default:
+  title = "Binary Decomposition"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/coloring/standard/binarydecomposition.html"
+  param type
+    caption = "Decomposition Type"
+    enum = "Type 1" "Type 2"
+    default = 0
+    hint = "Toggles between two types of binary decomposition. Type 2 \
+            reproduces the coloring used with many images in the classic \
+            Beauty of Fractals book."
+  endparam
+}
+
+class Standard_Decomposition(common.ulb:GradientColoring) {
+;
+; Object version of Decomposition in Standard.ucl.
+;
+; Decomposes the angle of the Z variable after iteration and distributes it
+; over the gradient. See also the Binary Decomposition coloring algorithm.
+;
+; Originally written by Damien M. Jones
+;
+public:
+  float func ResultIndex(complex pz)
+    float d = atan2(pz)		; get angle of z
+    IF (d < 0)			; it's negative
+      d = d + #pi * 2		; make it positive
+    ENDIF
+    return d / (#pi * 2)
+  endfunc
+
+default:
+  title = "Decomposition"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/coloring/standard/decomposition.html"
+}
+
+class Standard_Default(common.ulb:GradientColoring) {
+;
+; Object version of Default in Standard.ucl.
+;
+; Reproduces the iterations coloring algorithm found in most fractal
+; software. This is the coloring algorithm that is used by default in
+; Ultra Fractal when no coloring algorithm is loaded. See also the
+; Basic coloring algorithm.
+;
+public:
+  float func ResultIndex(complex pz)
+    return 0.01 * m_Iterations
+  endfunc
+
+default:
+  title = "Default"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/coloring/standard/none.html"
+}
+
+class Standard_DirectOrbitTraps(common.ulb:DirectColoring) {
+;
+; Object version of Direct Orbit Traps in Standard.ucl. This generalizes the
+; orbit trap concept using various classes in common.ulb, so everyone can write
+; new trap shapes, trap colorings, etc. See also the Orbit Traps class.
+;
+; Originally written by Damien M. Jones
+;
+public:
+  func Standard_DirectOrbitTraps(Generic pparent)
+    DirectColoring(pparent)
+    fMerge = new @colorMergeClass(this)
+    fTransform = new @transform(this)
+    fTrap = new @trap(this)
+    fTransfer = new @transfer(this)
+  endfunc
+
+  func Init(complex pz, complex ppixel)
+    DirectColoring.Init(pz, ppixel)
+    fTransform.Init(pz)
+    fTrap.Init(pz)
+    fTransfer.Init(pz)
+    fColor = @startcolor
+  endfunc
+
+  func Iterate(complex pz)
+    ; Don't call inherited Iterate() for efficiency.
+    complex zt = fTransform.Iterate(pz)
+    color current = fTrap.Iterate(zt)
+    current = fTransfer.Iterate(current)
+    if !fTransform.IsSolid()
+      if @trapmergeorder == "Bottom-up"
+        fColor = fMerge.FullMerge(fColor, current, @trapmergeopacity)
+      else
+        fColor = fMerge.FullMerge(current, fColor, @trapmergeopacity)
+      endif
+    endif
+  endfunc
+
+  color func Result(complex pz)
+    return fColor
+  endfunc
+
+private:
+  color fColor
+  ColorMerge fMerge
+  ColorTransfer fTransfer
+  UserTransform fTransform
+  ColorTrap fTrap
+
+default:
+  title = "Direct Orbit Traps"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/coloring/standard/directorbittraps.html"
+  rating = recommended
+  color param startcolor
+    caption = "Base Color"
+    default = rgb(0,0,0)
+    hint = "Specifies the 'base', or starting color with which all iterations' \
+            colors will be merged."
+  endparam
+  ColorMerge param colorMergeClass
+    caption = "Trap Color Merge"
+    default = DefaultColorMerge
+    hint = "Selects a class responsible for blending colors at each iteration."
+  endparam
+  param trapmergeopacity
+    caption = "Trap Merge Opacity"
+    default = 0.2
+    hint = "Sets the opacity of each trap shape. Even if you set this value to 1 \
+    	    (forcing all traps to be fully opaque) you can still control opacity \
+    	    using the alpha channel in the gradient."
+  endparam
+  param trapmergeorder
+    caption = "Trap Merge Order"
+    default = 0
+    enum = "Bottom-up" "Top-down"
+    hint = "Sets the order in which traps will be merged. Bottom-up merges new \
+	    traps on top of previous ones. Top-down merges new traps underneath \
+	    previous ones."
+  endparam
+  UserTransform param transform
+    caption = "Trap Position"
+    default = TrapTransform
+    expanded = false
+    hint = "Transforms the orbit values from the fractal formula before they \
+            are passed to the color trap."
+  endparam
+  ColorTrap param trap
+    caption = "Color Trap"
+    default = Standard_ColorTrapWrapper
+    hint = "The color trap examines orbit values from the fractal formula and \
+            converts them to a color. These colors are merged according to the \
+            merging parameters above."
+  endparam
+  ColorTransfer param transfer
+    caption = "Color Transfer"
+    default = NullColorTransfer
+    expanded = false
+    hint = "Provides additional options to disturb the colors returned by the \
+            color trap."
+  endparam
+}
+
+class Standard_DistanceEstimator(common.ulb:GradientColoring) {
+;
+; Object version of DistanceEstimator in Standard.ucl.
+;
+; Distance-estimator coloring algorithm for Mandelbrot and other z^n fractal
+; types (Phoenix, Julia). This coloring algorithm estimates the distance to the
+; boundary of the fractal (for example the Mandelbrot set) and colors points
+; accordingly.
+;
+; Originally written by Damien M. Jones
+;
+public:
+  func Init(complex pz, complex ppixel)
+    fDZ = (0, 0)
+  endfunc
+
+  func Iterate(complex pz)
+    fDZ = @power * pz^(@power-1) * fDZ + 1
+  endfunc
+
+  float func ResultIndex(complex pz)
+    float cz = cabs(pz)
+    return (@power*log(cz) * cz / cabs(fDZ))^(1/@power)
+  endfunc
+
+private:
+  complex fDZ
+
+default:
+  title = "Distance Estimator"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/coloring/standard/distanceestimator.html"
+  param power
+    caption = "Exponent"
+    default = 2.0
+    hint = "This should be set to match the exponent of the \
+            formula you are using. For Mandelbrot, this is usually 2."
+  endparam
+}
+
+class Standard_Emboss(common.ulb:GradientColoring) {
+;
+; Object version of Emboss in Standard.ucl.
+;
+; Coloring algorithm for the Embossed family of fractal types. This coloring
+; algorithm performs 3D lighting for these fractals.
+;
+; Uses 3 colors from the gradient, at index values of 0.2, 0.5 and 0.8. With
+; Color Density set to 1, Transfer Function set to Linear, and Gradient Offset
+; set to 0, these index values corresponding to the gradient positions 80, 200
+; and 320.
+;
+; Originally written by Kerry Mitchell.
+;
+public:
+  float func ResultIndex(complex pz)
+    if (real(pz)<imag(pz))
+      return 0.2
+    elseif(imag(pz)<real(pz))
+      return 0.8
+    else
+      return 0.5
+    endif
+  endfunc
+  
+default:
+  title = "Emboss"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/coloring/standard/emboss.html"
+  heading
+    text = "Tip: Combine with one of the Embossed formulas"
+  endheading
+}
+
+class Standard_ExponentialSmoothing(common.ulb:GradientColoring) {
+;
+; Object version of ExponentialSmoothing in Standard.ucl.
+;
+; This coloring method provides smooth iteration colors for all fractal types,
+; convergent or divergent (or both).  It combines the two methods developed by
+; Ron Barnett.  It doesn't map precisely to iterations, but it's close.
+;
+; Originally written by Damien M. Jones
+;
+public:
+  func Init(complex pz, complex ppixel)
+    fSum = 0
+    fSum2 = 0
+    fZOld = (0, 0)
+  endfunc
+  
+  func Iterate(complex pz)
+    if @diverge
+      fSum = fSum + exp(-cabs(pz))
+    endif
+    if @converge
+      fSum2 = fSum2 + exp(-1 / cabs(fZOld - pz))
+    endif
+    fZOld = pz
+  endfunc
+
+  float func ResultIndex(complex pz)
+    if |pz - fZOld| < 0.5  ; convergent bailout.
+      if @converge
+        return fSum2
+      else
+        return 0
+      endif
+    else  ; divergent bailout
+      if @diverge
+        return fSum * @divergeScale
+      else
+        return 0
+      endif
+    endif
+  endfunc
+
+private:
+  float fSum
+  float fSum2
+  complex fZOld
+
+default:
+  title = "Exponential Smoothing"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/coloring/standard/exponentialsmoothing.html"
+  rating = recommended
+  param diverge
+    caption = "Color Divergent"
+    default = false
+    hint = "If checked, points which escape to infinity will be \
+            colored."
+  endparam
+  param converge
+    caption = "Color Convergent"
+    default = true
+    hint = "If checked, points which collapse to one value will be \
+            colored."
+  endparam
+  param divergescale
+    caption = "Divergent Density"
+    default = 1.0
+    exponential = true
+    hint = "Sets the divergent coloring density, relative to the \
+            convergent coloring. If set to 1.0, they will use \
+       	    the same color density."
+  endparam
+}
+
+class Standard_Gradient(common.ulb:GradientColoring) {
+;
+; Object version of Gradient in Standard.ucl.
+;
+; Shows the entire gradient in various ways. The fractal formula
+; is ignored. Use zooming, panning and rotating to get the desired
+; gradient. Make sure that Repeat Gradient is enabled.
+;
+public:
+  float func ResultIndex(complex pz)
+    complex ppixel = GetPixel()
+    if @type == "Linear"
+      return 16.5 + 0.25 * real(ppixel)
+    elseif @type == "Radial"
+      return 0.2 * |ppixel|
+    else
+      return 0.5 - atan2(ppixel) / (2 * #pi)
+    endif
+  endfunc
+  
+default:
+  title = "Gradient"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/coloring/standard/gradient.html"
+  param type
+    caption = "Gradient Type"
+    enum = "Linear" "Radial" "Cone"
+    hint = "Specifies the shape of the gradient."
+  endparam
+}
+
+class Standard_Lighting(common.ulb:GradientColoring) {
+;
+; Object version of Lighting in Standard.ucl.
+;
+; Coloring algorithm for the Slope family of fractal types. This coloring
+; algorithm performs 3D lighting for these fractals.
+;
+; Originally written by Damien M. Jones
+;
+public:
+  float func ResultIndex(complex pz)
+    float vz = -sqrt(1-|pz|)		; extract implied portion of normal
+    float d2r = #pi/180			; degrees to radians conversion factor
+
+    ; create vector for light direction
+    float lx = cos((270-@angle)*d2r) * cos(@elevation*d2r)
+    float ly = sin((270-@angle)*d2r) * cos(@elevation*d2r)
+    float lz = -sin(@elevation*d2r)
+
+    ; compute cosine of angle between these vectors
+    ; (this is the amount of lighting on the surface)
+    float l = lx*real(pz) + ly*imag(pz) + lz*vz
+    IF (l < @ambient)			; light is below the ambient level
+      l = @ambient			; set it to the ambient level
+    ENDIF
+    IF (@ambient < 0)			; the ambient level is negative
+      l = l + 1				; offset to prevent clipping at 0
+    ENDIF
+    return l*0.99			; reduce it just a bit to prevent
+    					; the colors from wrapping
+  endfunc
+
+default:
+  title = "Lighting"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/coloring/standard/lighting.html"
+  heading
+    text = "Tip: Combine with one of the Slope formulas"
+  endheading
+  param @angle
+    caption = "Light Rotation"
+    default = 90.0
+    hint = "Gives the rotation of the light source, in degrees. With 0 \
+            degrees, the light comes from above. Positive values give \
+            clockwise rotation."
+  endparam
+  param @elevation
+    caption = "Light Elevation"
+    default = 30.0
+    hint = "Gives the elevation of the light source, in degrees."
+  endparam
+  param @ambient
+    caption = "Ambient Light"
+    default = 0.0
+    min = -1.0
+    max = 1.0
+    hint = "Specifies the level of ambient light.  Use -1.0 to \
+            color all surfaces."
+  endparam
+}
+
+class Standard_OrbitTraps(common.ulb:GradientColoring) {
+;
+; Object version of Orbit Traps in Standard.ucl. This generalizes the orbit
+; trap concept using various classes in common.ulb, so everyone can write new
+; trap shapes, trap colorings, etc.
+;
+; Originally written by Damien M. Jones
+;
+public:
+  func Standard_OrbitTraps(Generic pparent)
+    GradientColoring(pparent)
+    fTransform = new @transform(this)
+    fShape = new @shape(this)
+    fTransfer = new @transfer(this)
+    fMode = new @mode(this)
+    fColoring = new @coloring(this)
+    fShape.SetThreshold(@threshold)
+    fMode.SetThreshold(@threshold)
+  endfunc
+
+  func Init(complex pz, complex ppixel)
+    GradientColoring.Init(pz, ppixel)
+    fTransform.init(pz)
+    fShape.init(pz)
+    fTransfer.init(pz)
+    fMode.init(pz)
+  endfunc
+
+  func Iterate(complex pz)
+    ; Don't call inherited Iterate() for efficiency.
+    complex zt = fTransform.Iterate(pz)
+    float distance = fShape.Iterate(zt)
+    distance = fTransfer.Iterate(distance)
+    if !fTransform.IsSolid()
+      fMode.Iterate(pz, zt, distance, 0.0)  ; No texture support here
+    else
+      fMode.IterateSilent()
+    endif
+  endfunc
+
+  float func ResultIndex(complex pz)
+    fMode.Result()
+    if @usesolid
+      m_Solid = fMode.IsSolid()
+    endif
+    return fColoring.Result(fMode)
+  endfunc
+  
+private:
+  TrapColoring fColoring
+  TrapMode fMode
+  TrapShape fShape
+  Transfer fTransfer
+  UserTransform fTransform
+
+default:
+  title = "Orbit Traps"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/coloring/standard/orbittraps.html"
+  rating = recommended
+  UserTransform param transform
+    caption = "Trap Position"
+    default = TrapTransform
+    expanded = false
+    hint = "Transforms the orbit values from the fractal formula before they \
+            are passed to the trap shape."
+  endparam
+  TrapShape param shape
+    caption = "Trap Shape"
+    default = Standard_TrapShapePoint
+    hint = "Selects the shape of the orbit trap."
+  endparam
+  Transfer param transfer
+    caption = "Trap Transfer"
+    default = TrapTransfer
+    expanded = false
+    hint = "Provides additional options to scale and transform the distance \
+            that the trap shape returns."
+  endparam
+  TrapMode param mode
+    caption = "Trap Mode"
+    default = Standard_TrapModeClosest
+    hint = "Selects how points will be chosen to use for coloring."
+  endparam
+	float param threshold
+    caption = "Trap Threshold"
+    default = 0.25
+    hint = "This is the overall size or thickness of the trap area."
+    visible = (@mode == TrapModeWithThreshold)
+  endparam
+  bool param usesolid
+    caption = "Use Solid Color"
+    default = false
+    hint = "If checked, any areas not inside any trap shape will be colored the solid color."
+  endparam
+  TrapColoring param coloring
+    caption = "Trap Coloring"
+    default = Standard_TrapColoringDistance
+    hint = "Selects what information from the chosen points (see Trap Mode) \
+            is used to produce a color."
+	endparam
+}
+
+class Standard_Smooth(common.ulb:GradientColoring) {
+;
+; Object version of Smooth in Standard.ucl.
+;
+; This coloring method provides smooth iteration colors for Mandelbrot and
+; other z^2 formula types (Phoenix, Julia).  Results on other types may be
+; unpredictable, but might be interesting.
+;
+; Thanks to Linas Vepstas for the math.
+;
+; Originally written by Damien M. Jones
+;
+public:
+  float func ResultIndex(complex pz)
+    complex il = 1/log(@power)		; Inverse log (power).
+    float lp = log(log(@bailout))		; log(log bailout).
+    return 0.05 * real(m_Iterations + il*lp - il*log(log(cabs(pz))))
+  endfunc
+  
+default:
+  title = "Smooth (Mandelbrot)"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/coloring/standard/smooth.html"
+  rating = recommended
+  param power
+    caption = "Exponent"
+    default = (2,0)
+    hint = "This should be set to match the exponent of the \
+            formula you are using. For Mandelbrot, this is usually 2."
+  endparam
+  param bailout
+    caption = "Bail-out value"
+    default = 128.0
+    min = 1
+    hint = "This should be set to match the bail-out value in \
+            the Formula tab. This formula works best with bail-out \
+            values higher than 100."
+  endparam
+}
+
+class Standard_Triangle(common.ulb:GradientColoring) {
+;
+; Object version of Triangle in Standard.ucl.
+;
+; Variation on the Triangle Inequality Average coloring method from Kerry
+; Mitchell. The smoothing used here is based on the Smooth formula, which only
+; works for z^n+c and derivates.
+;
+; Originally written by Damien M. Jones
+;
+public:
+  func Init(complex pz, complex ppixel)
+    GradientColoring.Init(pz, ppixel)
+    fSum = 0
+    fSum2 = 0
+    fAC = cabs(ppixel)
+  endfunc
+
+  func Iterate(complex pz)
+    GradientColoring.Iterate(pz)
+    fSum2 = fSum
+    if m_Iterations > 1
+      float az2 = cabs(pz - GetPixel())
+      float lowbound = abs(az2 - fAC)
+      fSum = fSum + ((cabs(pz) - lowbound) / (az2 + fAC - lowbound))
+    endif
+  endfunc
+
+  float func ResultIndex(complex pz)
+    fSum = fSum / m_Iterations
+    fSum2 = fSum2 / (m_Iterations - 1)
+    float il = 1 / log(@power)
+    float lp = log(log(@bailout) / 2)
+    float f = il * lp - il*log(log(cabs(pz)))
+    return fSum2 + (fSum - fSum2) * (f + 1)
+  endfunc
+
+private:
+  float fAC
+  float fSum
+  float fSum2
+
+default:
+  title = "Triangle Inequality Average"
+  helpfile = "Uf*.chm"
+  helptopic = "Html/coloring/standard/triangleinequalityaverage.html"
+  rating = recommended
+  param power
+    caption = "Exponent"
+    default = 2.0
+    hint = "This should be set to match the exponent of the \
+            formula you are using. For Mandelbrot, this is usually 2."
+  endparam
+  param bailout
+    caption = "Bailout"
+    default = 1e20
+    min = 1
+    exponential = true
+    hint = "This should be set to match the bail-out value in \
+            the Formula tab. Use a very high value for good results."
+  endparam
+}
+
+
+;********* Mapping shapes for the Standard_3DMapping transformation ***********
+
+class Standard_MappingShapePlane(common.ulb:MappingShape) {
+; Implements the Plane shape from 3D Mapping in Standard.uxf.
+public:
+  bool func GetTextureCoordinates(float sx, float sy, float sz, float dx, \
+                                  float dy, float dz, complex &result)
+    ; This equation must be solved:
+    ; [ sx ]          [ dx ]   [ u ]
+    ; [ sy ] + lambda [ dy ] = [ 0 ]
+    ; [ sz ]          [ dz ]   [ v ]
+    ; where (u,v) are the texture coordinates to return.
+
+    float lambda = -sy / dy
+    if lambda <= 0
+      ; The line does not intersect the plane.
+      return false
+    else
+      ; Calculate intersection point.
+      result = sx + lambda * dx + flip(sz + lambda * dz)
+      return true
+    endif
+  endfunc
+
+default:
+  title = "Plane"
+}
+
+class Standard_MappingShapeSphere(common.ulb:MappingShape) {
+; Implements the Sphere shape with radius 0.5 from 3D Mapping in Standard.uxf.
+public:
+  bool func GetTextureCoordinates(float sx, float sy, float sz, float dx, \
+                                  float dy, float dz, complex &result)
+    ; This must be solved:
+    ; [ sx ]          [ dx ]   [ x ]
+    ; [ sy ] + lambda [ dy ] = [ y ]
+    ; [ sz ]          [ dz ]   [ z ]
+    ; and
+    ; x^2 + y^2 + z^2 = radius^2
+
+    float lambda
+    float a = sqr(dx) + sqr(dy) + sqr(dz)
+    float b = 2 * sx * dx + 2 * sy * dy + 2 * sz * dz
+    float c = sqr(sx) + sqr(sy) + sqr(sz) - 0.25
+    float d = sqr(b) - 4 * a * c
+
+    if d < 0
+      ; No roots exist.
+      return false
+    else
+      ; One or two roots: select smallest.
+      if a > 0
+        lambda = (-b - sqrt(d)) / (2 * a)
+      else
+        lambda = (-b + sqrt(d)) / (2 * a)
+      endif
+
+      if lambda <= 0
+        ; Intersection point is behind the screen.
+        return false
+      else
+        float x = sx + lambda * dx
+        float y = sy + lambda * dy
+        float z = sz + lambda * dz
+
+        if z == 0
+          if x > 0
+            result = 2
+          else
+            result = -2
+          endif
+        else
+          result = (4 / #pi) * atan(x / abs(z))
+        endif
+
+        result = result + flip((4 / #pi) * atan(y / sqrt(sqr(x) + sqr(z))))
+        return true
+      endif
+    endif
+  endfunc
+
+default:
+  title = "Sphere"
+}
+
+class Standard_MappingShapeEgg(common.ulb:MappingShape) {
+; Implements the Egg shape (radius 0.5..0.667) from 3D Mapping in Standard.uxf.
+public:
+  bool func GetTextureCoordinates(float sx, float sy, float sz, float dx, \
+                                  float dy, float dz, complex &result)
+    ; This must be solved:
+    ; [ sx ]          [ dx ]   [ x ]
+    ; [ sy ] + lambda [ dy ] = [ y ]
+    ; [ sz ]          [ dz ]   [ z ]
+    ; and
+    ; 1) x^2 + (6/7 * y)^2 + z^2 = radius^2
+    ; or
+    ; 2) x^2 + (24/35 * y)^2 + z^2 - radius^2
+    ;
+    ; If y > 0, equation 2 is the right one, otherwise equation 1.
+
+    float lambda
+    float x = 0
+    float y = 0
+    float z = 0
+    float x1 = 0
+    float y1 = 0
+    float z1 = 0
+    float x2 = 0
+    float y2 = 0
+    float z2 = 0
+    bool solid = false
+    bool solid1 = false
+    bool solid2 = false
+
+    ; First perform hit test for equation 1; store coordinates
+    ; in (x1, y1, z1)
+
+    sy = sy * 6/7
+    dy = dy * 6/7
+
+    float a = sqr(dx) + sqr(dy) + sqr(dz)
+    float b = 2 * sx * dx + 2 * sy * dy + 2 * sz * dz
+    float c = sqr(sx) + sqr(sy) + sqr(sz) - 0.25
+    float d = sqr(b) - 4 * a * c
+
+    if d < 0
+      ; No roots exist.
+      solid1 = true
+    else
+      ; One or two roots: select smallest.
+      if a > 0
+        lambda = (-b - sqrt(d)) / (2 * a)
+      else
+        lambda = (-b + sqrt(d)) / (2 * a)
+      endif
+
+      if lambda <= 0
+        ; Intersection point is behind the screen.
+        solid1 = true
+      else
+        x1 = sx + lambda * dx
+        y1 = sy + lambda * dy
+        z1 = sz + lambda * dz
+      endif
+    endif
+
+    ; Now perform hit test for equation 2; store coordinates
+    ; in (x2, y2, z2)
+
+    sy = sy * 4/5
+    dy = dy * 4/5
+
+    float a = sqr(dx) + sqr(dy) + sqr(dz)
+    float b = 2 * sx * dx + 2 * sy * dy + 2 * sz * dz
+    float c = sqr(sx) + sqr(sy) + sqr(sz) - 0.25
+    float d = sqr(b) - 4 * a * c
+
+    if d < 0
+      ; No roots exist.
+      solid2 = true
+    else
+      ; One or two roots: select smallest.
+      if a > 0
+        lambda = (-b - sqrt(d)) / (2 * a)
+      else
+        lambda = (-b + sqrt(d)) / (2 * a)
+      endif
+
+      if lambda <= 0
+        ; Intersection point is behind the screen.
+        solid2 = true
+      else
+        x2 = sx + lambda * dx
+        y2 = sy + lambda * dy
+        z2 = sz + lambda * dz
+      endif
+    endif
+
+    ; Now select proper coordinates (either set 1 or set 2)
+
+    if solid1
+      if y2 < 0
+        solid = true
+      else
+        x = x2
+        y = y2
+        z = z2
+        solid = solid2
+      endif
+    else
+      if y2 > 0
+        x = x2
+        y = y2
+        z = z2
+      else
+        x = x1
+        y = y1
+        z = z1
+      endif
+    endif
+
+    if !solid
+      if z == 0
+        if x > 0
+          result = 2
+        else
+          result = -2
+        endif
+      else
+        result = (4 / #pi) * atan(x / abs(z))
+      endif
+      result = result + flip((4 / #pi) * atan(y / sqrt(sqr(x) + sqr(z))))
+      return true
+    else
+      return false
+    endif
+  endfunc
+
+default:
+  title = "Egg"
+}
+
+
+;****************************** Transfer classes *****************************
+
+class Standard_HeightTransfer(common.ulb:Transfer) {
+; This implements the standard height transfer functionality for the Slope
+; formulas in Standard.ufm.
+public:
+  float func Iterate(float pr)
+    float x = pr * @zscale
+	  if @xfer == "log"
+	    x = log(x)
+    elseif @xfer == "sqrt"
+      x = sqrt(x)
+    elseif @xfer == "cuberoot"
+      x = x^(1/3)
+    elseif @xfer == "exp"
+      x = exp(x)
+    elseif @xfer == "sqr"
+      x = sqr(x)
+    elseif @xfer == "cube"
+      x = x^3
+    elseif @xfer == "sin"
+      x = sin(x)
+    elseif @xfer == "cos"
+      x = cos(x)
+    elseif @xfer == "tan"
+      x = tan(x)
+    endif
+    return x * @zscale2
+  endfunc
+
+default:
+  title = "Height Transfer"
+  param xfer
+    caption = "Transfer Function"
+    default = 0
+    enum = "linear" "log" "sqrt" "cuberoot" "exp" "sqr" "cube" "sin" "cos" "tan"
+    hint = "This function will be applied to the height value \
+            before a slope is calculated."
+  endparam
+  param zscale
+    caption = "Height Pre-Scale"
+    default = 1.0
+    exponential = true
+    hint = "Specifies the ratio between height and distance.  Higher \
+            values will exaggerate differences between high and low. \
+            In general, you will want to use smaller numbers here."
+  endparam
+  param zscale2
+    caption = "Height Post-Scale"
+    default = 0.01
+    exponential = true
+    hint = "Specifies the ratio between height and distance; like \
+            Height Pre-Scale, except that this value is applied after \
+            the transfer function."
+  endparam
+}
+
+
+;**************** Trap shapes from Orbit Traps in Standard.ucl ****************
+
+class Standard_TrapShapeAstroid(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    float d = abs(real(pz))^@traporder + abs(imag(pz))^@traporder
+    if @traporder < 0
+      return 1 / d
+    else
+      return d
+    endif
+  endfunc
+default:
+  title = "Astroid"
+  float param traporder
+    caption = "Exponent"
+    default = 0.66667
+    hint = "This is the exponent for the astroid curves."
+  endparam
+}
+
+class Standard_TrapShapeBox(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    float d = abs(real(pz))
+    float d2 = abs(imag(pz))
+    if d2 > d
+      d = d2
+    endif
+    return abs(d - @diameter)
+  endfunc
+default:
+  title = "Box"
+  float param diameter
+    caption = "Diameter"
+    default = 1
+    hint = "This is the size of the trap shape."
+  endparam
+}
+
+class Standard_TrapShapeCross(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    float d = abs(real(pz))
+    float d2 = abs(imag(pz))
+    if d2 < d
+      return d2
+    else
+      return d
+    endif
+  endfunc
+default:
+  title = "Cross"
+}
+
+class Standard_TrapShapeDiamond(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    return abs(real(pz)) + abs(imag(pz))
+  endfunc
+default:
+  title = "Diamond"
+}
+
+class Standard_TrapShapeEgg(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    return (cabs(pz-flip(@diameter)*2) + cabs(pz)*@traporder*0.5) * 0.25
+  endfunc
+default:
+  title = "Egg"
+  float param diameter
+    caption = "Diameter"
+    default = 1
+    hint = "This is the diameter of the ring."
+  endparam
+  float param traporder
+    caption = "Egg-iness"
+    default = 4
+    hint = "This makes the egg shape more or less pronounced."
+  endparam
+}
+
+class Standard_TrapShapeGaussianInteger(common.ulb:TrapShape) {
+public:
+  func Init(complex pz)
+    if @norm == "none"
+      fNormFactor = 1
+    elseif @norm == "pixel"
+      fNormFactor = #pixel
+    elseif @norm == "factor"
+      fNormFactor = @fac
+    else ; f(z)
+      fNormFactor = @normfunc(pz)
+    endif
+  endfunc
+
+  float func Iterate(complex pz)
+    complex temp = pz / fNormFactor
+    if @inttype == "round(z)"
+      temp = round(temp)
+    elseif @inttype == "trunc(z)"
+      temp = trunc(temp)
+    elseif @inttype == "floor(z)"
+      temp = floor(temp)
+    else
+      temp = ceil(temp)
+    endif
+    return cabs(pz - temp * fNormFactor)
+  endfunc
+  
+private:
+  complex fNormFactor
+  
+default:
+  title = "Gaussian Integer"
+  param inttype
+    caption="Integer Type"
+    default=0
+    enum="round(z)" "trunc(z)" "floor(z)" "ceil(z)"
+    hint="Selects between four ways of reducing the orbit value z to an \
+          integer. Each will produce different effects."
+  endparam
+  param norm
+    caption="Normalization"
+    default=0
+    enum="none" "pixel" "factor" "f(z)"
+    hint="Selects an optional normalization algorithm that is applied to the \
+          integer values."
+  endparam
+  param fac
+    caption=" Factor"
+    default=(2.0,1.0)
+    visible = @norm == "factor"
+    hint="Specifies the normalization factor that is used if Normalization is \
+          set to 'factor'."
+  endparam
+  func normfunc
+    caption=" Function"
+    default=ident()
+    hint="Selects the normalization function that is used if Normalization is \
+          set to 'f(z)'."
+    visible = @norm == "f(z)"
+  endfunc
+}
+
+class Standard_TrapShapeHyperbola(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    return abs(imag(pz) * real(pz) - @diameter)
+  endfunc
+default:
+  title = "Hyperbola"
+  float param diameter
+    caption = "Diameter"
+    default = 1
+    hint = "This transforms the shape of the trap. Use 0 to duplicate the \
+            Hypercross trap shape"
+  endparam
+}
+
+class Standard_TrapShapeHypercross(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    return abs(imag(pz) * real(pz))
+  endfunc
+default:
+  title = "Hypercross"
+}
+
+class Standard_TrapShapeLines(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    return abs(abs(imag(pz)) - @diameter)
+  endfunc
+default:
+  title = "Lines"
+  float param diameter
+    caption = "Diameter"
+    default = 1
+    hint = "This is the distance between the lines."
+  endparam
+}
+
+class Standard_TrapShapePinch(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    float d2 = atan2(pz)
+    if d2 < 0
+      d2 = d2 + 2*#pi
+    endif
+    return sqrt(cabs(pz)) / abs(sin(d2*@traporder*0.5))
+  endfunc
+default:
+  title = "Pinch"
+  float param traporder
+    caption = "Order"
+    default = 4
+    hint = "This is the number of 'leaves' for the pinch shape."
+  endparam
+}
+
+class Standard_TrapShapePoint(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    return cabs(pz)
+  endfunc
+default:
+  title = "Point"
+}
+
+class Standard_TrapShapeRectangle(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    float d = abs(real(pz))
+    float d2 = abs(imag(pz))
+    if d2 > d
+      return d2
+    else
+      return d
+    endif
+  endfunc
+default:
+  title = "Rectangle"
+}
+
+class Standard_TrapShapeRing(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    return abs(cabs(pz) - @diameter)
+  endfunc
+default:
+  title = "Ring"
+  float param diameter
+    caption = "Diameter"
+    default = 1
+    hint = "This is the diameter of the ring."
+  endparam
+}
+
+class Standard_TrapShapeRing2(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    return abs(|pz| - sqr(@diameter))
+  endfunc
+default:
+  title = "Ring 2"
+  float param diameter
+    caption = "Diameter"
+    default = 1
+    hint = "This is the diameter of the ring."
+  endparam
+}
+
+class Standard_TrapShapeRipples(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    float d
+    if @style == "Ring"
+      d = cabs(pz)
+      if d < @traporder
+        d = cos(d * (@trapfreq*#pi)) * sqr(1-d/@traporder)
+      else
+        d = 0
+      endif
+    elseif @style == "Grid"
+      d = cabs(pz)
+      if d < @traporder
+        d = (cos(real(pz)*(@trapfreq*#pi)) + cos(imag(pz)*(@trapfreq*#pi))) * sqr(1-d/@traporder) * 0.5
+      else
+        d = 0
+      endif
+    else ; Radial
+      d = atan2(pz)
+      float d2 = cabs(pz)
+      if d2 < @traporder
+        d = cos(4 * d * @trapfreq) * sqr(1-d2/@traporder)
+      else
+        d = 0
+      endif
+    endif
+    return d
+  endfunc
+default:
+  title = "Ripples"
+  int param style
+    caption = "Style"
+    enum = "Ring" "Grid" "Radial"
+    default = 0
+    hint = "Chooses between various types of ripples."
+  endparam
+  float param traporder
+    caption = "Height"
+    default = 4
+    hint = "This is the height of the ripples."
+  endparam
+  float param trapfreq
+    caption = "Frequency"
+    default = 1
+    hint = "This is the frequency of the ripples."
+  endparam
+}
+
+class Standard_TrapShapeSpiral(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    float d = 1/(cabs(pz)) * @diameter
+    complex r0 = (0,1) ^ d
+    complex z2 = pz * r0
+    return atan(abs(imag(z2)/real(z2)))
+  endfunc
+default:
+  title = "Spiral"
+  float param diameter
+    caption = "Diameter"
+    default = 1
+    hint = "This is the diameter of the spiral."
+  endparam
+}
+
+class Standard_TrapShapeHeart(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    complex zh = real(pz) + flip(abs(imag(pz)))
+    ; Use parentheses to force a constant expression.
+    zh = zh * (((0,1) ^ (@traporder / 8)) * 3 / @diameter)
+    return abs(real(zh) - sqr(imag(zh)) + 3)
+  endfunc
+default:
+  title = "Heart"
+  float param diameter
+    caption = "Diameter"
+    default = 1
+    hint = "This is the heart diameter."
+  endparam
+  float param traporder
+    caption = "Order"
+    default = 4
+    hint = "This modifies the shape of the heart."
+  endparam
+}
+
+class Standard_TrapShapeWaves(common.ulb:TrapShape) {
+public:
+  float func Iterate(complex pz)
+    float d
+    float d2
+    if @style == "Normal"
+      d = abs(abs(imag(pz) + sin(real(pz)*@trapfreq)*@traporder) - @diameter)
+    elseif @style == "Mirrored"
+      d = abs(abs(imag(pz)) - @diameter + sin(real(pz)*@trapfreq)*@traporder)
+    elseif @style == "Mirrored 2"
+      d2 = @diameter - sin(real(pz)*@trapfreq)*@traporder ; compute wave height
+      d = abs(abs(imag(pz)) - d2)	; distance to each wave
+      d2 = abs(abs(imag(pz)) + d2)
+      if d2 < d
+        d = d2
+      endif
+    elseif @style == "Radial"
+      d2 = atan2(pz)
+      d = abs(cabs(pz) * (1 - sin(d2*@trapfreq)*@traporder*0.5) - @diameter)
+    else ; "Radial 2"
+      d2 = atan2(pz)
+      d2 = sin(d2*@trapfreq)*@traporder*0.5
+      d = abs(cabs(pz) * (1 - d2) - @diameter)
+      d2 = abs(cabs(pz) * (1 + d2) - @diameter)
+      if d2 < d
+        d = d2
+      endif
+    endif
+    return d
+  endfunc
+default:
+  title = "Waves"
+  int param style
+    caption = "Style"
+    enum = "Normal" "Mirrored" "Mirrored 2" "Radial" "Radial 2"
+    default = 0
+    hint = "Chooses between various types of waves."
+  endparam
+  float param diameter
+    caption = "Diameter"
+    default = 1
+    hint = "This is the distance between the waves."
+  endparam
+  float param traporder
+    caption = "Height"
+    default = 1
+    hint = "This is the height of the waves. In the old Orbit Traps coloring \
+            algorithm, this is the trap order divided by 4."
+  endparam
+  float param trapfreq
+    caption = "Frequency"
+    default = 1
+    hint = "This is the frequency of the waves."
+  endparam
+}
+
+
+
+
+;***************** Trap modes from Orbit Traps in Standard.ucl ****************
+
+class Standard_TrapModeBase(common.ulb:TrapModeWithThreshold) {
+; Implements a few common things that most trap modes need.
+public:
+  ; Calls the inherited Init() and also sets m_Solid to true because this is
+  ; the initial condition for most trap modes.
+  func Init(complex pz)
+    TrapModeWithThreshold.Init(pz)
+    m_Solid = true
+  endfunc
+
+protected:
+  ; SetTrapInfo makes it a little easier to set the information for a trapped
+  ; point. It just updates the member variables of the TrapMode base class.
+  func SetTrapInfo(int i, complex pz, complex pzt, float pdistance)
+    m_Distances[i] = pdistance
+    m_UntransformedPoints[i] = pz
+    m_TransformedPoints[i] = pzt
+    m_IterationPoints[i] = m_Iterations
+  endfunc
+}
+
+class Standard_TrapModeAlternatingAverage(Standard_TrapModeBase) {
+public:
+  func Iterate(complex pz, complex pzt, float pdistance, float ptexture)
+    Standard_TrapModeBase.Iterate(pz, pzt, pdistance, ptexture)
+    if pdistance < m_Threshold
+      m_UntransformedPoints[0] = pz - m_UntransformedPoints[0]
+      m_TransformedPoints[0] = pzt - m_TransformedPoints[0]
+      if @style == "Type 1"
+        m_Distances[0] = m_Threshold - abs(m_Distances[0] - pdistance)
+      else
+        m_Distances[0] = abs(pdistance - m_Threshold + m_Distances[0])
+      endif
+      m_IterationPoints[0] = m_IterationPoints[0] + 1
+      m_Solid = false
+    endif
+  endfunc
+
+default:
+  title = "Alternating Average"
+  int param style
+    caption = "Style"
+    default = 0
+    enum = "Type 1" "Type 2"
+    hint = "Selects between two ways of alternating average values."
+  endparam
+}
+
+class Standard_TrapModeAverage(Standard_TrapModeBase) {
+public:
+  func Init(complex pz)
+    Standard_TrapModeBase.Init(pz)
+    fTrapCount = 0
+  endfunc
+
+  func Iterate(complex pz, complex pzt, float pdistance, float ptexture)
+    Standard_TrapModeBase.Iterate(pz, pzt, pdistance, ptexture)
+    if pdistance < m_Threshold
+      SetTrapInfo(0, m_UntransformedPoints[0] + pz, \
+        m_TransformedPoints[0] + pzt, m_Distances[0] + pdistance)
+      fTrapCount = fTrapCount + 1
+      m_Solid = false
+    endif
+  endfunc
+
+  func Result()
+    ; Like the original, this doesn't test whether fTrapCount is 0.
+    m_UntransformedPoints[0] = m_UntransformedPoints[0] / fTrapCount
+    m_TransformedPoints[0] = m_TransformedPoints[0] / fTrapCount
+    m_Distances[0] = m_Distances[0] / fTrapCount
+  endfunc
+
+private:
+  int fTrapCount
+
+default:
+  title = "Average"
+}
+
+class Standard_TrapModeClosest(Standard_TrapModeBase) {
+public:
+  func Init(complex pz)
+    Standard_TrapModeBase.Init(pz)
+    m_Distances[0] = 1e38
+  endfunc
+
+  func Iterate(complex pz, complex pzt, float pdistance, float ptexture)
+    Standard_TrapModeBase.Iterate(pz, pzt, pdistance, ptexture)
+    if pdistance < m_Threshold
+      m_Solid = false
+    endif
+    if pdistance < m_Distances[0]
+      SetTrapInfo(0, pz, pzt, pdistance)
+    endif
+  endfunc
+
+default:
+  title = "Closest"
+  rating = recommended
+}
+
+class Standard_TrapModeExponentialAverage(Standard_TrapModeBase) {
+public:
+  func Iterate(complex pz, complex pzt, float pdistance, float ptexture)
+    Standard_TrapModeBase.Iterate(pz, pzt, pdistance, ptexture)
+    if pdistance < m_Threshold
+      m_UntransformedPoints[0] = pz - m_UntransformedPoints[0]
+      m_TransformedPoints[0] = pzt - m_TransformedPoints[0]
+      m_Distances[0] = m_Distances[0] + exp(-pdistance)
+      m_IterationPoints[0] = m_IterationPoints[0] + 1
+      m_Solid = false
+    endif
+  endfunc
+default:
+  title = "Exponential Average"
+}
+
+class Standard_TrapModeFarthest(Standard_TrapModeBase) {
+public:
+  func Iterate(complex pz, complex pzt, float pdistance, float ptexture)
+    Standard_TrapModeBase.Iterate(pz, pzt, pdistance, ptexture)
+    if pdistance > m_Distances[0] && pdistance < m_Threshold
+      SetTrapInfo(0, pz, pzt, pdistance)
+      m_Solid = false
+    endif
+  endfunc
+default:
+  title = "Farthest"
+}
+
+class Standard_TrapModeFirst(Standard_TrapModeBase) {
+public:
+  func Iterate(complex pz, complex pzt, float pdistance, float ptexture)
+    Standard_TrapModeBase.Iterate(pz, pzt, pdistance, ptexture)
+    if m_Solid && pdistance < m_Threshold
+      SetTrapInfo(0, pz, pzt, pdistance)
+      m_Solid = false
+    endif
+  endfunc
+default:
+  title = "First"
+}
+
+class Standard_TrapModeLast(Standard_TrapModeBase) {
+public:
+  func Iterate(complex pz, complex pzt, float pdistance, float ptexture)
+    Standard_TrapModeBase.Iterate(pz, pzt, pdistance, ptexture)
+    if pdistance < m_Threshold
+      SetTrapInfo(0, pz, pzt, pdistance)
+      m_Solid = false
+    endif
+  endfunc
+default:
+  title = "Last"
+}
+
+class Standard_TrapModeProduct(Standard_TrapModeBase) {
+public:
+  func Init(complex pz)
+    Standard_TrapModeBase.Init(pz)
+    m_UntransformedPoints[0] = (1, 0)
+    m_TransformedPoints[0] = (1, 0)
+    m_Distances[0] = 1
+  endfunc
+  
+  func Iterate(complex pz, complex pzt, float pdistance, float ptexture)
+    Standard_TrapModeBase.Iterate(pz, pzt, pdistance, ptexture)
+    if pdistance < m_Threshold
+      SetTrapInfo(0, m_UntransformedPoints[0] * pz / GetThreshold(), \
+        m_TransformedPoints[0] * pzt / GetThreshold(), \
+        m_Distances[0] * pdistance / GetThreshold())
+      m_Solid = false
+    endif
+  endfunc
+
+default:
+  title = "Product"
+}
+
+class Standard_TrapModeSecondClosest(Standard_TrapModeTwoClosest) {
+public:
+  func Result()
+    ResultSubtract()
+  endfunc
+default:
+  title = "Second Closest"
+}
+
+class Standard_TrapModeSecondFarthest(Standard_TrapModeTwoFarthest) {
+public:
+  func Result()
+    ResultSubtract()
+  endfunc
+default:
+  title = "Second Farthest"
+}
+
+class Standard_TrapModeSum(Standard_TrapModeBase) {
+public:
+  func Iterate(complex pz, complex pzt, float pdistance, float ptexture)
+    float d2
+    Standard_TrapModeBase.Iterate(pz, pzt, pdistance, ptexture)
+    if pdistance < m_Threshold
+      if @style == "Normal"
+        SetTrapInfo(0, m_UntransformedPoints[0] + pz, \
+          m_TransformedPoints[0] + pzt, m_Distances[0] + pdistance)
+      elseif @style == "Inverted"
+        d2 = pdistance / m_Threshold
+        m_UntransformedPoints[0] = pz + (m_UntransformedPoints[0] - pz) * d2
+        m_TransformedPoints[0] = pzt + (m_TransformedPoints[0] - pzt) * d2
+        m_Distances[0] = m_Distances[0] + pdistance
+      endif
+      if @style != "Normal"
+        m_IterationPoints[0] = m_IterationPoints[0] + 1
+      endif
+      m_Solid = false
+    endif
+    if @style == "Inverted Squared"
+      d2 = sqr(pdistance / m_Threshold)
+      m_UntransformedPoints[0] = pz + (m_UntransformedPoints[0] - pz) * d2
+      m_TransformedPoints[0] = pzt + (m_TransformedPoints[0] - pzt) * d2
+      m_Distances[0] = m_Distances[0] + 1 / d2
+    endif
+  endfunc
+  
+  func Result()
+    if @style == "Inverted"
+      m_Distances[0] = m_Threshold * m_IterationPoints[0] - m_Distances[0]
+    endif
+  endfunc
+  
+default:
+  title = "Sum"
+  int param style
+    caption = "Style"
+    default = 0
+    enum = "Normal" "Inverted" "Inverted Squared"
+    hint = "Selects between different ways of summing the orbit values."
+  endparam
+}
+
+class Standard_TrapModeTrapOnly(Standard_TrapModeBase) {
+public:
+  func Iterate(complex pz, complex pzt, float pdistance, float ptexture)
+    Standard_TrapModeBase.Iterate(pz, pzt, pdistance, ptexture)
+    if m_Iterations == 1
+      SetTrapInfo(0, pz, pzt, pdistance / m_Threshold)
+      if pdistance < m_Threshold
+        m_Solid = false
+      endif
+    endif
+  endfunc
+default:
+  title = "Trap Only"
+}
+
+class Standard_TrapModeTwoBase(Standard_TrapModeBase) {
+; Provides utility functions to easier implement the second/two
+; closest/farthest trap modes.
+public:
+  func Result()
+    ; Default to averaging the two trapped points for the "two" modes.
+    m_UntransformedPoints[0] = (m_UntransformedPoints[0] + m_UntransformedPoints[1]) / 2
+    m_TransformedPoints[0] = (m_TransformedPoints[0] + m_TransformedPoints[1]) / 2
+    m_Distances[0] = (m_Distances[0] + m_Distances[1]) / 2
+    m_IterationPoints[0] = round((m_IterationPoints[0] + m_IterationPoints[1]) / 2)
+  endfunc
+
+protected:
+  func MoveTrapInfo()
+    m_UntransformedPoints[1] = m_UntransformedPoints[0]
+    m_TransformedPoints[1] = m_TransformedPoints[0]
+    m_Distances[1] = m_Distances[0]
+    m_IterationPoints[1] = m_IterationPoints[0]
+  endfunc
+  
+  func ResultSubtract()
+    ; Subtracts the two trapped points for the "second" modes.
+    m_UntransformedPoints[0] = m_UntransformedPoints[0] - m_UntransformedPoints[1]
+    m_TransformedPoints[0] = m_TransformedPoints[0] - m_TransformedPoints[1]
+    m_Distances[0] = m_Distances[0] - m_Distances[1]
+    m_IterationPoints[0] = m_IterationPoints[0] - m_IterationPoints[1]
+  endfunc
+}
+
+class Standard_TrapModeTwoClosest(Standard_TrapModeTwoBase) {
+public:
+  func Init(complex pz)
+    Standard_TrapModeBase.Init(pz)
+    m_Distances[0] = 1e38
+    m_Distances[1] = 1e38
+  endfunc
+
+  func Iterate(complex pz, complex pzt, float pdistance, float ptexture)
+    Standard_TrapModeBase.Iterate(pz, pzt, pdistance, ptexture)
+    if pdistance < m_Distances[0]
+      MoveTrapInfo()
+      SetTrapInfo(0, pz, pzt, pdistance)
+    elseif pdistance < m_Distances[1]
+      SetTrapInfo(1, pz, pzt, pdistance)
+    endif
+    if pdistance < m_Threshold
+      m_Solid = false
+    endif
+  endfunc
+
+default:
+  title = "Two Closest"
+}
+
+class Standard_TrapModeTwoFarthest(Standard_TrapModeTwoBase) {
+public:
+  func Iterate(complex pz, complex pzt, float pdistance, float ptexture)
+    Standard_TrapModeBase.Iterate(pz, pzt, pdistance, ptexture)
+    if pdistance > m_Distances[0] && pdistance < m_Threshold
+      MoveTrapInfo()
+      SetTrapInfo(0, pz, pzt, pdistance)
+      m_Solid = false
+    elseif pdistance > m_Distances[1] && pdistance < m_Threshold
+      SetTrapInfo(1, pz, pzt, pdistance)
+      m_Solid = false
+    endif
+  endfunc
+default:
+  title = "Two Farthest"
+}
+
+
+;************** Trap colorings from Orbit Traps in Standard.ucl ***************
+
+class Standard_TrapColoringAngleToTrap(common.ulb:TrapColoring) {
+public:
+  float func Result(TrapMode pTrapMode)
+    float angle = atan2(pTrapMode.getTransformedPoint(0))
+    if angle < 0
+      angle = angle + #pi * 2
+    endif
+    return angle / (#pi * 2)
+  endfunc
+default:
+  title = "Angle to Trap"
+  rating = recommended
+}
+
+class Standard_TrapColoringAngleToOrigin(common.ulb:TrapColoring) {
+public:
+  float func Result(TrapMode pTrapMode)
+    float angle = atan2(pTrapMode.getUntransformedPoint(0))
+    if angle < 0
+      angle = angle + #pi * 2
+    endif
+    return angle / (#pi * 2)
+  endfunc
+default:
+  title = "Angle to Origin"
+}
+
+class Standard_TrapColoringAngleToOrigin2(common.ulb:TrapColoring) {
+public:
+  float func Result(TrapMode pTrapMode)
+    complex z = pTrapMode.getUntransformedPoint(0)
+    return 0.02 * abs(atan(imag(z) / real(z)) * 180/#pi)
+  endfunc
+default:
+  title = "Angle to Origin 2"
+}
+
+class Standard_TrapColoringDistance(common.ulb:TrapColoring) {
+public:
+  float func Result(TrapMode ptrapmode)
+    if @scaleByThreshold
+      return ptrapmode.GetDistance(0) / ptrapmode.GetThreshold()
+    else
+      return ptrapmode.GetDistance(0)
+    endif
+  endfunc
+default:
+  title = "Distance"
+  rating = recommended
+  bool param @scaleByThreshold
+    caption = "Scale by Threshold"
+    default = false
+    hint = "If checked, coloring will be automatically scaled to match the \
+            trap threshold. The Orbit Traps coloring algorithm in Standard.ucl \
+            uses this for the First and Last trap modes, and it is always \
+            enabled for the Direct Orbit Traps coloring algorithm."
+  endparam
+}
+
+class Standard_TrapColoringImaginary(common.ulb:TrapColoring) {
+public:
+  float func Result(TrapMode pTrapMode)
+    return abs(imag(pTrapMode.getTransformedPoint(0)))
+  endfunc
+default:
+  title = "Imaginary"
+}
+
+class Standard_TrapColoringIteration(common.ulb:TrapColoring) {
+public:
+  float func Result(TrapMode pTrapMode)
+    return 0.01 * pTrapMode.getIteration(0)
+  endfunc
+default:
+  title = "Iteration"
+}
+
+class Standard_TrapColoringMagnitude(common.ulb:TrapColoring) {
+public:
+  float func Result(TrapMode pTrapMode)
+    return cabs(pTrapMode.getTransformedPoint(0))
+  endfunc
+default:
+  title = "Magnitude"
+}
+
+class Standard_TrapColoringReal(common.ulb:TrapColoring) {
+public:
+  float func Result(TrapMode pTrapMode)
+    return abs(real(pTrapMode.getTransformedPoint(0)))
+  endfunc
+default:
+  title = "Real"
+}
+
+
+; ************* Color trap wrapper class for Direct Orbit Traps **************
+
+class Standard_ColorTrapWrapper(common.ulb:ColorTrap) {
+; Reproduces the options in Direct Orbit Traps in Standard.ucl.
+public:
+  func Standard_ColorTrapWrapper(Generic pparent)
+    ColorTrap(pparent)
+    fShape = new @shape(this)
+    fColoring = new @coloring(this)
+    fGradient = new @gradient(this)
+    fMode = new Standard_TrapModeFirst(this)
+    fMode.SetThreshold(@threshold)
+  endfunc
+
+  func Init(complex pz)
+    fShape.Init(pz)
+  endfunc
+
+  color func Iterate(complex pz)
+    float distance = fShape.Iterate(pz)
+    fMode.Init(pz)
+    fMode.Iterate(pz, pz, distance, 0)  ; No texture support here
+    if fMode.IsSolid()
+      return rgba(0, 0, 0, 0)
+    else
+      float index = fColoring.Result(fMode)
+      color current = fGradient.GetColor(index)
+      if @mergemodifier == "Distance"
+        current = rgba(red(current), green(current), blue(current), \
+          alpha(current) * (1 - distance / @threshold))
+      endif
+      return current
+    endif
+  endfunc
+
+private:
+  TrapColoring fColoring
+  GradientWrapper fGradient
+  TrapModeWithThreshold fMode
+  TrapShape fShape
+
+default:
+  title = "Trap Shape Wrapper"
+  TrapShape param shape
+    caption = "Trap Shape"
+    default = Standard_TrapShapePoint
+    hint = "Selects the shape of the orbit trap."
+  endparam
+  float param threshold
+    caption = "Trap Threshold"
+    default = 0.25
+    hint = "This is the overall size or thickness of the trap area."
+  endparam
+  TrapColoring param coloring
+    caption = "Trap Coloring"
+    default = Standard_TrapColoringDistance
+    hint = "Selects what information is used to produce an index into the \
+            gradient selected below."
+  endparam
+  GradientWrapper param gradient
+    caption = "Gradient"
+    default = DefaultGradient
+    hint = "Selects the colors to be used when converting the index returned \
+            by the trap coloring to a color. This defaults to the gradient \
+            of the current layer, but you could also select an object that \
+            creates its own synthesized gradient."
+  endparam
+  param mergemodifier
+    caption = "Additional Alpha"
+    default = 0
+    enum = "None" "Distance"
+    hint = "Specifies an additional alpha value to incorporate during merging."
+  endparam
+}
+
