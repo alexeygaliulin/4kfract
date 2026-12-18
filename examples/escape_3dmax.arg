@@ -1,0 +1,134 @@
+# escape_3dmax.arg
+#
+#     4kfractlaunch.bat examples\escape_3dmax.arg    then pick a "3D view"
+#     luajit 4kfract.lua -args:examples/escape_3dmax.arg -uf-import:examples/alienWaves.upr
+#     luajit 4kfract.lua -args:examples/escape_3dmax.arg -ufm-file:examples/Standard.ufm -ufm-formula:Mandelbrot
+#
+# The four views:
+#
+#   2.5D relief of the picture   the escape time as a height
+#   2.5D extruded bars           the same, as towers
+#   the iso-projected canvas     the isometric pass, shown as its own source
+#   the bicomplex 3D relief      --complex3d: a genuinely different surface,
+#                                not a height given to a flat picture
+#
+# No --display-3d, --display-3d-bars, --display-iso-3d or --complex3d here
+# -- all four are what the launcher's "3D view" menu adds.
+#
+# THE IMPORT. This mode has the most import routes of any of them, and the
+# flag follows the extension: .xpf is -xpf-import (what is set below),
+# .upr and .ufm are -uf-import / -ufm-file, .frm and .par are -frm-import
+# and -par-import, .kfr and .kfp are -kfr-import.
+#
+# AND NOT --fn-loop OR -random-fn. They belong to a formula written here
+# with FN placeholders in it; an imported formula has none, and the run
+# stops with
+#     --fn-loop requires the formula to contain the placeholder FN or FN1
+# before it draws anything -- the same trap fractuf.arg documents, which
+# has bitten this file's shape once already.
+#
+# WHAT IS here: the iteration count and the bail, which decide how much
+# height there is to make a relief out of, and the smooth colouring,
+# without which a relief comes out as a flight of steps rather than a
+# surface.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:escape_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   flames                        a folder searched for the file names
+#                                 above
+#   examples                      a folder searched for the file names
+#                                 above
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -import-dir:flames                Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -xpf-import:%ARGDIR%/3d2.xpf      Import a XaoS position file
+#                                     (.xpf). Sets the view (XaoS
+#                                     ellipse semantics: the saved
+#                                     real/imaginary radii are fitted to
+#                                     the render aspect), maxiter,
+#                                     bailout, rotation angle, julia
+#                                     mode + seed, and
+#   -iter:512                         Max iterations (default 256)
+#   -shade-bail:40                    Bail-component shading strength. N
+#                                     is 0 (off, the default) or 5..75;
+#                                     a value of 1..4 is an ERROR, not a
+#                                     weak setting.
+#   -cycle:128                        Colour cycle length (default 256).
+#                                     On the orbit-trap path it starts
+#                                     from 1.0 instead, unless --cycle
+#                                     or --trap-ranges was given: a trap
+#                                     distance is a
+#   -palette:loop                     Select a named colour palette
+#                                     instead of the default
+#                                     classic/varied. Available
+#                                     palettes: base - vibrancy
+#                                     (orbit-shifted 4-stop) mineral -
+#                                     gemstone: amethyst -> malachite ->
+#                                     citrine -> sapphire
+#   -smooth-layers N                  Number of smooth/over-sampled
+#                                     blending layers for the iteration
+#                                     smoothing algorithm. Higher values
+#                                     reduce banding artefacts.
+#   -width:2880                       Image width in pixels (default
+#                                     3840)
+#   -height:2160                      Image height in pixels (default
+#                                     2160)
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:2.2               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-import-dir:flames -import-dir:examples
+-outdir:.
+-xpf-import:%ARGDIR%/3d2.xpf
+-iter:512
+-shade-bail:40
+-cycle:128
+-palette:loop
+--smooth-layers
+-width:2880 -height:2160
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:2.2

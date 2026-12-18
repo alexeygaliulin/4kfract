@@ -1,0 +1,11 @@
+# fif_graph.arg -- a Barnsley fractal interpolation function (u1042)
+#
+# Five data points; --chaos-fif builds the four shear maps whose attractor
+# is the GRAPH of a continuous function through all five (Barnsley 1986).
+# The optional :d1,d2,... list sets the vertical scalings (|d| < 1): near 0
+# is almost the polyline, larger |d| is rougher.
+# Anything AFTER the file wins over it:
+#     --chaos-fif "0,0 0.5,1 1,0:0.8,0.8"        same idea, much rougher
+#     --chaos-quality 400
+--chaos-fif "0,0 0.3,0.7 0.55,0.2 0.8,0.9 1,0.4"
+--chaos-quality 200

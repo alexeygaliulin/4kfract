@@ -1,0 +1,84 @@
+# frag_model.arg
+#
+# the 3D window shows a MODEL of the fragment, not a relief of the
+# picture.
+#
+#     luajit 4kfract.lua @examples\frag_model.arg
+#
+# --display-3d alone gives the finished picture a height per pixel: one
+# elevation per pixel, seen from one side. Turn it and any solid becomes
+# an extrusion, because that is all one camera knows.
+#
+# --frag-model builds the real thing instead: it meshes the fragment's own
+# distance function and hands the window a triangle model in world units,
+# which can be orbited right round and is written out as a PLY beside the
+# image (<output>_model.ply). Measured on this file at 256x192: the grid
+# is framed by the part of the scene the picture shows -- centre (0.249,
+# 0.195, -0.269), R 1.389, 192 cells a side, voxel 0.012 -- giving 707,080
+# vertices and 1,413,640 triangles in 28 s, and a 76 MB mesh.
+#
+# That size is the thing to tune:
+#   --display-model-max N   cap the vertices the window is given
+#   --qvox N                a coarser or finer grid (192 here, from the
+#                           picture's own extent)
+#   --qvol-rmax R           frame the grid by hand instead
+#
+# The model is written even with no window open: the run prints `model
+# written to the PLY only (no display (headless run))' and leaves the mesh
+# beside the image, so this file is useful on a machine with no viewer.
+# Add --display-3d on your own machine to see it turn.
+#
+# A fragment with no distance estimator has nothing to mesh; a
+# Brute-Raytracer fragment gives the window its own depth instead, and a
+# colour-only fragment has none at all.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:frag_model.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -frag:%ARGDIR%/frag_bulb.frag     FILE.frag Render a Fragmentarium
+#                                     (FragM) 3D fragment with --qjulia.
+#                                     The fragment's own GLSL DE() (and
+#                                     init()) is translated to OpenCL
+#                                     (glsl2cl.lua) and marched by the
+#                                     --qjulia renderer; the preset's
+#   -frag-preset:Default              | all | PATTERN | A,B Which
+#                                     #preset of the --frag fragment to
+#                                     use (default: `Default', else the
+#                                     first).
+#   -frag-model [--frag-model-samples N] Build the --frag scene as a
+#                                     full 3D model instead of a depth
+#                                     relief: the fragment's distance
+#                                     function (DE, or map / de / sdf
+#                                     returning the distance or a vector
+#                                     whose .x is it -- eiffie's GI path
+#                                     tracers; the fragment's init() ...
+#   -display-model-max:400000         --display-3d: the most points /
+#                                     vertices of a FULL 3D model (a
+#                                     point cloud or mesh the renderer
+#                                     sends to the viewport,
+#                                     display.upload_model) the window
+#                                     shows; default 3000000.
+#   -width:1280                       Image width in pixels (default
+#                                     3840)
+#   -height:960                       Image height in pixels (default
+#                                     2160)
+#
+--frag %ARGDIR%/frag_bulb.frag
+--frag-preset Default
+--frag-model
+--display-model-max 400000
+-width:1280 -height:960

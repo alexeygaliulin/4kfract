@@ -1,0 +1,136 @@
+# var_formula.arg
+#
+# The flame is wavesfan3d.flame from the project's flames folder
+# (%ARGDIR%/../flames). Its xform 3 (waves2, weight 25) draws most of the
+# picture; xform 1 is the linear3D / spherical / fan2 / rectangles mix.
+#
+# SPEC N:VAR[:add|replace]:FORMULA[@key=value,...] (repeatable)
+#   N        the xform (1-based)
+#   VAR      the variation that runs AFTER your formula (any 4kfract knows)
+#   replace  (default) xform N's variations become: formula stage -> VAR
+#            (VAR keeps its weight and parameters when the xform has it)
+#   add      formula stage + VAR join the xform's own variations (a pre stage
+#            feeds every variation of that xform, as in JWildfire -- the log says so)
+#   FORMULA  fnformula's language: z, c (= c1), c2, fn1..fn6, op1, op2, numbers,
+#            + - * / ^, sin exp sqr ... -- computed in complex3d (x, y, z)
+#   @power=2 (default) the formula then fnformula3d's square-root step (bounded);
+#            @power=1 the formula alone.  Also @c1_re=..,c1_im=..,c1_j=.., fn1=sin, op1=+ ...
+#
+# What this file does:
+#   xform 3:  waves2 now reads sin(z)*c+c2 of the point instead of the point
+#             (replace; waves2's own scale / freq kept; a zscale at waves2's weight
+#             carries the formula's z through the 2D waves2)
+#   xform 1:  bubble (a 3D variation) fed by sqr(z)+c2 is ADDED beside the
+#             xform's own mix
+# Every frame (--random-par) re-rolls each formula stage's power and
+# constants (c1 / c2 with their j parts; fn / op when the formula uses
+# them) -- a key you set yourself with @key=value is kept. The log prints
+# each roll, then the edit:
+#     [flame-edit] --random-par: xform 3 fnformula3d: power=3 c1_re=0.411 c1_im=-0.885 c1_j=-0.105 ...
+#     [flame-edit] xform 3: custom formula variation -- replace:waves2( sin(z)*c+c2 )  [...]
+#
+# Anything AFTER the file wins over it:
+#     --flame-var-formula "1:spherical:z^3+c"         one more (another xform / variation)
+#     --flame-var-formula "3:waves2:sin(z)*c+c2@power=1"   the same xform, the formula alone
+#     --no-random-par -loop:1                         the values as written
+#     -composite -display-3d                          the solid / composite stages and the 3D viewer
+#     --flame-save                                    keep each frame's edited flame (plain flame text)
+#     -loop:30   -width:3840 -height:2160
+# The CGI has the same field: "Custom formula variation" (';' between
+# specs).
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:var_formula.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%/../flames            a folder searched for the file names
+#                                 above
+#   wavesfan3d.flame              the flame this render draws, read as
+#                                 Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -import-dir:%ARGDIR%/../flames    Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -flame-import:wavesfan3d.flame    Import an Apophysis/Flam3 .flame
+#                                     XML file (overrides
+#                                     --chaos-xform). Parsed fields:
+#                                     coefs (affine), weight, color,
+#                                     dominant variation,
+#                                     size/center/scale (view), gamma,
+#                                     brightness, custom RGB palette,
+#   -flame-var-formula:3:waves2:sin(z)*c+c2
+#       N:VAR:modify|3dfy[@k=v,...] N is an xform number, or `final' for
+#       the final transform. A custom FnFormula3D-style variation made
+#       from variation VAR in xform N: your complex formula runs first,
+#       VAR's
+#   -random-par                       Re-roll every parameter of the
+#                                     formula or variation this file
+#                                     renders, once per frame.
+#   -loop:8                           Julia rotation: render N frames
+#                                     with c rotating around the origin
+#                                     at --loop-radius (default 0.7885).
+#   -autofit                          Centre the attractor AND scale the
+#                                     view so its whole non-empty extent
+#                                     fits the render frame
+#                                     (contain-fit, aspect preserved; =
+#                                     --autocenter --autofit-width
+#                                     --autofit-height).
+#   -width:1920                       Image width in pixels (default
+#                                     3840)
+#   -height:1080                      Image height in pixels (default
+#                                     2160)
+#   -chaos-quality:60                 Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#   -chaos-progressive-fit [SECS]     Pick the progressive tier count
+#                                     from a measurement instead of a
+#                                     guess. A stage 0 renders the same
+#                                     frame -- same size, flags and
+#                                     kernel, so the same kernel cache
+#                                     --
+#   -chaos-progressive-auto:0.37,1    With --chaos-progressive N, stop
+#                                     early once a tier changes the
+#                                     image by less than PCT per cent
+#                                     (default 1.0) for Q tiers in a row
+#                                     (default 2).
+#
+-outdir:.
+-import-dir:%ARGDIR%/../flames
+-flame-import:wavesfan3d.flame
+--flame-var-formula
+3:waves2:sin(z)*c+c2
+--flame-var-formula
+1:bubble:add:sqr(z)+c2
+--random-par
+-loop:8
+--autofit
+-width:1920
+-height:1080
+-chaos-quality:60
+-chaos-progressive-fit
+-chaos-progressive-auto:0.37,1

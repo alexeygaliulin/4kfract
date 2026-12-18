@@ -1,0 +1,167 @@
+# card_qjulia_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_qjulia_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_qjulia_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -qjulia                           Enable the QJulia 4D renderer.
+#   -qformula:amazing                 Iteration formula for the
+#                                     quaternion Julia set. julia2
+#                                     (default), julia3, julia4,
+#                                     burning_ship, phoenix, exp_julia,
+#                                     sin_julia, cos_julia, cosh_julia,
+#                                     mandelbox,
+#   -qrepeat:z,6                      Tile space: fold the sample point
+#                                     into one mirrored cell of size
+#                                     PERIOD along one of x y z w, so
+#                                     the fractal repeats for ever in
+#                                     that direction instead of being a
+#                                     single object you look at from
+#                                     outside.
+#   -qwave:0.15                       Ripple the fractal by deforming
+#                                     SPACE rather than the formula: one
+#                                     axis is displaced by
+#                                     A*sin(freq*other + phase) before
+#                                     the distance estimator sees the
+#                                     point, so the whole structure
+#                                     waves.
+#   -qcam:-1,0.95,0                   Place the camera at an explicit
+#                                     world position, the one the log
+#                                     prints as cam=(x,y,z), aimed at
+#                                     the look-at centre.
+#   -qcenter:-1,0.55,-10              Look-at point: the camera orbits
+#                                     and aims at this world position
+#                                     instead of the origin. This is how
+#                                     you move in on one arm of a set
+#                                     rather than the middle of it.
+#   -qmax-dist:25                     Maximum ray travel distance before
+#                                     marking a miss (default 10.0).
+#                                     Supports :loop.
+#   -qground:0.35                     Union a horizontal slab into the
+#                                     distance field, with its top at
+#                                     world height Y: everything below
+#                                     it becomes solid, so the bottom of
+#                                     the frame is ground instead of
+#                                     empty background.
+#   -qground-width:0.6                / --qground-x X Make it a strip W
+#                                     wide, centred on x=X, instead of a
+#                                     floor that runs to the horizon.
+#   -qground-x:-1                     / --qground-x X Make it a strip W
+#                                     wide, centred on x=X, instead of a
+#                                     floor that runs to the horizon.
+#   -qground-cut:0.5,0.02,0.32        Cut a slot WIDTH wide across the
+#                                     ground every PERIOD along the
+#                                     repeat axis, reaching down only as
+#                                     far as height ABOVE.
+#   -qground-rib:0.5,0.2,0.3          Hollow the ground below height
+#                                     BELOW, keeping a rib WIDTH wide
+#                                     every PERIOD. This is the arcade a
+#                                     causeway rides on, and what shows
+#                                     under the road where it crosses a
+#                                     gap.
+#   -qshade:unlit                     Surface shading model. Eight modes
+#                                     behind eleven spellings, and the
+#                                     reason that is spelled out here is
+#                                     that this list has been wrong
+#                                     twice: it offered four when the
+#                                     parser took seven, and then
+#   -qtonemap:off                     aces (the default), reinhard, or
+#                                     off (also none or legacy). With a
+#                                     tonemap the palette and background
+#                                     decode to linear light, all the
+#                                     shading and the antialiasing
+#                                     average run there, and one filmic
+#                                     curve plus
+#   -qcolor-mode:4                    Surface colouring method.
+#                                     0=orbit-trap, 1=escape-time,
+#                                     2=normal-tint (the normal becomes
+#                                     a palette coordinate),
+#                                     3=multi-trap, 4=normal COLOUR --
+#                                     the three channels are
+#   -qtoon-edge:de                    Which edge the cartoon ink follows
+#                                     (--qshade toon). view the
+#                                     SILHOUETTE: ink where the surface
+#                                     turns away from the viewer.
+#   -qsky-top:0.3,0,0.6               / --qsky-bottom R,G,B The two ends
+#                                     of the background gradient, each
+#                                     component 0..1. Top is overhead,
+#                                     bottom is at the horizon.
+#   -qsky-bottom:1,0.8,0.25           / --qsky-bottom R,G,B The two ends
+#                                     of the background gradient, each
+#                                     component 0..1. Top is overhead,
+#                                     bottom is at the horizon.
+#   -qfog:0.004                       Exponential distance-based fog
+#                                     density. 0=disabled (default).
+#   -qfog-power:2                     How --qfog falls off with
+#                                     distance: 1 is exp(-k*t), 2 is
+#                                     exp(-k*t*t). The square leaves the
+#                                     near half of a view almost
+#                                     untouched and then closes quickly,
+#                                     which is what reads as depth;
+#   -qcr:0.1                          / --qci CI / --qcj CJ / --qck CK
+#                                     Quaternion Julia-set constant c =
+#                                     CR + CI·i + CJ·j + CK·k.
+#   -qci:0.1                          / --qci CI / --qcj CJ / --qck CK
+#                                     Quaternion Julia-set constant c =
+#                                     CR + CI·i + CJ·j + CK·k.
+#   -width:3840                       Image width in pixels (default
+#                                     3840)
+#   -height:2160                      Image height in pixels (default
+#                                     2160)
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+--qjulia --qformula amazing --qrepeat "z,6" --qwave 0.15 --qcam "-1,0.95,0" --qcenter "-1,0.55,-10" --qmax-dist 25 --qground 0.35 --qground-width 0.6 --qground-x -1 --qground-cut "0.5,0.02,0.32" --qground-rib "0.5,0.2,0.3" --qshade unlit --qtonemap off --qcolor-mode 4 --qtoon-edge de --qsky-top "0.3,0,0.6" --qsky-bottom "1,0.8,0.25" --qfog 0.004 --qfog-power 2 --qcr 0.1 --qci 0.1 --width 3840 --height 2160
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

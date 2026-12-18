@@ -1,0 +1,129 @@
+# orbitwalk_3dmax.arg
+#
+#     4kfractlaunch.bat examples\orbitwalk_3dmax.arg   then pick a "3D view"
+#     luajit 4kfract.lua -args:examples/orbitwalk_3dmax.arg -gradient:yourfile.flame
+#
+# No --display-3d here -- the launcher's "3D view" menu adds it. The one
+# view this mode has is the walk's DENSITY as a height relief, and density
+# is the whole picture here: the path crosses itself, and where it crosses
+# often is where the relief stands up. So the settings that matter for the
+# 3D view are the ones that make the density mean something -- more loops,
+# longer steps, and a gamma left alone.
+#
+# NOT --ow-gamma 0.55, which was in this file first and was wrong by half.
+# Measured at 400x400 over 0.35 / the default / 1.0 / 1.5: below 1 the
+# thin crossings -- which are most of the picture, and all of the
+# interesting height -- go to black, and the relief is then a relief of
+# the few bright spines. The default and 1.5 both keep the whole fan; the
+# default is used here.
+#
+# THE IMPORT is a palette. This mode takes no fractal file: --gradient is
+# its import, and it reads a .flame's gradient as readily as a .map, .pal,
+# .ggr or .ugr. flower.flame is shipped in flames/ and has a wide one.
+#
+# --ow-3d is worth trying with this: it walks the path in three dimensions
+# rather than in the plane, and --ow-yaw / --ow-pitch turn it. That is a
+# different 3D from the relief -- the PATH is 3D, rather than the picture
+# being given a height -- and the two can be used together.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:orbitwalk_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   flames                        a folder searched for the file names
+#                                 above
+#   examples                      a folder searched for the file names
+#                                 above
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -import-dir:flames                Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -orbitwalk A                      non-escape-time mode: the Julia
+#                                     orbit is drawn as a connected path
+#                                     of vectors starting from the
+#                                     centre of the screen, each loop
+#                                     reseeded with the logarithm of the
+#                                     last z, and the paths accumulated
+#                                     into a density image.
+#   -gradient:%ARGDIR%/../flames/flower.flame
+#       Custom 256-colour gradient for ANY mode. It reads a .flame file's
+#       own palette block, raw hex, a Fractint/Apophysis .map or JASC .pal
+#       (256 lines of R G B, 0..255), a GIMP .ggr segment gradient, a
+#       Kalles
+#   -ow-loops:12000                   Orbit-walk: how many vector walks
+#                                     are accumulated (default 4000).
+#                                     Each walk restarts the pen at the
+#                                     centre of the frame, so M is the
+#                                     sample count -- raising it
+#   -ow-steps:128                     Orbit-walk: segments drawn per
+#                                     walk (default 64). The pen takes N
+#                                     displacements, then the last z is
+#                                     passed through the complex
+#                                     logarithm to seed the next walk,
+#                                     so N
+#   -width:2160                       Image width in pixels (default
+#                                     3840)
+#   -height:2160                      Image height in pixels (default
+#                                     2160)
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:2.2               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-import-dir:flames -import-dir:examples
+# These were written bare -- `-flame-import:x.flame' -- and relied on
+# -import-dir:flames being resolved against the installation root. Her
+# layout has the SCRIPTS in C:\dev\source and the DATA in C:\dev\4k_fract,
+# so `flames' became C:\dev\source\flames, which does not exist, and the
+# run died with
+#     --table-from-flame: cannot read gnarlomalia.flame
+# The launcher was fixed to look in the file's own tree too, but a file
+# that does not need the fix is better than one that does.
+-outdir:.
+--orbitwalk
+-gradient:%ARGDIR%/../flames/flower.flame
+-ow-loops:12000
+-ow-steps:128
+-width:2160 -height:2160
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:2.2

@@ -1,0 +1,117 @@
+# var_formula4d.arg
+#
+#     --flame-var-formula4d N:VAR[:add|replace|modify]:FORMULA -- the 4D
+#     counterpart of --flame-var-formula: VAR4D( FORMULA(z) ) as one
+#     fnformula4d instance, VAR's 4D form as its ending.  Here the flame is
+#     first made 4D (--flame-4dfy), then xform 3 gets julia's 4D form after
+#     the quaternion formula z - c1 (add: beside its own variation);
+#     @c1=a_b_c_d sets the instance's constant
+#
+#     c:\dev\luajit\luajit c:\dev\source\4kfract.lua -args:c:\dev\source\examples\var_formula4d.arg
+#
+# modify takes VAR's OWN formula into the 4D instance instead:
+#     --flame-var-formula4d 1:sinusoidal:modify
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:var_formula4d.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%                      a folder searched for the file names
+#                                 above
+#   supergravijul.flame           the flame this render draws, read as
+#                                 Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -import-dir:%ARGDIR%              The folder a bare file name in any
+#                                     import flag is looked up in -- a
+#                                     flame, a .frm, a .ufm, a palette,
+#                                     a texture.
+#   -flame-import:supergravijul.flame Import an Apophysis/Flam3 .flame
+#                                     XML file (overrides
+#                                     --chaos-xform). Also an Incendia
+#                                     Next script (FILE.prg): its
+#                                     transformation blocks become
+#                                     xforms (probability = weight;
+#                                     scale / translate / rotate /
+#   -flame-4dfy:0                     | N% (--no-flame-4dfy) Make a 2D
+#                                     or 3D flame 4D: --flame-3dfy one
+#                                     dimension up. The xforms heavier
+#                                     than W (or with more than N% of
+#                                     the flame's total xform weight; 0
+#                                     takes them all)
+#   -flame-var-formula4d:3:julia:add:z - c1@c1=-0.291_-0.399_0.339_0.437
+#       (repeatable; --no-flame-var-formula4d clears the list)
+#       --flame-var-formula one dimension up: a custom fnformula4d formula
+#       in xform N, VAR's 4D form after it.
+#   -flame-4d-rot:xw:30,yw:20         P:DEG[,P:DEG...]
+#                                     (--no-flame-4d-rot) Rotate each
+#                                     sample (x, y, z, w) in 4D before
+#                                     the camera sees it, then drop w.
+#   -flame-4d-color:0.6               w as colour: the plotted colour
+#                                     moves towards 0.5 + 0.5 tanh(w) by
+#                                     K (0..1; 1 = colour by w alone),
+#                                     the squash --chaos-depth-color
+#                                     uses for z.
+#   -flame-tone:jwf                   MODE fae = Fractal Art Editor
+#                                     (fractalsforall.com) tonemap, the
+#                                     DEFAULT for an FAE import:
+#                                     Apophysis-style log density
+#                                     (k1/k2, PREFILTER_WHITE, hits x
+#                                     100), gamma + gamma_threshold,
+#                                     vibrancy, HSV hue_shift and
+#                                     saturation, ...
+#   -chaos-color-accum:exact          Colour accumulation. exact = flam3
+#                                     semantics (palette RGB summed per
+#                                     hit; default under --flame-tone);
+#                                     fast = coordinate averaging (2
+#                                     atomics per point
+#   -autofit                          Centre the attractor AND scale the
+#                                     view so its whole non-empty extent
+#                                     fits the render frame
+#                                     (contain-fit, aspect preserved; =
+#                                     --autocenter --autofit-width
+#                                     --autofit-height).
+#   -width:1920                       Image width in pixels (default
+#                                     3840)
+#   -height:1080                      Image height in pixels (default
+#                                     2160)
+#   -chaos-quality:80                 Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#
+-outdir:.
+-import-dir:%ARGDIR%
+-flame-import:supergravijul.flame
+--flame-4dfy 0
+--flame-var-formula4d "3:julia:add:z - c1@c1=-0.291_-0.399_0.339_0.437"
+--flame-4d-rot xw:30,yw:20
+--flame-4d-color 0.6
+-flame-tone:jwf
+-chaos-color-accum:exact
+--autofit
+-width:1920
+-height:1080
+-chaos-quality:80

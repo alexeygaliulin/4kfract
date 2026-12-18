@@ -1,0 +1,99 @@
+# card_flame3dfy_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_flame3dfy_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+#     Flowers3D was a dark ring around an empty middle, 67.9% lit at value
+#   0.34. 32123 is a cluster of gold-dimpled spheres on dark green -- 81.5%
+#   lit, 16 hues, grain 0.44 -- and it reads as SOLID, which is what a card
+#   named 3dfy should show.
+#   Put the old one back with: --flame-import %ARGDIR%/../tests/Flowers3D.flame
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_flame3dfy_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%/../flames/32123.flame
+#       the flame this render draws, read as Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -flame                            Fractal-flame render (IFS +
+#                                     nonlinear variations). Bypasses
+#                                     the escape-time pipeline. See
+#                                     --flame-var and --chaos-preset.
+#   -flame-import:%ARGDIR%/../flames/32123.flame
+#       Import an Apophysis/Flam3 .flame XML file (overrides
+#       --chaos-xform). Parsed fields: coefs (affine), weight, color,
+#       dominant variation, size/center/scale (view), gamma, brightness,
+#       custom RGB palette,
+#   -flame-3dfy:30%                   | N% -flame-3dfy:30%
+#                                     --flame-var-formula's 3dfy on
+#                                     EVERY variation of the heavy
+#                                     xforms: an xform heavier than W
+#                                     (--flame-3dfy 0.4), or whose
+#                                     weight is more than N% of the
+#                                     flame's total xform weight
+#                                     (--flame-3dfy 30%).
+#   -chaos-3d                         Enable 3D bicomplex walker
+#                                     dimension. Adds a third imaginary
+#                                     axis so the chaos game walks in 3D
+#                                     space; the result is projected
+#                                     onto the X/Y plane for display.
+#   -width:3840                       Image width in pixels (default
+#                                     3840)
+#   -height:2160                      Image height in pixels (default
+#                                     2160)
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+# imports rewritten: tests/Flowers3D.flame ->
+# %ARGDIR%/../tests/Flowers3D.flame
+--flame --flame-import %ARGDIR%/../flames/32123.flame --flame-3dfy 30% --chaos-3d --width 3840 --height 2160
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

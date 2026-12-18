@@ -1,0 +1,103 @@
+# card_juliafn_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_juliafn_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_juliafn_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -julia                            Julia mode: z0 = the pixel
+#                                     coordinate, c = a fixed constant
+#                                     set by --cre X / --cim X (and
+#                                     --c1..
+#   -cre:-0.55                        Julia constant, real part (default
+#                                     -0.8) --cre/--cim to start the
+#                                     loop at your chosen c.
+#   -cim:0.6                          Julia constant, imaginary part
+#                                     (default 0.156)
+#   -xmin:-3.2                        Real axis minimum (default -2.0)
+#   -xmax:3.2                         Real axis maximum (default 2.0)
+#   -ymin:-1.8                        Imaginary axis minimum. Default:
+#                                     the vertical span follows the
+#                                     x-span and render aspect,
+#                                     symmetric about 0.
+#   -ymax:1.8                         Imaginary axis maximum (see
+#                                     --ymin).
+#   -iter:200                         Max iterations (default 256)
+#   -bail:4                           Escape |z|^2 threshold (default
+#                                     1e12)
+#   -noinfinity                       Never let a division blow up an
+#                                     orbit: any division whose
+#                                     denominator is exactly 0 returns
+#                                     1e7 (+0i), a near-zero denominator
+#                                     (|den|^2 < 1e-12) returns 1e6
+#                                     (+0i), and 3D/ quaternion
+#                                     inversion of a ~zero input returns
+#                                     1e7 instead ...
+#   -cycle:48                         Colour cycle length (default 256).
+#                                     On the orbit-trap path it starts
+#                                     from 1.0 instead, unless --cycle
+#                                     or --trap-ranges was given: a trap
+#                                     distance is a
+#   -palette:cn_violet                Select a named colour palette
+#                                     instead of the default
+#                                     classic/varied. Available
+#                                     palettes: base - vibrancy
+#                                     (orbit-shifted 4-stop) mineral -
+#                                     gemstone: amethyst -> malachite ->
+#                                     citrine -> sapphire
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+"z=acos(1/asin((z-atan(z))^2))+c" --julia --cre -0.55 --cim 0.6 --xmin -3.2 --xmax 3.2 --ymin -1.8 --ymax 1.8 --iter 200 --bail 4 --noinfinity --cycle 48 --palette cn_violet
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

@@ -1,0 +1,145 @@
+# qjulia_3dmax.arg
+#
+#     4kfractlaunch.bat examples\qjulia_3dmax.arg    then pick a "3D view"
+#     luajit 4kfract.lua -args:examples/qjulia_3dmax.arg -qc:0.2,0.8,-0.3,0
+#
+# The three views, and they really are three different objects:
+#
+#   2.5D relief of the picture   the rendered image given a height
+#   a full 3D model              the MARCHED SURFACE itself, as a mesh
+#   a capture ring of views      a turn around it, one frame per angle
+#
+# No --display-3d and no --display-3d-model here: the launcher's menu adds
+# them. What this file carries is the quaternion itself and the march --
+# the constant, the iteration count, the distance-estimator multiplier and
+# the grid -- because every one of the three views is a view of THAT, and
+# none of the menu entries sets any of it.
+#
+# THE CONSTANT matters more here than any render setting. Measured at
+# 400x400 against two others: (-0.213, -0.041, -0.563, -0.560) comes out
+# as very nearly a SPHERE with the palette painted on it -- true, and
+# useless as an example of a quaternion Julia set, because a relief or a
+# mesh of a ball shows nothing at all. The one below has the folded horn
+# structure that gives all three views something to be a view OF.
+#
+# --qde-mult is the one to move when the surface looks eaten: it scales
+# the step the marcher takes, so smaller is cleaner and slower. --qiter is
+# how far the quaternion is iterated before the point is called inside.
+#
+# THE IMPORT is a palette (--gradient), which this mode reads from a
+# .flame as readily as from a .map or .ggr; koleso.flame is shipped in
+# flames/. A .frag can also be imported here, and then its DE is marched
+# instead of the quaternion's.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:qjulia_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   flames                        a folder searched for the file names
+#                                 above
+#   examples                      a folder searched for the file names
+#                                 above
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -import-dir:flames                Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -qjulia                           Enable the QJulia 4D renderer.
+#   -gradient:%ARGDIR%/../flames/koleso.flame
+#       Custom 256-colour gradient for ANY mode. It reads a .flame file's
+#       own palette block, raw hex, a Fractint/Apophysis .map or JASC .pal
+#       (256 lines of R G B, 0..255), a GIMP .ggr segment gradient, a
+#       Kalles
+#   -qc:-0.125                        I J K The Julia constant as four
+#                                     values at once, the older spelling
+#                                     of --qcr/--qci/--qcj/--qck; the
+#                                     compact form takes one
+#                                     colon-joined token,
+#                                     -qc:0.3:0.5:0.4:0.2.
+#   -qiter:11                         Iterations per distance-estimator
+#                                     evaluation; the default is --iter,
+#                                     or 256. A --qexpr formula is
+#                                     capped at 128 unless this flag is
+#                                     given, because it costs two orbits
+#   -qde-mult:0.4                     FragM's DEMultiplier: the FragM
+#                                     DE's distance times F (default 1).
+#                                     Below 1 the march steps shorter --
+#                                     0.5 cleaned her amoser render.
+#   -qvox:128                         Grid resolution per axis for the
+#                                     3D export: 24..320 for the
+#                                     watertight solid, default 128, and
+#                                     24..384 for the volumetric cloud,
+#                                     default 192.
+#   -qiso:0.04                        Distance-estimator level the
+#                                     exported isosurface is cut at,
+#                                     default 0.04. Lower hugs the true
+#                                     surface and keeps thinner
+#                                     filigree.
+#   -width:2160                       Image width in pixels (default
+#                                     3840)
+#   -height:2160                      Image height in pixels (default
+#                                     2160)
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:2.2               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-import-dir:flames -import-dir:examples
+# These were written bare -- `-flame-import:x.flame' -- and relied on
+# -import-dir:flames being resolved against the installation root. Her
+# layout has the SCRIPTS in C:\dev\source and the DATA in C:\dev\4k_fract,
+# so `flames' became C:\dev\source\flames, which does not exist, and the
+# run died with
+#     --table-from-flame: cannot read gnarlomalia.flame
+# The launcher was fixed to look in the file's own tree too, but a file
+# that does not need the fix is better than one that does.
+-outdir:.
+--qjulia
+-gradient:%ARGDIR%/../flames/koleso.flame
+--qc -0.125 -0.256 0.847 0.0895
+-qiter:11
+-qde-mult:0.4
+-qvox:128
+-qiso:0.04
+-width:2160 -height:2160
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:2.2

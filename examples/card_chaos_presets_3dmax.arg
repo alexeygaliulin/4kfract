@@ -1,0 +1,116 @@
+# card_chaos_presets_3dmax.arg
+#
+# The chaos game's preset shelf, sixteen of them side by side in one
+# render.
+#
+#     4kfractlaunch.bat examples\card_chaos_presets_3dmax.arg
+#
+# WHY THIS CARD EXISTS. card_chaos_3dmax.arg asks for more than one preset
+# the only way a single walk can -- --chaos-preset-add merges another
+# preset's maps into the same chaos game. That builds ONE attractor out of
+# two map sets, which is a real thing to want but is NOT two fractals on
+# screen: measured, three presets at equal weight come out as a smooth
+# coloured cloud with no fractal detail at all. A chaos game has one
+# attractor, and no flag changes that.
+#
+# To actually SEE more than one preset you need more than one walk, and
+# that is what this card is: --preview-sweep over a VALUE LIST renders
+# each preset as its own full picture and composites the sixteen into a
+# 4x4 sheet, <name>_sweep.jpg. Every tile is a real render, autofitted to
+# its own attractor, so every one of them is as crisp as it would be
+# alone. The total pixel budget is ONE frame -- each tile is rendered at a
+# quarter of the width and height, so the sheet costs about what a single
+# render of this size costs, not sixteen times it.
+#
+# THE SIXTEEN WERE CHOSEN BY MEASURING, not by name. All thirty shipped
+# presets were rendered framed and scored; the three that light almost
+# nothing (twig 2.4% of the frame, spiral 7.1%, tree 10.7%) are left out,
+# because in a contact sheet they read as broken tiles rather than as
+# sparse fractals. Ten IFS presets and six flame_* ones fill the grid with
+# no repeat -- a list shorter than sixteen cycles, which is how you get an
+# accidental duplicate.
+#
+# Change the list and you change the sheet; the order is reading order,
+# left to right and top to bottom.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_chaos_presets_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -chaos IFS                        chaos-game render (iterated
+#                                     function systems). Bypasses the
+#                                     escape-time pipeline. --flame is
+#                                     the same switch under its
+#                                     fractal-flame name.
+#   -preview-sweep:chaos-preset:twin_dragon,gosper,crystal,barnsley,maple_leaf,fern,pentigree,levy,dragon,sierpinski,flame_polar,flame_swirl,flame_spherical,flame_heart,flame_cross,flame_diamond
+#       4x4 option-progression contact sheet. Forces a 16- frame loop;
+#       frame k renders ONE 1/16 tile of the full view (row-major) with
+#       --OPT set to the k-th of 16
+#   -chaos-quality:high               Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#   -autocenter                       Cross-mode auto-framing: probe
+#                                     where the fractal actually IS and
+#                                     recentre the view on it. 2D
+#                                     escape-time: a low-res probe
+#                                     render finds the content bounding
+#                                     box (everything distinct from the
+#                                     background)
+#   -autofit-width                    Rescale the view (aspect
+#                                     preserved) so the probed content
+#                                     spans the frame WIDTH, with
+#                                     --autofit-margin padding.
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+--chaos --preview-sweep chaos-preset:twin_dragon,gosper,crystal,barnsley,maple_leaf,fern,pentigree,levy,dragon,sierpinski,flame_polar,flame_swirl,flame_spherical,flame_heart,flame_cross,flame_diamond --chaos-quality high --autocenter --autofit-width
+# the sheet is a composite, so the 3D views have no single density field
+# to work from -- this card is for looking at, and card_chaos_3dmax.arg is
+# the one to take into the launcher's 3D view menu.
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

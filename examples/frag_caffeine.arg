@@ -1,0 +1,35 @@
+# frag_caffeine.arg
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:frag_caffeine.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -frag:%ARGDIR%/frag_caffeine.frag FILE.frag Render a Fragmentarium
+#                                     (FragM) 3D fragment with --qjulia.
+#                                     The fragment's own GLSL DE() (and
+#                                     init()) is translated to OpenCL
+#                                     (glsl2cl.lua) and marched by the
+#                                     --qjulia renderer; the preset's
+#   -frag-preset:Default              | all | PATTERN | A,B Which
+#                                     #preset of the --frag fragment to
+#                                     use (default: `Default', else the
+#                                     first).
+#   -width:1920                       Image width in pixels (default
+#                                     3840)
+#   -height:1080                      Image height in pixels (default
+#                                     2160)
+#
+--frag %ARGDIR%/frag_caffeine.frag --frag-preset Default -width:1920 -height:1080

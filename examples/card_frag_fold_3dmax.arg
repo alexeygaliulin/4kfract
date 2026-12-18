@@ -1,0 +1,95 @@
+# card_frag_fold_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_frag_fold_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_frag_fold_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -frag:%ARGDIR%/../examples/frag_dnafold.frag
+#       FILE.frag Render a Fragmentarium (FragM) 3D fragment with
+#       --qjulia. The fragment's own GLSL DE() (and init()) is translated
+#       to OpenCL (glsl2cl.lua) and marched by the --qjulia renderer; the
+#       preset's
+#   -frag-preset:Anim                 | all | PATTERN | A,B Which
+#                                     #preset of the --frag fragment to
+#                                     use (default: `Default', else the
+#                                     first).
+#   -frag-anim                        Render a --frag fragment's FragM
+#                                     animation as numbered frames
+#                                     (qjulia's --loop machinery:
+#                                     _001.jpg ..., --video for an .mp4
+#                                     at the animation's fps): *
+#                                     KeyFrame.NNN presets: the camera
+#                                     (Eye / Target / Up) flies through
+#                                     them on ...
+#   -video                            Encode the rendered loop frames
+#                                     into an MPEG-4 video as they are
+#                                     rendered - ffmpeg is spawned at
+#                                     startup, JPEGs flow into its stdin
+#                                     pipe in strict frame-index order.
+#   -qpalette:nebula                  Palette & colour: --qpalette NAME
+#                                     Colour palette for the 3D render.
+#                                     Uses the same built-in gradient
+#                                     names as the 2D renderer (e.g.
+#   -width:2880                       Image width in pixels (default
+#                                     3840)
+#   -height:2160                      Image height in pixels (default
+#                                     2160)
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+# imports rewritten: examples/frag_dnafold.frag ->
+# %ARGDIR%/../examples/frag_dnafold.frag
+--frag %ARGDIR%/../examples/frag_dnafold.frag --frag-preset Anim --frag-anim --video --qpalette nebula --width 2880 --height 2160
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

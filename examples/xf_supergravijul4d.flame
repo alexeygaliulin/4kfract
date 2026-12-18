@@ -1,0 +1,9 @@
+<!-- xf_supergravijul4d.flame -- a ONE-xform donor for --flame-xform-replace N:1:xf_supergravijul4d.flame
+     (used by replace_xf1_supergravijul4d.arg): xf_supergravijul3d.flame's xform one dimension up --
+     the same SuperGraviJul formula in quaternions, the point's (x, y, z, w) the number
+     x + y i + z j + w k, c and c2 with w parts (supergravijul4d_c / _c2: four numbers each; the w
+     parts lift the fractal into the fourth axis).  JWildfire sees plain julia on the xy block.
+     --random-par re-rolls fn1..fn5, op1, c and c2, the w parts included. -->
+<flame name="xf supergravijul4d" version="JWildfire 9" size="1280 720" center="0 0" scale="200" oversample="1" filter="0" quality="50" background="0 0 0" brightness="4" gamma="4" vibrancy="1">
+  <xform weight="1" color="0.5" symmetry="0" julia="1" coefs="1 0 0 1 0 0" coefs4d="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0" vars4d="supergravijul4d 1" supergravijul4d_power="2" supergravijul4d_c="0.3 0.5 0.35 0.3" supergravijul4d_c2="0.94 0 -0.45 0.2" supergravijul4d_fn1="ident" supergravijul4d_op1="mul" supergravijul4d_fn2="tan" supergravijul4d_fn3="ident" supergravijul4d_fn4="ident" supergravijul4d_fn5="acosh" supergravijul4d_algebra="quat" supergravijul4d_ending="julia4"/>
+</flame>

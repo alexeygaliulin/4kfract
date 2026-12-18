@@ -1,0 +1,102 @@
+# card_table_attractor_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_table_attractor_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_table_attractor_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -table:attractor                  Render a TABLE fractal: a one-off
+#                                     pass fills a screen-space float
+#                                     table, then every pixel is
+#                                     coloured from that cell and two of
+#                                     its neighbours.
+#   -table-map:latoocarfian           `attractor` only: which map to
+#                                     iterate. pickover 3D, sin/cos,
+#                                     reb.ufm's default a..e
+#                                     latoocarfian 2D, four sines zito
+#                                     2D, one parameter quad2d 2D
+#                                     quadratic, 12 coefficients
+#   -table-mode:2                     How the correlation becomes a
+#                                     colour. 1, 2 or 3: 1 SLOPE - the
+#                                     palette gives the MATERIAL
+#                                     (indexed by the cell value) and
+#                                     the surface normal gives the
+#                                     LIGHT, and they multiply.
+#   -table-super:4                    Fill the table N times finer in
+#                                     each axis, then average down
+#                                     (1..8, default 3 for `indra`, 1
+#                                     otherwise).
+#   -table-smooth:2                   N box-blur passes over the
+#                                     finished table (0..32, default 3
+#                                     for `indra`, 1 for the others).
+#   -table-gamma:0.5                  Power applied to the normalised
+#                                     cell value before anything else
+#                                     (default 0.5 for `indra`, 0.35 for
+#                                     densities).
+#   -table-bg:8,8,14                  The colour of the cells nothing
+#                                     was ever plotted into -- the
+#                                     ground the fractal sits on.
+#                                     Default `auto`.
+#   -palette:nebula                   Select a named colour palette
+#                                     instead of the default
+#                                     classic/varied. Available
+#                                     palettes: base - vibrancy
+#                                     (orbit-shifted 4-stop) mineral -
+#                                     gemstone: amethyst -> malachite ->
+#                                     citrine -> sapphire
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+--table attractor --table-map latoocarfian --table-mode 2 --table-super 4 --table-smooth 2 --table-gamma 0.5 --table-bg "8,8,14" --palette nebula
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

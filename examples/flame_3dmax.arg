@@ -1,0 +1,245 @@
+# flame_3dmax.arg
+#
+#     4kfractlaunch.bat examples\flame_3dmax.arg     then pick a "3D view"
+#     luajit 4kfract.lua -args:examples/flame_3dmax.arg -flame-import:yourfile.flame
+#
+# This is the mode with the most 3D in it, and the six views are genuinely
+# six different things rather than six settings:
+#
+#   2.5D relief of the picture   the density image given a height
+#   2.5D extruded bars           the same, as towers
+#   the solid capture as a       the walker's own z-buffer, in WORLD units --
+#     point cloud                 where the points actually went
+#   the camview height field     that capture as a mesh
+#     as a mesh
+#   the voxel grid as a          the walk accumulated into a 3D grid and
+#     translucent point cloud     drawn through
+#   the voxel grid's isosurface  that grid's surface, as a mesh
+#
+# WHAT IS NOT IN HERE. No --display-3d, no --display-3d-model, no
+# --display-3d-world, no --display-3d-bars, and no --chaos-voxel: all five
+# are what the launcher's "3D view" menu adds, and three of the six views
+# set --chaos-voxel themselves at the resolution they want. Pinning any of
+# them here would beat the menu she just used.
+#
+# WHAT IS here is everything those views need and none of them switches
+# on: the walk has to be THREE-DIMENSIONAL (--chaos-3d-persp) and it has
+# to have produced a solid capture (--raytrace-solid,
+# --flame-solid-render, the AO and the filter) before there is a z-buffer,
+# a height field or a grid to show. Without those the cloud, terrain,
+# volume and volume-mesh views have nothing to draw and fall back to a
+# flat sheet -- which is the failure this file exists to prevent.
+#
+# QUALITY. 240 is enough that the solid capture is not holed; the
+# progressive fit stops early when the frame has settled, so a higher
+# number costs less than it looks. --chaos-color-accum exact keeps the
+# colours honest at the expense of some speed, which matters here because
+# the voxel views colour by what was accumulated.
+#
+#     this is the full solid-render file (--raytrace-solid
+#   --flame-solid-render --raytrace-solid-ao at quality 240) and it was
+#   producing a blue NOISE FIELD: grain 1.06, the highest of all 16
+#   flame-driven cards, which means nothing in it read as a surface.
+#   230816171354 marches to a blue-violet lattice with shaded cells: 84.5%
+#   lit, grain 0.52.
+#   Put the old one back with: -flame-import:%ARGDIR%/../flames/loonie_knot.flame
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:flame_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   flames                        a folder searched for the file names
+#                                 above
+#   examples                      a folder searched for the file names
+#                                 above
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%/../flames/230816171354.flame
+#       the flame this render draws, read as Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -import-dir:flames                Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -flame-import:%ARGDIR%/../flames/230816171354.flame
+#       Import an Apophysis/Flam3 .flame XML file (overrides
+#       --chaos-xform). Parsed fields: coefs (affine), weight, color,
+#       dominant variation, size/center/scale (view), gamma, brightness,
+#       custom RGB palette,
+#   -flame-3dfy:1                     | N% -flame-3dfy:30%
+#                                     --flame-var-formula's 3dfy on
+#                                     EVERY variation of the heavy
+#                                     xforms: an xform heavier than W
+#                                     (--flame-3dfy 0.4), or whose
+#                                     weight is more than N% of the
+#                                     flame's total xform weight
+#                                     (--flame-3dfy 30%).
+#   -chaos-3d-persp                   Use the full JWildfire camera -- a
+#                                     yaw/pitch/bank/roll rotation
+#                                     matrix, the camera position offset
+#                                     and a perspective divide --
+#                                     instead of the flat pitch/yaw
+#                                     foreshortening.
+#   -raytrace-solid                   Render the walk as a true-3D
+#                                     point-cloud solid from its own
+#                                     z-buffer, rather than as a height
+#                                     field (needs --chaos-3d).
+#   -raytrace-solid-ao                Add a screen-space ambient
+#                                     occlusion pass to the solid
+#                                     shading, darkening pixels their
+#                                     neighbours stand in front of,
+#                                     which is what makes overlapping
+#                                     thin ribbons read as folded rather
+#                                     than flat.
+#   -flame-solid-render               Shade the surface with the flame's
+#                                     own solid settings (lights,
+#                                     materials, occlusion, hard
+#                                     shadows) rather than 4kfract's
+#                                     single-light shader.
+#   -flame-solid-filter               Run JWildfire's spatial filter
+#                                     over the shaded solid colours,
+#                                     normalised by the covered weight:
+#                                     it antialiases the silhouette and
+#                                     fills a one-pixel hole from its
+#                                     neighbours, the only lever on a
+#                                     pitted surface that costs no extra
+#                                     ...
+#   -raytrace-solid-camview           Write an extra image,
+#                                     <name>_solidcam.jpg, in which the
+#                                     captured solid surface is
+#                                     unrotated to world space and
+#                                     ray-traced through the flame's own
+#                                     camera, so hidden surfaces and
+#                                     foreshortening are real rather
+#                                     than screen-space.
+#   -raytrace-solid-znear             Keep the NEAR surface in the solid
+#                                     depth buffer, the greatest
+#                                     camera-space z, which is what
+#                                     JWildfire's own raster keeps.
+#   -raytrace-camview-maxrel:0.3      Caps the camview relief at F times
+#                                     the image height, whatever frame
+#                                     it was built in, because a relief
+#                                     taller than that draws as columns
+#                                     rather than terrain.
+#   -raytrace-camview-median:0.3      Run N passes of a 3x3 median over
+#                                     the camview height field before
+#                                     the smoothing, for a capture whose
+#                                     neighbouring cells alternate
+#                                     between two depths, a flat plane
+#                                     and a layer above it.
+#   -raytrace-solid-despike:3         The solid capture without its
+#                                     depth spikes, for every picture
+#                                     that shades it: _solid, _hybrid,
+#                                     _solidcam, _composite, _fused, and
+#                                     the models --display-3d and
+#                                     --export-3d build from those
+#                                     stages.
+#   -chaos-hybrid-opaque [EPS]        Gate the 2D density on the solid's
+#                                     front surface: only samples at or
+#                                     within EPS camera-z behind it
+#                                     deposit, so the flat frame stops
+#                                     showing structure through the 3D
+#                                     tubes.
+#   -chaos-progressive-fit [SECS]     Pick the progressive tier count
+#                                     from a measurement instead of a
+#                                     guess. A stage 0 renders the same
+#                                     frame -- same size, flags and
+#                                     kernel, so the same kernel cache
+#                                     --
+#   -chaos-progressive-auto:0.37,1    With --chaos-progressive N, stop
+#                                     early once a tier changes the
+#                                     image by less than PCT per cent
+#                                     (default 1.0) for Q tiers in a row
+#                                     (default 2).
+#   -chaos-color-accum:exact          Colour accumulation. exact = flam3
+#                                     semantics (palette RGB summed per
+#                                     hit; default under --flame-tone);
+#                                     fast = coordinate averaging (2
+#                                     atomics per point
+#   -chaos-quality:240                Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#   -width:2160                       Image width in pixels (default
+#                                     3840)
+#   -height:2160                      Image height in pixels (default
+#                                     2160)
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:2.2               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-import-dir:flames -import-dir:examples
+# These were written bare -- `-flame-import:x.flame' -- and relied on
+# -import-dir:flames being resolved against the installation root. Her
+# layout has the SCRIPTS in C:\dev\source and the DATA in C:\dev\4k_fract,
+# so `flames' became C:\dev\source\flames, which does not exist, and the
+# run died with
+#     --table-from-flame: cannot read gnarlomalia.flame
+# The launcher was fixed to look in the file's own tree too, but a file
+# that does not need the fix is better than one that does.
+-outdir:.
+-flame-import:%ARGDIR%/../flames/230816171354.flame
+# WITHOUT THIS LINE FOUR OF THE SIX VIEWS DRAW NOTHING. Measured, and it
+# is the reason this file exists: loonie_knot, like most flames, is FLAT
+# -- its cam_pitch, cam_yaw, cam_roll and cam_persp are all zero and the
+# axis probe finds z = 0 on every plotted point. Ask for the voxel view on
+# a flame like that and the run says
+#     [voxel] --chaos-voxel needs the 3D camera (no 3D camera (--chaos-3d))
+#             -- the volume deposit is off for this render
+# and the window opens on nothing, even though the menu entry added
+# --chaos-3d itself. --flame-3dfy gives the walk a third dimension and
+# defaults the camera pitch to -45 when the flame has none; with it, the
+# same command fills 506,049 of 4,423,680 cells (11.4%) at --chaos-voxel
+# 192. --chaos-cam-pitch after the file sets the angle yourself.
+-flame-3dfy:1
+--chaos-3d-persp
+-raytrace-solid --raytrace-solid-ao --flame-solid-render --flame-solid-filter
+--raytrace-solid-camview --raytrace-solid-znear
+-raytrace-camview-maxrel:0.3 -raytrace-camview-median:0.3
+-raytrace-solid-despike:3
+--chaos-hybrid-opaque
+-chaos-progressive-fit --chaos-progressive-auto:0.37,1
+-chaos-color-accum:exact
+-chaos-quality:240
+-width:2160 -height:2160
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:2.2

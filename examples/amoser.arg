@@ -1,0 +1,83 @@
+# amoser.arg
+#
+# The fragment, line by line, and the flag that carries it:
+#   if (abs(z.y) > 8.) break;                               --qde-break
+#   dr = abs(Scale)*signFactor*stretch*dr + offset;          --qde-dr  (read on z BEFORE the step,
+#        stretch = max(0.9, 0.75*sqrt(chy*chy+shy*shy))              as the shader's chy/shy are)
+#   de = min(de, 1.0/dr);                                   --qde-fold min
+#   return DEMultiplier*de;                                 --qde-mult
+#   Scale, signFactor (0.95 when Scale < 0, else 1)         --qparam
+#   Julia ? JuliaC : pos, offset 0 / 1                      --qc R I J K  /  --qmandel
+#   Iterations                                              --qiter
+#
+# Anything AFTER the file wins over it:
+#     --qmandel                                  the Mandelbrot form (c = the point, offset 1;
+#                                                periodic in x and z -- a tiled landscape)
+#     --qparam Scale=1.0,signFactor=1            a positive Scale
+#     --qc 0.2 0.9 -0.3 0                        another Julia constant
+#     --qde-mult 0.3                             shorter steps (cleaner, slower)
+#     --qde-fold log                             the escape-time 0.5*r*log(r)/dr instead
+#     -width:3840 -height:2160
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:amoser.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -qjulia                           Enable the QJulia 4D renderer.
+#   -qexpr:z = [sin(z.x)*cosh(z.y), cos(z.x)*cos(z.z)*sinh(z.y), sin(z.z)*cosh(z.y)]*Scale + c
+#       Free-form quaternion iteration expression (overrides --qformula).
+#       Written as a Lua/math expression with z, c, fn1, fn2 in scope.
+#   -qde-dr:abs(Scale)*signFactor*max(0.9, 0.75*sqrt(cosh(z.y)^2+sinh(z.y)^2))*dr + offset
+#       A FragM-style running-derivative distance estimate for a --qexpr
+#       component formula (FragM's DE-Raytracer DE() functions).
+#   -qde-break:abs(z.y) > 8           "A > B" The FragM DE's stop test,
+#                                     checked before each step (also <,
+#                                     >=, <=); without it the orbit
+#                                     stops at |z| > the bailout.
+#   -qparam:Scale=-1.2,signFactor=0.95
+#       NAME=VALUE[,NAME=VALUE] Named constants for --qexpr, --qde-dr and
+#       --qde-break (FragM's uniform sliders), substituted as numbers
+#       before the compile.
+#   -qc:0.4                           I J K The Julia constant as four
+#                                     values at once, the older spelling
+#                                     of --qcr/--qci/--qcj/--qck; the
+#                                     compact form takes one
+#                                     colon-joined token,
+#                                     -qc:0.3:0.5:0.4:0.2.
+#   -qiter:12                         Iterations per distance-estimator
+#                                     evaluation; the default is --iter,
+#                                     or 256. A --qexpr formula is
+#                                     capped at 128 unless this flag is
+#                                     given, because it costs two orbits
+#   -qde-mult:0.5                     FragM's DEMultiplier: the FragM
+#                                     DE's distance times F (default 1).
+#                                     Below 1 the march steps shorter --
+#                                     0.5 cleaned her amoser render.
+#   -width:1920                       Image width in pixels (default
+#                                     3840)
+#   -height:1080                      Image height in pixels (default
+#                                     2160)
+#
+--qjulia
+--qexpr "z = [sin(z.x)*cosh(z.y), cos(z.x)*cos(z.z)*sinh(z.y), sin(z.z)*cosh(z.y)]*Scale + c"
+--qde-dr "abs(Scale)*signFactor*max(0.9, 0.75*sqrt(cosh(z.y)^2+sinh(z.y)^2))*dr + offset"
+--qde-break "abs(z.y) > 8"
+--qparam Scale=-1.2,signFactor=0.95
+--qc 0.4 0.6 0.2 0
+--qiter 12
+--qde-mult 0.5
+-width:1920
+-height:1080

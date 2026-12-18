@@ -1,0 +1,164 @@
+# fnformula.arg
+#
+#     c:\dev\luajit\luajit c:\dev\source\4kfract.lua -args:c:\dev\source\examples\fnformula.arg
+#
+# The flame (fnformula_random.flame, beside this file) carries two
+# formulas:
+#     fnformula   z = fn3(c2/fn2(sqr(z op1 fn1(z))) + c1)          xforms 1, 2
+#     fnformula2  z = fn1(z)^2 op1 c1*fn2(c2/z) + c3                xform 3
+# Every frame re-rolls fn1..fn6, op1, op2, c1..c3 and power of every xform
+# that uses them (--random-par); the formula's shape stays, its pieces
+# change. The log prints each frame's roll ([flame-edit] --random-par:
+# xform 1 fnformula: power=... fn1=...).
+#
+# YOUR OWN FORMULA, without editing the flame -- add after the file:
+#     ... -args:...\fnformula.arg --flame-formula "fn2(c2/fn1(z op1 c1)) op2 c3"
+#     ... -args:...\fnformula.arg --flame-formula2 "sin(fn1(z))^2 + c*fn2(1/z)"
+# Inside an .arg file quote a formula that has spaces: --flame-formula
+# "fn1(z) op1 c2" Grammar: z x y c c1 c2 c3 i numbers; fn1(..)..fn6(..);
+# op1 / op2 between two terms (lowest precedence -- use parentheses); + -
+# * / ^; any named function: sin cos tan cot asin acos atan sinh cosh tanh
+# coth asinh acosh atanh sqrt exp log log10 cabs sqr cube recip conj ident
+# (cotan cotanh ln abs pow(a,b) too). `z =' may lead.
+#
+# Anything AFTER the file wins: -loop:40 -random-par-range:2
+#     --no-random-par -loop:1 (the flame as written)   -width:3840 -height:2160
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:fnformula.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%                      a folder searched for the file names
+#                                 above
+#   fnformula_random.flame        the flame this render draws, read as
+#                                 Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -import-dir:%ARGDIR%              Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -flame-import:fnformula_random.flame
+#       Import an Apophysis/Flam3 .flame XML file (overrides
+#       --chaos-xform). Parsed fields: coefs (affine), weight, color,
+#       dominant variation, size/center/scale (view), gamma, brightness,
+#       custom RGB palette,
+#   -flame-tone:jwf                   MODE fae = Fractal Art Editor
+#                                     (fractalsforall.com) tonemap, the
+#                                     DEFAULT for an FAE import:
+#                                     Apophysis-style log density
+#                                     (k1/k2, PREFILTER_WHITE, hits x
+#                                     100), gamma + gamma_threshold,
+#                                     vibrancy, HSV hue_shift and
+#                                     saturation, ...
+#   -chaos-color-accum:exact          Colour accumulation. exact = flam3
+#                                     semantics (palette RGB summed per
+#                                     hit; default under --flame-tone);
+#                                     fast = coordinate averaging (2
+#                                     atomics per point
+#   -random-par                       Re-roll every parameter of the
+#                                     formula or variation this file
+#                                     renders, once per frame.
+#   -loop:12                          Julia rotation: render N frames
+#                                     with c rotating around the origin
+#                                     at --loop-radius (default 0.7885).
+#   -autofit                          Centre the attractor AND scale the
+#                                     view so its whole non-empty extent
+#                                     fits the render frame
+#                                     (contain-fit, aspect preserved; =
+#                                     --autocenter --autofit-width
+#                                     --autofit-height).
+#   -width:1920                       Image width in pixels (default
+#                                     3840)
+#   -height:1080                      Image height in pixels (default
+#                                     2160)
+#   -chaos-quality:60                 Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#   -chaos-progressive-fit [SECS]     Pick the progressive tier count
+#                                     from a measurement instead of a
+#                                     guess. A stage 0 renders the same
+#                                     frame -- same size, flags and
+#                                     kernel, so the same kernel cache
+#                                     --
+#   -chaos-progressive-auto:0.37,1    With --chaos-progressive N, stop
+#                                     early once a tier changes the
+#                                     image by less than PCT per cent
+#                                     (default 1.0) for Q tiers in a row
+#                                     (default 2).
+#   -flame-solid-filter               Run JWildfire's spatial filter
+#                                     over the shaded solid colours,
+#                                     normalised by the covered weight:
+#                                     it antialiases the silhouette and
+#                                     fills a one-pixel hole from its
+#                                     neighbours, the only lever on a
+#                                     pitted surface that costs no extra
+#                                     ...
+#   -flame-apo-rotate:matrix          Where an Apophysis flame's rotate
+#                                     goes when a 3D camera is live.
+#                                     screen, the default, is
+#                                     Apophysis's own reading -- the
+#                                     projected point is rotated about
+#                                     the centre after
+#   -raytrace-solid-znear             Keep the NEAR surface in the solid
+#                                     depth buffer, the greatest
+#                                     camera-space z, which is what
+#                                     JWildfire's own raster keeps.
+#
+-outdir:.
+-import-dir:%ARGDIR%
+-flame-import:fnformula_random.flame
+-flame-tone:jwf
+-chaos-color-accum:exact
+--random-par
+-loop:12
+# re-fit the view every frame: a roll moves and resizes the attractor
+--autofit
+-width:1920
+-height:1080
+-chaos-quality:60
+-chaos-progressive-fit
+-chaos-progressive-auto:0.37,1
+# optional: her 3D composite pipeline (from fractorium.arg). fnformula,
+# like JWildfire's julia3D, only SCALES the z it is handed -- this flame
+# starts flat, so without a z source every point stays at z = 0 (measured:
+# debug stats z=[0,0]). --flame-auto-3d gives the linear xform a bounded
+# depth layer that the variation then carries (measured on this flame: z
+# up to about 2), re-applied every frame. Remove the leading "# " from the
+# lines you want. --flame-auto-3d --chaos-3d --chaos-3d-persp
+# -raytrace-solid -raytrace-solid-ao -flame-solid-render
+# --raytrace-solid-camview -chaos-hybrid:0.7 --chaos-hybrid-opaque
+# -composite -flame-apo-rotate:matrix -display-3d
+#
+# A plain flat render is unchanged (-flame-apo-rotate:matrix is already
+# the default for Apophysis flames). Add e.g. -composite -display-3d to
+# use them.
+-flame-solid-filter
+# -raytrace-hscale:0.3 -raytrace-camview-maxrel:0.2
+# -raytrace-camview-median:0.2
+-flame-apo-rotate:matrix
+# -display-relief:0.3
+--raytrace-solid-znear

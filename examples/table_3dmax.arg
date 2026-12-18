@@ -1,0 +1,144 @@
+# table_3dmax.arg
+#
+#     4kfractlaunch.bat examples\table_3dmax.arg     then pick a "3D view"
+#     luajit 4kfract.lua -args:examples/table_3dmax.arg -table-from-flame:yourfile.flame
+#
+# WHAT IS NOT IN HERE, ON PURPOSE. No --display-3d, and no
+# --display-3d-bars, --display-iso-3d or --display-model-view: those are
+# what the launcher's "3D view" menu adds, and a file that pinned one
+# would quietly beat the menu she just used. This file carries the CONTENT
+# and the knobs every view shares, so that whichever of the three she
+# picks --
+#
+#   2.5D relief of the picture      the heightmap as a lit mesh, from one side
+#   2.5D extruded bars              one tower per cell; detail 1 or 2 suits it
+#   the iso-projected canvas        turns the iso pass on and shows it
+#
+# -- lands on something worth looking at rather than on a flat grey sheet.
+#
+# THE IMPORT. --table-from-flame walks a flame and uses where its points
+# go as the table: the flame's own attractor becomes the density the
+# per-pixel question is asked against. gnarlomalia is shipped in flames/
+# and is a good one to start from because it is dense and asymmetric; any
+# .flame works, and -table-from-flame: after the file wins over the one
+# here.
+#
+# AND NO --table-map. It names a map of the attractor FAMILY -- pickover,
+# latoocarfian, quad3d and the rest -- and naming one DISPLACES the
+# imported flame: the render comes out as
+# fractal_table_attractor_pickover_* with the flame read and then unused,
+# which is a quiet way to write an import example that imports nothing.
+# Leave it off and the flame IS the map.
+#
+# WHY --table-mode 3. Density as the palette index is the mode with the
+# most height in it, which is what a relief and a bar field are made of.
+# The launcher's "type" menu overrides it -- flat, slope (1), normal (2)
+# -- and all four have a relief; 3 is simply the one that reads best
+# unmodified.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:table_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   flames                        a folder searched for the file names
+#                                 above
+#   examples                      a folder searched for the file names
+#                                 above
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%/../flames/gnarlomalia.flame
+#       the flame whose mathematics the table generator borrows
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -import-dir:flames                Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -table:attractor                  Render a TABLE fractal: a one-off
+#                                     pass fills a screen-space float
+#                                     table, then every pixel is
+#                                     coloured from that cell and two of
+#                                     its neighbours.
+#   -table-from-flame:%ARGDIR%/../flames/gnarlomalia.flame
+#       Render a flame's own mathematics as a TABLE fractal instead of as
+#       a flame. A variation that carries formulas rather than a transform
+#       is READ out of the file, compiled
+#   -table-mode:3                     How the correlation becomes a
+#                                     colour. 1, 2 or 3: 1 SLOPE - the
+#                                     palette gives the MATERIAL
+#                                     (indexed by the cell value) and
+#                                     the surface normal gives the
+#                                     LIGHT, and they multiply.
+#   -table-zscale:40                  Relief height (default 40; 12..25
+#                                     for densities). The surface normal
+#                                     is taken from the difference
+#                                     between neighbouring cells and
+#                                     this multiplies it: small = a
+#   -width:2880                       Image width in pixels (default
+#                                     3840)
+#   -height:2160                      Image height in pixels (default
+#                                     2160)
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:2.2               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-import-dir:flames -import-dir:examples
+# These were written bare -- `-flame-import:x.flame' -- and relied on
+# -import-dir:flames being resolved against the installation root. Her
+# layout has the SCRIPTS in C:\dev\source and the DATA in C:\dev\4k_fract,
+# so `flames' became C:\dev\source\flames, which does not exist, and the
+# run died with
+#     --table-from-flame: cannot read gnarlomalia.flame
+# The launcher was fixed to look in the file's own tree too, but a file
+# that does not need the fix is better than one that does.
+-outdir:.
+--table attractor
+-table-from-flame:%ARGDIR%/../flames/gnarlomalia.flame
+-table-mode:3
+# the height the relief and the bars are built from -- the one knob that
+# changes a 3D view more than any other, and it has no effect on the 2D
+# picture at all
+-table-zscale:40
+-width:2880 -height:2160
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out. detail 3 is the compromise -- 1 and 2 are
+# for the bars, 4 and up make a relief of this size slow to turn.
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:2.2

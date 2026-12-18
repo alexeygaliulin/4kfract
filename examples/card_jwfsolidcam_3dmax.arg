@@ -1,0 +1,96 @@
+# card_jwfsolidcam_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_jwfsolidcam_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+#     flower's 85.4% lit was mostly ORANGE NOISE around a small disc (grain
+#   0.80). twilightday gives carved gold-and-violet scrollwork with visible
+#   relief: 73.8% lit, 19 hues. Lit goes DOWN and the picture gets better,
+#   Put the old one back with: --flame-import %ARGDIR%/../flames/flower.flame
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_jwfsolidcam_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%/../flames/twilightday.flame
+#       the flame this render draws, read as Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -flame-import:%ARGDIR%/../flames/twilightday.flame
+#       Import an Apophysis/Flam3 .flame XML file (overrides
+#       --chaos-xform). Parsed fields: coefs (affine), weight, color,
+#       dominant variation, size/center/scale (view), gamma, brightness,
+#       custom RGB palette,
+#   -chaos-3d                         Enable 3D bicomplex walker
+#                                     dimension. Adds a third imaginary
+#                                     axis so the chaos game walks in 3D
+#                                     space; the result is projected
+#                                     onto the X/Y plane for display.
+#   -raytrace-solid                   Render the walk as a true-3D
+#                                     point-cloud solid from its own
+#                                     z-buffer, rather than as a height
+#                                     field (needs --chaos-3d).
+#   -raytrace-composite [textured|blend]
+#       One flag for the four-stage render: it turns on --chaos-3d
+#       --chaos-3d-persp -flame-apo-rotate:matrix (a mode you named
+#       yourself is kept, and the log says so) --raytrace-solid
+#       --flame-solid-render --chaos-hybrid 0.7 ...
+#   -chaos-quality:high               Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+# imports rewritten: flames/flower.flame ->
+# %ARGDIR%/../flames/flower.flame
+--flame-import %ARGDIR%/../flames/twilightday.flame --chaos-3d --raytrace-solid --raytrace-composite --chaos-quality high
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

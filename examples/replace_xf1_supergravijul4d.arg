@@ -1,0 +1,113 @@
+# replace_xf1_supergravijul4d.arg
+#
+#     xform 1 of star.flame replaced by a supergravijul4d xform
+#     (xf_supergravijul4d.flame): a 2D flame with one 4D xform in it.  The
+#     4D walker carries w through the other xform unchanged, so the 4D one
+#     shapes the fourth axis alone; --random-par re-rolls its pieces every
+#     frame
+#
+#     c:\dev\luajit\luajit c:\dev\source\4kfract.lua -args:c:\dev\source\examples\replace_xf1_supergravijul4d.arg
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:replace_xf1_supergravijul4d.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   %ARGDIR%/../flames            a folder searched for the file names
+#                                 above
+#   star.flame                    the flame this render draws, read as
+#                                 Apophysis / JWildfire XML
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -import-dir:%ARGDIR%/../flames    The folder a bare file name in any
+#                                     import flag is looked up in -- a
+#                                     flame, a .frm, a .ufm, a palette,
+#                                     a texture.
+#   -flame-import:star.flame          Import an Apophysis/Flam3 .flame
+#                                     XML file (overrides
+#                                     --chaos-xform). Also an Incendia
+#                                     Next script (FILE.prg): its
+#                                     transformation blocks become
+#                                     xforms (probability = weight;
+#                                     scale / translate / rotate /
+#   -flame-xform-replace:1:1:%ARGDIR%/xf_supergravijul4d.flame
+#       N:M:FILE Replace xform N with xform M of FILE, another flame
+#       looked up as given and then under --import-dir.
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -flame-tone:jwf                   MODE fae = Fractal Art Editor
+#                                     (fractalsforall.com) tonemap, the
+#                                     DEFAULT for an FAE import:
+#                                     Apophysis-style log density
+#                                     (k1/k2, PREFILTER_WHITE, hits x
+#                                     100), gamma + gamma_threshold,
+#                                     vibrancy, HSV hue_shift and
+#                                     saturation, ...
+#   -chaos-color-accum:exact          Colour accumulation. exact = flam3
+#                                     semantics (palette RGB summed per
+#                                     hit; default under --flame-tone);
+#                                     fast = coordinate averaging (2
+#                                     atomics per point
+#   -random-par                       Re-roll every parameter of the
+#                                     formula or variation this file
+#                                     renders, once per frame.
+#   -loop:12                          Julia rotation: render N frames
+#                                     with c rotating around the origin
+#                                     at --loop-radius (default 0.7885).
+#   -autofit                          Centre the attractor AND scale the
+#                                     view so its whole non-empty extent
+#                                     fits the render frame
+#                                     (contain-fit, aspect preserved; =
+#                                     --autocenter --autofit-width
+#                                     --autofit-height).
+#   -flame-4d-rot:xw:40               P:DEG[,P:DEG...]
+#                                     (--no-flame-4d-rot) Rotate each
+#                                     sample (x, y, z, w) in 4D before
+#                                     the camera sees it, then drop w.
+#   -flame-4d-color:0.5               w as colour: the plotted colour
+#                                     moves towards 0.5 + 0.5 tanh(w) by
+#                                     K (0..1; 1 = colour by w alone),
+#                                     the squash --chaos-depth-color
+#                                     uses for z.
+#   -width:1920                       Image width in pixels (default
+#                                     3840)
+#   -height:1080                      Image height in pixels (default
+#                                     2160)
+#   -chaos-quality:60                 Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#
+-import-dir:%ARGDIR%/../flames
+-flame-import:star.flame
+--flame-xform-replace 1:1:%ARGDIR%/xf_supergravijul4d.flame
+-outdir:.
+-flame-tone:jwf
+-chaos-color-accum:exact
+--random-par
+-loop:12
+--autofit
+--flame-4d-rot xw:40
+--flame-4d-color 0.5
+-width:1920
+-height:1080
+-chaos-quality:60

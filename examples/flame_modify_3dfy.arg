@@ -1,0 +1,105 @@
+# flame_modify_3dfy.arg
+#
+# the same variation in three forms -- as it is, modify, and 3dfy.
+#
+#     luajit 4kfract.lua @examples\flame_modify_3dfy.arg
+#
+# --flame-var-formula N:VAR:modify computes the VARIATION'S OWN formula in
+# complex3d instead of in the plane, so the xform gains depth from the
+# variation it already had. The stage takes the variation's weight and
+# runs at power 1, and with the j parts of its constants at zero it is the
+# 2D variation exactly -- which is the test every one of the 116 formulas
+# had to pass before it went in.
+#
+# --flame-var-formula N:VAR:3dfy asks for the BEST 3D form instead,
+# whichever that is: the variation's own 3D class where one exists
+# (linear3D, spherical3D, scry_3D ...), else the bicomplex twin c3_NAME,
+# else modify's formula. A class someone checked against the original
+# beats a lifted formula, so 3dfy prefers it.
+#
+# This file runs modify on xform 1's spherical. The log says which route
+# it took and what the formula is, and for a variation that has a 3D class
+# it also says so:
+#   [flame-edit] xform 1: custom formula variation -- modify:spherical ->
+#   its own formula in complex3d: z/(cabs(z)^2+1e-9)  [weight 0.2, in
+#   fnformula3d, summed where spherical was, power 1 ...]
+# and through 3dfy the same xform says instead:
+#   [flame-edit] xform 1: custom formula variation -- 3dfy:spherical ->
+#   spherical3D, its own 3D class (weight 0.2 kept)
+#
+# Swap the mode on the line below to compare. On another flame of hers
+# (Autumn Hearth, xform 4's scry) the three measured 75.5% lit as it
+# stands, 74.9% through 3dfy and 68.3% through modify, at 300x225 and
+# quality 1 in the flat slice: 3dfy is nearly the 2D variation there
+# because the 3D class agrees with it in that slice, and modify is the
+# formula doing the variation's own work with a z of its own.
+#
+#   --flame-var-formula 1:spherical:3dfy   the 3D class instead
+#   --flame-var-formula "1:bubble:add:sqr(z)+c2"   a formula of your own
+#   --flame-var-catalog                    what every variation would take
+#
+# modify refuses rather than drawing something else when a variation is
+# only itself inside a measured range -- it names the attribute and the
+# bound. (a flame whose NAME has no space -- an .arg line is split on
+# whitespace, so `-flame-import:Autumn Hearth.flame' would be read as two
+# arguments)
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:flame_modify_3dfy.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   %ARGDIR%/../flames            a folder searched for the file names
+#                                 above
+#   30567.flame                   the flame this render draws, read as
+#                                 Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -import-dir:%ARGDIR%/../flames    Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -flame-import:30567.flame         Import an Apophysis/Flam3 .flame
+#                                     XML file (overrides
+#                                     --chaos-xform). Parsed fields:
+#                                     coefs (affine), weight, color,
+#                                     dominant variation,
+#                                     size/center/scale (view), gamma,
+#                                     brightness, custom RGB palette,
+#   -flame-var-formula:1:spherical:modify
+#       N:VAR:modify|3dfy[@k=v,...] N is an xform number, or `final' for
+#       the final transform. A custom FnFormula3D-style variation made
+#       from variation VAR in xform N: your complex formula runs first,
+#       VAR's
+#   -no-chaos-3d                      Disable 3D bicomplex mode
+#                                     (default).
+#   -width:1280                       Image width in pixels (default
+#                                     3840)
+#   -height:960                       Image height in pixels (default
+#                                     2160)
+#   -chaos-quality:30                 Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#
+-import-dir:%ARGDIR%/../flames
+-flame-import:30567.flame
+--flame-var-formula
+1:spherical:modify
+--no-chaos-3d
+-width:1280 -height:960
+-chaos-quality:30

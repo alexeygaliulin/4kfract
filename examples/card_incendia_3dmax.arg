@@ -1,0 +1,83 @@
+# card_incendia_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_incendia_3dmax.arg     then pick a "3D view"
+#
+# An Incendia Next script (.prg) rendered as a flame: the Apollonian net
+# of four sphere inversions, from the scripts Incendia installs under
+# files\parameters (four of them are copied to examples\incendia with
+# Incendia's notice). Any other .prg goes in its place; the whole folder
+# of an install renders with --flame-import "*.prg" -import-dir:FOLDER.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_incendia_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%/../examples/incendia/Apolonian Net.prg
+#       the flame this render draws, read as Apophysis / JWildfire XML
+#   solar_flare                   where the colours come from (a .flame,
+#                                 a Fractint .map, or a built-in name)
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -flame-import:%ARGDIR%/../examples/incendia/Apolonian Net.prg
+#       Import an Apophysis/Flam3 .flame XML file (overrides
+#       --chaos-xform). Also an Incendia Next script (FILE.prg): its
+#       transformation blocks become xforms (probability = weight; scale /
+#       translate / rotate /
+#   -chaos-quality:80                 Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#   -flame-palette:solar_flare        Colours only -- swap the
+#                                     256-colour gradient of the current
+#                                     render or import without touching
+#                                     its shading, its tonemap, its
+#                                     xform colour indices or its colour
+#                                     speed.
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+--flame-import "%ARGDIR%/../examples/incendia/Apolonian Net.prg" --chaos-quality 80 --flame-palette solar_flare
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+--display-bright:1.0

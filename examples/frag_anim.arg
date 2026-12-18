@@ -1,0 +1,80 @@
+# frag_anim.arg
+#
+# an animated .frag scene -- the fragment's own keyframes and easing.
+#
+#     luajit 4kfract.lua @examples\frag_anim.arg
+#
+# FragM stores animation IN the fragment: `KeyFrame.001', `KeyFrame.002'
+# ... presets are camera positions interpolated along a spline, and a
+# preset may carry an EASING line that drives one of its sliders over a
+# frame range. --frag-anim plays whichever of those the fragment has.
+#
+# frag_dnafold.frag is a B-DNA double helix whose `Fold' slider IS the
+# twist: at 0 it is the flat untwisted ladder, at 1 the helix. Its `Anim'
+# preset eases Fold from 0 to 1 over frames 1-150 of a 250-frame, 25 fps
+# run. Measured at 160x120: frame 1 is the ladder, frame 150 the helix,
+# mean brightness difference 6.21 between the two, and the last 100 frames
+# hold the folded form while the camera finishes its turn.
+#
+#   --frag-anim-list     print the keyframes and easing lines and stop
+#   --frag-anim-frames N render N frames instead of the preset's own count
+#                        (note the easing is defined over the preset's range,
+#                        so asking for 4 frames gives you the first 4 of 250,
+#                        which all sit at the start of the fold)
+#   --frag-anim-loop     make the path close so the video loops
+#   --video              encode the frames as well as writing them
+#
+# A fragment with nothing to animate is told so and renders one frame: `no
+# KeyFrame.NNN presets, no easing curves in the preset, no `time' in the
+# code'.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:frag_anim.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -frag:%ARGDIR%/frag_dnafold.frag  FILE.frag Render a Fragmentarium
+#                                     (FragM) 3D fragment with --qjulia.
+#                                     The fragment's own GLSL DE() (and
+#                                     init()) is translated to OpenCL
+#                                     (glsl2cl.lua) and marched by the
+#                                     --qjulia renderer; the preset's
+#   -frag-preset:Anim                 | all | PATTERN | A,B Which
+#                                     #preset of the --frag fragment to
+#                                     use (default: `Default', else the
+#                                     first).
+#   -frag-anim                        Render a --frag fragment's FragM
+#                                     animation as numbered frames
+#                                     (qjulia's --loop machinery:
+#                                     _001.jpg ..., --video for an .mp4
+#                                     at the animation's fps): *
+#                                     KeyFrame.NNN presets: the camera
+#                                     (Eye / Target / Up) flies through
+#                                     them on ...
+#   -video                            Encode the rendered loop frames
+#                                     into an MPEG-4 video as they are
+#                                     rendered - ffmpeg is spawned at
+#                                     startup, JPEGs flow into its stdin
+#                                     pipe in strict frame-index order.
+#   -width:960                        Image width in pixels (default
+#                                     3840)
+#   -height:720                       Image height in pixels (default
+#                                     2160)
+#
+--frag %ARGDIR%/frag_dnafold.frag
+--frag-preset Anim
+--frag-anim
+--video
+-width:960 -height:720

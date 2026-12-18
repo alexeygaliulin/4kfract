@@ -1,0 +1,114 @@
+# fractflam.arg
+#
+# from 4kfractFlam.bat
+#
+# A flame rendered by the chaos game, zooming and morphing over a loop.
+# The .bat took three parameters with defaults; they are those defaults
+# here, and any of them can be replaced after the file:
+#
+#     %1 chaos preset   fern      -chaos-preset:spiral
+#     %2 flame variation swirl    -flame-var:julia
+#     %3 loop length    500       -loop:120
+#
+# -chaos-julia:0.3:loop:0.001 and -chaos-zoom:1.1:loop:0.01 are the two
+# things that move: the julia blend drifts and the view zooms, a step per
+# frame. -resume picks a stopped run back up.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:fractflam.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -flame                            Fractal-flame render (IFS +
+#                                     nonlinear variations). Bypasses
+#                                     the escape-time pipeline. See
+#                                     --flame-var and --chaos-preset.
+#   -flame-var:swirl                  Nonlinear variation to apply
+#                                     (default: swirl). Use "random" to
+#                                     pick a random 2D variation (or a
+#                                     random c3_* 3D variation when
+#                                     --chaos-3d is also active).
+#   -chaos-preset:fern                Built-in IFS preset (default:
+#                                     sierpinski). Use "random" to pick
+#                                     a random IFS preset (or random
+#                                     flame_* preset when --flame is
+#                                     active).
+#   -chaos-cycles:10                  Accumulation passes (splits
+#                                     walkers N ways, varies seed;
+#                                     default 1). --chaos-cycles;
+#                                     reduces peak GPU memory from Nx66
+#                                     MB to 1x66 MB for a 4K render).
+#   -chaos-julia:0.3:loop:0.001       Julia hybrid blend (0=pure IFS,
+#                                     1=pure Julia step, 0.5=half-half;
+#                                     default 0). A value outside 0..1
+#                                     is clamped rather than refused.
+#   -loop:500                         Julia rotation: render N frames
+#                                     with c rotating around the origin
+#                                     at --loop-radius (default 0.7885).
+#   -chaos-view:-1.205,0.566,-1.453,1.189
+#       Pin the BASE mathematical view window (one comma-separated
+#       argument). Bypasses the auto-fill detection and the aspect-correct
+#       letterboxing - the four values become the
+#   -chaos-quality:fast               Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#   -chaos-zoom:1.1:loop:0.01         Zoom factor: >1 zooms in, <1 zooms
+#                                     out (default 1.0). Zoom is applied
+#                                     AFTER the view window is
+#                                     determined (whether via
+#                                     --chaos-view, --chaos-fill,
+#                                     --chaos-seek,
+#   -palette:cn103                    Select a named colour palette
+#                                     instead of the default
+#                                     classic/varied. Available
+#                                     palettes: base - vibrancy
+#                                     (orbit-shifted 4-stop) mineral -
+#                                     gemstone: amethyst -> malachite ->
+#                                     citrine -> sapphire
+#   -chaos-gamma:2.7                  Gamma for log-density ->
+#                                     brightness mapping (default 2.2).
+#   -brightness:75                    Brightness offset -255..+255
+#                                     (default 0)
+#   -resume /                         --skip-existing The same existence
+#                                     check, but tolerant: it also
+#                                     accepts the loose frame-number
+#                                     form of the name.
+#
+-outdir:.
+--flame
+-flame-var:swirl
+-chaos-preset:fern
+-chaos-cycles:10
+-chaos-julia:0.3:loop:0.001
+-loop:500
+-chaos-view:-1.205,0.566,-1.453,1.189
+-chaos-quality:fast
+-chaos-zoom:1.1:loop:0.01
+-palette:cn103
+-chaos-gamma:2.7
+-brightness:75
+-resume

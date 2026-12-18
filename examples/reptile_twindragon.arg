@@ -1,0 +1,15 @@
+# reptile_twindragon.arg -- the Davis-Knuth twindragon as a chaos IFS (u1042)
+#
+# The tile of the complex radix b = -1+i with digits {0,1}: two affine maps
+# z -> z/b and z -> (z+1)/b.  --chaos-reptile builds them, probes the view,
+# and keeps the variation LINEAR (a tile is affine; swirl would warp it).
+#
+# Other presets:  tame (tame twindragon),  gosper (the Gosper island),
+# or any base:    --chaos-reptile "2,0"          (4 digits 0..3, a square)
+#                 --chaos-reptile "1.5,0.5:0,0;1,0"   (own digit list)
+# Anything AFTER the file wins over it:
+#     --chaos-quality 400                        cleaner at large sizes
+#     --chaos-xaos "0,1;1,1"                     forbid repeating map 1
+#     --flame-var swirl                          warp it anyway, on purpose
+--chaos-reptile twindragon
+--chaos-quality 200

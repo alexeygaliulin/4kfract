@@ -1,0 +1,222 @@
+# fractray.arg
+#
+# from 4kfractray.bat
+#
+# The same isometric julia as fract3d.arg, but finished by the RAYTRACER
+# rather than left as a flat relief: the height field is given a shell,
+# lit, rotated on three axes and de-spiked. The formula is fixed here
+# (atanh of a cosh chain) with two random functions inside it.
+#
+# --skip is on, so a re-run fills in only the frames that are missing --
+# which is what makes a 500-frame loop restartable.
+#
+# The .bat passed %1 through in the middle; put it after the file instead.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:fractray.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -iter:256                         Max iterations (default 256)
+#   -julia                            Julia mode: z0 = the pixel
+#                                     coordinate, c = a fixed constant
+#                                     set by --cre X / --cim X (and
+#                                     --c1..
+#   -vary                             Use a varied-colour shading model.
+#                                     Hue is built from a mixture of
+#                                     smooth escape time, orbit endpoint
+#                                     angle atan2(zi,zr), and
+#                                     log|zr*zi|, so formulas whose
+#                                     default
+#   -cre:0.013                        Julia constant, real part (default
+#                                     -0.8) --cre/--cim to start the
+#                                     loop at your chosen c.
+#   -cim:0.003                        Julia constant, imaginary part
+#                                     (default 0.156)
+#   -cycle:128                        Colour cycle length (default 256).
+#                                     On the orbit-trap path it starts
+#                                     from 1.0 instead, unless --cycle
+#                                     or --trap-ranges was given: a trap
+#                                     distance is a
+#   -palette:cn103                    Select a named colour palette
+#                                     instead of the default
+#                                     classic/varied. Available
+#                                     palettes: base - vibrancy
+#                                     (orbit-shifted 4-stop) mineral -
+#                                     gemstone: amethyst -> malachite ->
+#                                     citrine -> sapphire
+#   -shade-bail:40                    Bail-component shading strength. N
+#                                     is 0 (off, the default) or 5..75;
+#                                     a value of 1..4 is an ERROR, not a
+#                                     weak setting.
+#   -fn-loop                          The formula must contain the
+#                                     placeholder FN (case-
+#                                     insensitive). It is substituted
+#                                     with each function (sin, cos, tan,
+#                                     ...
+#   -loop:500                         Julia rotation: render N frames
+#                                     with c rotating around the origin
+#                                     at --loop-radius (default 0.7885).
+#   -random-fn                        Pick FN1 at random per frame
+#                                     instead of cycling sequentially
+#                                     through the function list. Usually
+#                                     paired with --fn-loop, but it
+#                                     stands alone too: under --qjulia
+#                                     it randomises the qjulia function
+#   -iso                              After the normal render, project
+#                                     the image with an isometric
+#                                     transform using the per-pixel
+#                                     fractal step count as Z.
+#   -iso-angle:15                     Iso tilt angle in degrees (default
+#                                     30).
+#   -iso-fold-thresh:42               Fold threshold in pixels (default
+#                                     35). --iso-fold-thresh N Fold
+#                                     threshold in pixels (default 35).
+#   -iso-scale:0.20                   Max Z as a fraction of source
+#                                     image height (default 0.55). With
+#                                     --iso-dramatic, and only while
+#                                     this is still at that default, it
+#                                     is raised to 0.85.
+#   -complex3d:-3rdAxisFunc:sin(x*y)  Enable 3D bicomplex iteration: z =
+#                                     re + im_i*i + im_j*j (bicomplex
+#                                     product, i^2 = j^2 = -1, i*j
+#                                     cross-terms projected out).
+#   -display-3d                       Open the preview in 3D perspective
+#                                     mode: the per-pixel heightmap is
+#                                     sampled into a 192 x 108 textured
+#                                     mesh and rendered with a
+#                                     perspective camera that
+#                                     auto-rotates around the Y axis.
+#   -screenshot                       Auto-capture a GL screenshot at
+#                                     the end of every frame, without
+#                                     needing to press S. The capture
+#                                     happens after the per-frame
+#                                     display upload (per-strip in flat
+#                                     mode,
+#   -display-detail:4                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:2.5               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#   -iso-max-mb:2400                  Maximum memory budget (MiB) for
+#                                     iso rendering.
+#   -loop-step:0.72                   Angular step per julia-loop frame,
+#                                     in degrees. With --loop N
+#                                     --loop-step 10, frame k uses angle
+#                                     phi + k*10deg.
+#   -skip                             Skip a frame when a JPEG with
+#                                     EXACTLY its output name is already
+#                                     on disk. Takes no argument -- it
+#                                     is not "skip the first N frames",
+#                                     which is --render-from.
+#   -raytrace                         Ray-trace the height/relief map as
+#                                     a lit 3D surface and write
+#                                     <name>_rt.jpg next to the flat
+#                                     image.
+#   -raytrace-autocenter              The same as --raytrace-autofit:
+#                                     centre and scale the ray-traced
+#                                     view on the relief itself.
+#   -raytrace-autofit-margin:1.15     Padding left around the relief
+#                                     once --raytrace-autofit has zoomed
+#                                     to fit: 1.0 makes the bounding box
+#                                     touch the viewport edge, 1.05, the
+#                                     default, leaves 5 per cent and 1.2
+#                                     leaves a fifth.
+#   -raytrace-shell:0.1               Render the relief as a hollow
+#                                     shell of thickness N (e.g. 0.1)
+#                                     instead of a solid block down to
+#                                     the floor.
+#   -raytrace-rotate-y:115            Camera azimuth in degrees: orbits
+#                                     the eye around the relief. Default
+#                                     -65. In --qjulia mode a
+#                                     non-default value is also adopted
+#                                     as the qjulia orbit angle unless
+#                                     (the same option as -raytrace-yaw)
+#   -raytrace-rotate-z:20             Camera roll in degrees: spins the
+#                                     finished image about its own
+#                                     centre without moving the eye.
+#                                     (the same option as
+#                                     -raytrace-roll)
+#   -smooth-layers N                  Number of smooth/over-sampled
+#                                     blending layers for the iteration
+#                                     smoothing algorithm. Higher values
+#                                     reduce banding artefacts.
+#   -raytrace-despike:1               Passes that clamp isolated tall
+#                                     cells down towards their
+#                                     neighbours: a cell whose four
+#                                     neighbours are all much shorter
+#                                     comes down to the tallest of them
+#                                     plus half the threshold.
+#
+-outdir:.
+-iter:256
+--julia
+--vary
+-cre:0.013
+-cim:0.003
+-cycle:128
+-palette:cn103
+-shade-bail:40
+--fn-loop
+-loop:500
+-random-fn
+--iso
+-iso-angle:15
+--iso-fold-thresh:42
+-iso-scale:0.20
+-complex3d
+-3rdAxisFunc:"sin(x*y)"
+"z=atanh(cosh(fn2(1/fn1(z)^2)^0.5)^3)+c"
+--display-3d
+--screenshot
+-display-detail:4
+--display-autofit
+-display-autofit-thr:80
+-display-bright:2.5
+-iso-max-mb:2400
+-loop-step:0.72
+-skip
+--raytrace
+--raytrace-autocenter
+-raytrace-autofit-margin:1.15
+-raytrace-shell:0.1
+-raytrace-rotate-y:115
+-raytrace-rotate-z:20
+--smooth-layers
+-raytrace-despike:1

@@ -1,0 +1,109 @@
+# card_import_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_import_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+# 36 of her catalogue's flames
+#   were rendered through this file and the top twelve looked at.  The best
+#   of them (25763) is markedly CLEANER -- grain 0.17 against this one's
+#   0.77, which is real sampling noise -- but tilted_spiked_sun is not
+#   empty, not grey and not dull: 80.8% of the frame lit, 16 hues, and a
+#   composition (an orange corona around a blue disc) that the cleaner
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_import_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%/../flames/tilted_spiked_sun.flame
+#       the flame this render draws, read as Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -flame-3dfy:1                     | N% -flame-3dfy:30%
+#                                     --flame-var-formula's 3dfy on
+#                                     EVERY variation of the heavy
+#                                     xforms: an xform heavier than W
+#                                     (--flame-3dfy 0.4), or whose
+#                                     weight is more than N% of the
+#                                     flame's total xform weight
+#                                     (--flame-3dfy 30%).
+#   -flame-import:%ARGDIR%/../flames/tilted_spiked_sun.flame
+#       Import an Apophysis/Flam3 .flame XML file (overrides
+#       --chaos-xform). Parsed fields: coefs (affine), weight, color,
+#       dominant variation, size/center/scale (view), gamma, brightness,
+#       custom RGB palette,
+#   -flame-view-rule:fit              Framing when the render aspect
+#                                     differs from the flame's size:
+#                                     JWildfire's mean scale,
+#                                     Apophysis's width-pinned
+#                                     AdjustScale, height-pinned (the
+#                                     flame's height fills the frame,
+#                                     the width follows; Ember
+#                                     SCALE_HEIGHT) or a letterbox ...
+#   -chaos-quality:150                Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+# imports rewritten: flames/tilted_spiked_sun.flame ->
+# %ARGDIR%/../flames/tilted_spiked_sun.flame WITHOUT THIS, FOUR OF THE SIX
+# FLAME VIEWS DRAW NOTHING. Most flames are flat -- cam_pitch, cam_yaw,
+# cam_roll and cam_persp all zero, z = 0 on every plotted point -- and the
+# solid cloud, the camview height field, the voxel volume and its
+# isosurface are all views of a walk that went into the third dimension.
+# Ask for one on a flat flame and the window opens on nothing while the
+# run still exits 0. --flame-3dfy supplies the dimension and defaults the
+# camera pitch to -45; --chaos-cam-pitch after the file sets it yourself,
+# and --no-flame-3dfy puts the flame back as it was.
+-flame-3dfy:1
+--flame-import %ARGDIR%/../flames/tilted_spiked_sun.flame --flame-view-rule fit --chaos-quality 150
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

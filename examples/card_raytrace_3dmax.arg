@@ -1,0 +1,128 @@
+# card_raytrace_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_raytrace_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_raytrace_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -complex3d                        Enable 3D bicomplex iteration: z =
+#                                     re + im_i*i + im_j*j (bicomplex
+#                                     product, i^2 = j^2 = -1, i*j
+#                                     cross-terms projected out).
+#   -xaos:z=(z^2-1)/(z^2+c)           XaoS mode WITHOUT a position file:
+#                                     applies XaoS's defaults (maxiter
+#                                     170, bailout |z|^2 = 4,
+#                                     periodicity off - each yields to
+#                                     an explicit CLI value) so custom
+#                                     formulas render with XaoS
+#                                     semantics.
+#   -raytrace                         Ray-trace the height/relief map as
+#                                     a lit 3D surface and write
+#                                     <name>_rt.jpg next to the flat
+#                                     image.
+#   -iter:250                         Max iterations (default 256)
+#   -outcoloring:5                    XaoS escape-value (outcoloring)
+#                                     mode: 0 = iter, 1 = iter+re, 2 =
+#                                     iter+im, 3 = iter+re/im, 4 =
+#                                     iter+re+im+re/im, 5 = binary
+#                                     decomposition, 6 = biomorphs, 7 =
+#                                     potential, 8 = color
+#                                     decomposition, 9 = XaoS smooth.
+#   -bail:1e6                         Escape |z|^2 threshold (default
+#                                     1e12)
+#   -palette:twilight                 Select a named colour palette
+#                                     instead of the default
+#                                     classic/varied. Available
+#                                     palettes: base - vibrancy
+#                                     (orbit-shifted 4-stop) mineral -
+#                                     gemstone: amethyst -> malachite ->
+#                                     citrine -> sapphire
+#   -raytrace-light-dir:310,38,world  Aims the key light of the ray-cast
+#                                     relief (--raytrace and
+#                                     --raytrace-solid-camview) and of
+#                                     the solid render: azimuth and
+#                                     elevation in degrees, the same
+#                                     angles a JWildfire solid light
+#                                     uses
+#                                     (sld_render_light_azimuth/altitude).
+#   -raytrace-dist:0.8                Eye distance from the look-at
+#                                     point, in units of the relief's
+#                                     half-width. Default 1.35, which
+#                                     fills the frame with an
+#                                     escape-time height field; a
+#                                     --table terrain is
+#   -raytrace-tilt:62                 Camera elevation in degrees above
+#                                     the relief's ground plane. Default
+#                                     35; a low angle looks along the
+#                                     column sides, a high one straight
+#                                     down.
+#   -raytrace-target-y:0.2            Height of the look-at point as a
+#                                     fraction of the vertical height
+#                                     scale, so the camera aims at the
+#                                     middle of the relief rather than
+#                                     at the floor.
+#   -raytrace-hscale:0.8              Vertical height scale of the
+#                                     relief (higher = taller peaks). In
+#                                     --julia raytrace the default is
+#                                     shortened by 1/3.
+#   -raytrace-smooth:5                Number of 3x3 box-blur passes over
+#                                     the height map before the march.
+#                                     Default 1. 0 is sharp but visibly
+#                                     boxy on an 8-bit height field; 2
+#                                     to 3 give smooth slopes and lose
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+--complex3d --xaos "z=(z^2-1)/(z^2+c)" --raytrace --iter 250 --outcoloring 5 --bail 1e6 --palette twilight --raytrace-light-dir "310,38,world" --raytrace-dist 0.8 --raytrace-tilt 62 --raytrace-target-y 0.2 --raytrace-hscale 0.8 --raytrace-smooth 5
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

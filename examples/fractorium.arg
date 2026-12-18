@@ -1,0 +1,244 @@
+# fractorium.arg
+#
+# her Fractorium/Ember bench line.
+#
+# you can combine flags -- the LAST one wins
+#
+#   -import-dir      can be used multiple times for multiple directories
+#
+#   --chaos-xf-bake-auto    on by default on an integrated AMD GPU
+#
+#  -import-dir can be pointed at Fractorium's own Data\Bench folder to use example flames
+#
+# -chaos-debug-stats -jpeg-encoder:C:\progra~1\MP4Tools\bin\ffmpeg.exe
+# -raytrace-hscale:0.3
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:fractorium.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   flames                        a folder searched for the file names
+#                                 above
+#   zy0rg_six_bigcomplexcode.flame
+#       the flame this render draws, read as Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -raytrace-camview-maxrel:0.3      Caps the camview relief at F times
+#                                     the image height, whatever frame
+#                                     it was built in, because a relief
+#                                     taller than that draws as columns
+#                                     rather than terrain.
+#   -raytrace-camview-median:0.3      Run N passes of a 3x3 median over
+#                                     the camview height field before
+#                                     the smoothing, for a capture whose
+#                                     neighbouring cells alternate
+#                                     between two depths, a flat plane
+#                                     and a layer above it.
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -chaos-color-accum:exact          Colour accumulation. exact = flam3
+#                                     semantics (palette RGB summed per
+#                                     hit; default under --flame-tone);
+#                                     fast = coordinate averaging (2
+#                                     atomics per point
+#   -perf                             Performance-diagnostic run:
+#                                     per-stage timers, OpenCL event
+#                                     profiling, a console report at the
+#                                     end and one JSON line appended to
+#                                     a log that perf_compare.lua reads.
+#   -jwf-home:C:\~progra~1\JWildfire\ The JWildfire INSTALL folder; also
+#                                     read from the JWILDFIRE_HOME
+#                                     environment variable. Used to
+#                                     resolve resources a .flame needs
+#                                     but does not embed: the bundled
+#                                     brush images
+#   -flame-auto-port                  Compile UNKNOWN variations from
+#                                     their JWildfire .java source at
+#                                     import: an unknown name is
+#                                     resolved by its getName() string,
+#                                     transpiled, and run with the
+#                                     flame's own parameters.
+#   -flame-java-src:C:\progra~1\JWildfire\src\
+#       Where --flame-auto-port reads JWildfire's variation .java sources
+#       from -- the checkout root, its src folder, or the variation
+#       package folder itself.
+#   -chaos-alias-select               Pick each step's xform from an
+#                                     alias table -- one draw, two
+#                                     reads, one compare -- instead of
+#                                     scanning the cumulative weights.
+#   -chaos-cwf-mathopt:2              Optimize the OpenCL compiled from
+#                                     a flame's embedded custom_wf_full
+#                                     code and from every auto-ported
+#                                     class before it is baked.
+#   -chaos-jwf-tm-cpu-budget:80       When the GPU tonemap and the exact
+#                                     CPU loop disagree by more than one
+#                                     level on a channel, fall back to
+#                                     the CPU loop only while its
+#                                     estimated cost over the remaining
+#                                     stages stays under SEC (default
+#                                     60); otherwise keep the fast ...
+#   -chaos-3d                         Enable 3D bicomplex walker
+#                                     dimension. Adds a third imaginary
+#                                     axis so the chaos game walks in 3D
+#                                     space; the result is projected
+#                                     onto the X/Y plane for display.
+#   -chaos-3d-persp                   Use the full JWildfire camera -- a
+#                                     yaw/pitch/bank/roll rotation
+#                                     matrix, the camera position offset
+#                                     and a perspective divide --
+#                                     instead of the flat pitch/yaw
+#                                     foreshortening.
+#   -raytrace-solid                   Render the walk as a true-3D
+#                                     point-cloud solid from its own
+#                                     z-buffer, rather than as a height
+#                                     field (needs --chaos-3d).
+#   -raytrace-solid-ao                Add a screen-space ambient
+#                                     occlusion pass to the solid
+#                                     shading, darkening pixels their
+#                                     neighbours stand in front of,
+#                                     which is what makes overlapping
+#                                     thin ribbons read as folded rather
+#                                     than flat.
+#   -flame-solid-render               Shade the surface with the flame's
+#                                     own solid settings (lights,
+#                                     materials, occlusion, hard
+#                                     shadows) rather than 4kfract's
+#                                     single-light shader.
+#   -raytrace-solid-camview           Write an extra image,
+#                                     <name>_solidcam.jpg, in which the
+#                                     captured solid surface is
+#                                     unrotated to world space and
+#                                     ray-traced through the flame's own
+#                                     camera, so hidden surfaces and
+#                                     foreshortening are real rather
+#                                     than screen-space.
+#   -chaos-hybrid:0.7                 Write a third image per solid
+#                                     render: the flat 2D frame relit by
+#                                     the solid's luminance, so the
+#                                     solid supplies the structure
+#                                     (occlusion, hard shadows, phong)
+#                                     and the flat frame the colour.
+#   -chaos-hybrid-opaque [EPS]        Gate the 2D density on the solid's
+#                                     front surface: only samples at or
+#                                     within EPS camera-z behind it
+#                                     deposit, so the flat frame stops
+#                                     showing structure through the 3D
+#                                     tubes.
+#   -composite [textured|blend]       One flag for the four-stage
+#                                     render: it turns on --chaos-3d
+#                                     --chaos-3d-persp
+#                                     -flame-apo-rotate:matrix (a mode
+#                                     you named yourself is kept, and
+#                                     the log says so) --raytrace-solid
+#                                     --flame-solid-render
+#                                     --chaos-hybrid 0.7 ...
+#   -chaos-quality:200                Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#   -chaos-progressive-fit [SECS]     Pick the progressive tier count
+#                                     from a measurement instead of a
+#                                     guess. A stage 0 renders the same
+#                                     frame -- same size, flags and
+#                                     kernel, so the same kernel cache
+#                                     --
+#   -chaos-progressive-auto:0.37,1    With --chaos-progressive N, stop
+#                                     early once a tier changes the
+#                                     image by less than PCT per cent
+#                                     (default 1.0) for Q tiers in a row
+#                                     (default 2).
+#   -chaos-launch-timeout:90          Give up on a kernel launch that
+#                                     has not returned in SECONDS and
+#                                     report it instead of hanging the
+#                                     render.
+#   -flame-solid-filter               Run JWildfire's spatial filter
+#                                     over the shaded solid colours,
+#                                     normalised by the covered weight:
+#                                     it antialiases the silhouette and
+#                                     fills a one-pixel hole from its
+#                                     neighbours, the only lever on a
+#                                     pitted surface that costs no extra
+#                                     ...
+#   -raytrace-solid-znear             Keep the NEAR surface in the solid
+#                                     depth buffer, the greatest
+#                                     camera-space z, which is what
+#                                     JWildfire's own raster keeps.
+#   -flame-apo-rotate:matrix          Where an Apophysis flame's rotate
+#                                     goes when a 3D camera is live.
+#                                     screen, the default, is
+#                                     Apophysis's own reading -- the
+#                                     projected point is rotated about
+#                                     the centre after
+#   -flame-ember-prepost:sum          Ember / Fractorium flames
+#                                     (version="EMBER-..."): every
+#                                     variation has a pre_X / post_X
+#                                     twin there.
+#   -import-dir:flames                Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -chaos-progressive-rest:5         With --chaos-progressive N, stop
+#                                     as soon as the change the
+#                                     UN-RENDERED tiers would still
+#                                     bring is projected at PCT per cent
+#                                     or less -- the "would still move
+#                                     it ~X%" figure each tier prints (C
+#                                     * ln(N/k) from the measured
+#                                     per-tier ...
+#   -chaos-gather-positional          Gather a parametric variation's
+#                                     carrier quads from the run that
+#                                     follows it instead of scanning the
+#                                     xform's whole quad list for each
+#                                     one.
+#   -chaos-apo-fast                   Emit the `fast' twin of an
+#                                     Apophysis-variation arm where
+#                                     apovars.lua carries one (voron,
+#                                     pre_circlecrop, scry2): the same
+#                                     maths with fewer transcendental
+#                                     calls.
+#   -flame-tone:ember                 MODE fae = Fractal Art Editor
+#                                     (fractalsforall.com) tonemap, the
+#                                     DEFAULT for an FAE import:
+#                                     Apophysis-style log density
+#                                     (k1/k2, PREFILTER_WHITE, hits x
+#                                     100), gamma + gamma_threshold,
+#                                     vibrancy, HSV hue_shift and
+#                                     saturation, ...
+#   -flame-filter:ember               JWF spatial filter in the jwf
+#                                     tonemap (FilterHolder- exact):
+#                                     MITCHELL / MITCHELL_SMOOTH kernel
+#                                     built from the flame's filter=
+#                                     radius (JWF default 0.75) and
+#                                     filter_kernel= name, applied in
+#                                     log-density space before the gamma
+#                                     stage.
+#   -flame-import:zy0rg_six_bigcomplexcode.flame
+#       Import an Apophysis/Flam3 .flame XML file (overrides
+#       --chaos-xform). Parsed fields: coefs (affine), weight, color,
+#       dominant variation, size/center/scale (view), gamma, brightness,
+#       custom RGB palette,
+#
+ -raytrace-camview-maxrel:0.3
+ -raytrace-camview-median:0.3
+# -display-relief:0.3 -chaos-cpu-squad:8
+-outdir:. -chaos-color-accum:exact -perf -jwf-home:C:\~progra~1\JWildfire\ --flame-auto-port -flame-java-src:C:\progra~1\JWildfire\src\ --chaos-alias-select -chaos-cwf-mathopt:2 -chaos-jwf-tm-cpu-budget:80 --chaos-3d --chaos-3d-persp -raytrace-solid -raytrace-solid-ao -flame-solid-render --raytrace-solid-camview -chaos-hybrid:0.7 --chaos-hybrid-opaque -composite -chaos-quality:200 -chaos-progressive-fit -chaos-progressive-auto:0.37,1 -chaos-launch-timeout:90 -flame-solid-filter --raytrace-solid-znear -flame-apo-rotate:matrix -flame-ember-prepost:sum -import-dir:flames -chaos-progressive-rest:5 -chaos-gather-positional -chaos-apo-fast -flame-tone:ember -flame-filter:ember -flame-import:zy0rg_six_bigcomplexcode.flame

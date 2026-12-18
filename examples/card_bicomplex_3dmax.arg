@@ -1,0 +1,116 @@
+# card_bicomplex_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_bicomplex_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_bicomplex_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -3d 3D                            bicomplex mode: the compiled
+#                                     formula is replaced by a preset
+#                                     triplex iteration and the escape
+#                                     test becomes zr^2+zi^2+zj^2, so
+#                                     the set gains a third axis.
+#   -complex3d                        Enable 3D bicomplex iteration: z =
+#                                     re + im_i*i + im_j*j (bicomplex
+#                                     product, i^2 = j^2 = -1, i*j
+#                                     cross-terms projected out).
+#   -3d-formula:power3_7              Which preset --3d iterates:
+#                                     mandelbrot3 (the default, z^2+c),
+#                                     julia3 (forces Julia mode, so z0
+#                                     is the pixel and c comes from
+#                                     --cre/--cim), or power3_N for
+#                                     z^N+c with N from 3 to 8.
+#   -iter:300                         Max iterations (default 256)
+#   -palette:inferno                  Select a named colour palette
+#                                     instead of the default
+#                                     classic/varied. Available
+#                                     palettes: base - vibrancy
+#                                     (orbit-shifted 4-stop) mineral -
+#                                     gemstone: amethyst -> malachite ->
+#                                     citrine -> sapphire
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+# --palette inferno, not stressed. Rendered and measured: stressed came
+# out at mean value 0.326 and saturation 0.443 -- a dark slate-blue field
+# with a muddy brown body, which is what `not full' looks like. inferno is
+# 0.618 and 0.849 on the same render, the rim filigree reads, and the
+# sunburst background gives the body somewhere to sit. Chosen by rendering
+# thirteen palettes and looking at them. --palette stressed puts it back.
+#
+# THE THIRD AXIS IS REAL NOW, and this card finally renders the 3D set it
+# is named for.
+#
+# WHAT WAS WRONG: -3rdAxisFunc computes a per-pixel `cj', and on the --3d
+# --complex3d path nothing read it. The preset 3D iteration passed the
+# literal 0 as c's third component and z0's third component was 0 too, so
+# the kernel computed cj and the compiler dropped it -- while the banner
+# printed `im_j(x,y) = <expr>' as though it had been applied. --3d-slice
+# was written into a zj declaration the 3D template never splices. Both
+# are wired to what they name now, and only when the flag is actually
+# given, so every render that worked before is byte-identical (checked:
+# default, mandelbrot3, power3_4, julia3, --complex3d alone and this card,
+# all unchanged).
+#
+# The flags were inert on every --3d path, not just the preset one.
+#
+# -y+0.15 is the renderer's own `cheapest break' of the degenerate default
+# rule im_j = -im_i, which keeps the iteration on a 2D-invariant subspace.
+# Measured on this card: it is the brightest of the three the renderer
+# suggests (value 0.681 against 0.618 for the flat default) and covers
+# 84.7% of the frame. -3rdAxisFunc:"sin(x*y)" turns the six lobes into a
+# four-lobed diamond and -3rdAxisFunc:"0.3*(x*x-y*y)" is subtler; drop the
+# flag entirely to get the old 2D-invariant picture back.
+--3d --complex3d --3d-formula power3_7 --iter 300 --palette inferno -3rdAxisFunc:"-y+0.15"
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

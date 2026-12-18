@@ -1,0 +1,134 @@
+# xaos.arg
+#
+# from xaos.bat
+#
+# A XaoS position (.xpf) imported and finished as a lit, raytraced
+# isometric relief. Name the position after the file:
+#
+#     4kfract.lua -args:examples/xaos.arg -xpf-import:examples/3d1.xpf
+#      newton + julia + plane 1 one the Pseudo-3D port was written against)
+#
+# The .bat had two switches and a second whole command line:
+#
+#     antialias   -antialias:2
+#     x3d         --xaos-3d-palette
+#     c3          the 3D-cross-section variant -- add these two after the
+#                 file:  --complex3d -3rdAxisFunc:"sin(x*y)" --3rd-axis-rel
+#
+# all of which are additions, so they go after the file rather than
+# needing a file of their own. The absolute ffmpeg path is left out: the
+# built-in encoder is used unless --jpeg-encoder says otherwise.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:xaos.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -julia                            Julia mode: z0 = the pixel
+#                                     coordinate, c = a fixed constant
+#                                     set by --cre X / --cim X (and
+#                                     --c1..
+#   -no-auto-denoise                  Leaves --denoise alone but stops
+#                                     the renderer deciding for itself
+#                                     that a frame is noisy enough to
+#                                     filter.
+#   -shade-bail:40                    Bail-component shading strength. N
+#                                     is 0 (off, the default) or 5..75;
+#                                     a value of 1..4 is an ERROR, not a
+#                                     weak setting.
+#   -vary                             Use a varied-colour shading model.
+#                                     Hue is built from a mixture of
+#                                     smooth escape time, orbit endpoint
+#                                     angle atan2(zi,zr), and
+#                                     log|zr*zi|, so formulas whose
+#                                     default
+#   -raytrace                         Ray-trace the height/relief map as
+#                                     a lit 3D surface and write
+#                                     <name>_rt.jpg next to the flat
+#                                     image.
+#   -raytrace-ambient:0.4             Ambient light term (0..1); raises
+#                                     brightness of unlit areas.
+#   -raytrace-diffuse:1               Diffuse (Lambert) strength of the
+#                                     key light.
+#   -raytrace-bright:0.6              Overall exposure/brightness
+#                                     multiplier of the ray-traced
+#                                     image.
+#   -raytrace-shadows                 Enable ray-marched cast shadows
+#                                     (more depth, slower).
+#   -raytrace-gpu                     Run the ray-trace pass on the GPU
+#                                     (OpenCL) instead of the CPU - much
+#                                     faster. Falls back to CPU
+#                                     automatically if the GPU pass
+#                                     returns a black frame.
+#   -raytrace-shell:0.1               Render the relief as a hollow
+#                                     shell of thickness N (e.g. 0.1)
+#                                     instead of a solid block down to
+#                                     the floor.
+#   -iso                              After the normal render, project
+#                                     the image with an isometric
+#                                     transform using the per-pixel
+#                                     fractal step count as Z.
+#   -iso-angle:25                     Iso tilt angle in degrees (default
+#                                     30).
+#   -iso-fold-thresh:42               Fold threshold in pixels (default
+#                                     35). --iso-fold-thresh N Fold
+#                                     threshold in pixels (default 35).
+#   -iso-scale:0.5                    Max Z as a fraction of source
+#                                     image height (default 0.55). With
+#                                     --iso-dramatic, and only while
+#                                     this is still at that default, it
+#                                     is raised to 0.85.
+#   -raytrace-rotate-y:115            Camera azimuth in degrees: orbits
+#                                     the eye around the relief. Default
+#                                     -65. In --qjulia mode a
+#                                     non-default value is also adopted
+#                                     as the qjulia orbit angle unless
+#                                     (the same option as -raytrace-yaw)
+#   -raytrace-rotate-z:25             Camera roll in degrees: spins the
+#                                     finished image about its own
+#                                     centre without moving the eye.
+#                                     (the same option as
+#                                     -raytrace-roll)
+#   -raytrace-rotate-x:105            Camera elevation in degrees above
+#                                     the relief's ground plane. Default
+#                                     35; a low angle looks along the
+#                                     column sides, a high one straight
+#                                     down. (the same option as
+#                                     -raytrace-tilt)
+#   -iso-keep-flat                    Do not apply any height
+#                                     displacement; render the iso
+#                                     projection onto a flat plane
+#                                     (useful for debugging height
+#                                     maps).
+#
+--julia
+--no-auto-denoise
+--shade-bail:40
+--vary
+--raytrace
+--raytrace-ambient:0.4
+--raytrace-diffuse:1
+--raytrace-bright:0.6
+--raytrace-shadows
+--raytrace-gpu
+-raytrace-shell:0.1
+--iso
+-iso-angle:25
+-iso-fold-thresh:42
+-iso-scale:0.5
+-raytrace-rotate-y:115
+-raytrace-rotate-z:25
+-raytrace-rotate-x:105
+--iso-keep-flat

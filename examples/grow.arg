@@ -1,0 +1,85 @@
+# grow.arg
+#
+#     4kfractlaunch.bat examples\grow.arg
+#     luajit 4kfract.lua -args:examples/grow.arg -flame-import:yourfile.flame
+#
+# THE FIRST EXAMPLE THIS MODE HAS EVER HAD. A flame whose maps are affine
+# is made of copies of itself, so the part of the picture a chain of maps
+# owns is that chain's image of the whole: --grow opens the chains one
+# after another until a piece is smaller than --grow-cut pixels and draws
+# it once.
+#
+# No random walk, so NO NOISE: two runs give the same file, byte for byte,
+# and a fern takes a tenth of a second where the chaos game takes a
+# billion samples to stop sparkling. The price is that a flame with a
+# variation it cannot read is REFUSED by that variation's name and keeps
+# the chaos game.
+#
+# It also prints the similarity dimension of what it drew -- on this file,
+# measured: 2.3426 from 6 copies, exact where they do not overlap.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:grow.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   flames                        a folder searched for the file names
+#                                 above
+#   examples                      a folder searched for the file names
+#                                 above
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%/../flames/sierpinski_tower.flame
+#       the flame this render draws, read as Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -import-dir:flames                Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -grow                             Draw the imported flame by
+#                                     deterministic recursion and not by
+#                                     the chaos game. A flame of affine
+#                                     maps is made of copies of itself:
+#                                     the picture's part that a chain of
+#   -flame-import:%ARGDIR%/../flames/sierpinski_tower.flame
+#       Import an Apophysis/Flam3 .flame XML file (overrides
+#       --chaos-xform). Parsed fields: coefs (affine), weight, color,
+#       dominant variation, size/center/scale (view), gamma, brightness,
+#       custom RGB palette,
+#   -width:1200                       Image width in pixels (default
+#                                     3840)
+#   -height:1600                      Image height in pixels (default
+#                                     2160)
+#
+-import-dir:flames -import-dir:examples
+# These were written bare -- `-flame-import:x.flame' -- and relied on
+# -import-dir:flames being resolved against the installation root. Her
+# layout has the SCRIPTS in C:\dev\source and the DATA in C:\dev\4k_fract,
+# so `flames' became C:\dev\source\flames, which does not exist, and the
+# run died with
+#     --table-from-flame: cannot read gnarlomalia.flame
+# The launcher was fixed to look in the file's own tree too, but a file
+# that does not need the fix is better than one that does.
+-outdir:.
+--grow
+-flame-import:%ARGDIR%/../flames/sierpinski_tower.flame
+-width:1200 -height:1600

@@ -1,0 +1,183 @@
+# supergravijul.arg
+#
+#     z = fn5( fn4( c2 / fn3( sqr( fn1(z) op1 fn2(z) ) ) ) + c )   on julia3D's root step
+#
+# One command, from ANY folder (the flame is found beside this file):
+#
+#     c:\dev\luajit\luajit c:\dev\source\4kfract.lua -args:c:\dev\source\examples\supergravijul.arg
+#
+# Every frame re-rolls every supergravijul_* parameter of every xform that
+# uses it (--random-par): c and c2 (each part in +-1.25,
+# --random-par-range R widens it), power (-3 -2 2 3 4), fn1..fn5 (24
+# functions: ident sin cos tan cot asin acos atan sinh cosh tanh coth
+# asinh acosh atanh sqrt exp log log10 cabs sqr cube recip conj) and op1
+# (+ - * / ^). fn5 outside the non-spiking set runs clamped
+# (supergravijul_fn5_clamp, radius 10). The log prints each frame's roll:
+#     [flame-edit] --random-par: xform 1 supergravijul: power=4 c_re=... fn1=21 ... op1=4
+# Copy those numbers into a --flame-set to keep a frame you like.
+#
+# Anything AFTER the file wins over it:
+#     ... -args:...\supergravijul.arg -loop:40                 more frames
+#     ... -args:...\supergravijul.arg              repeat a batch exactly
+#     ... -args:...\supergravijul.arg -random-par-range:2      wilder c / c2
+#     ... -args:...\supergravijul.arg -width:3840 -height:2160 -chaos-quality:200
+#     ... -args:...\supergravijul.arg --no-random-par -loop:1  the flame as written
+#     ... -args:...\supergravijul.arg --flame-set 1:supergravijul_fn5=?   (only fn5 of
+#         xform 1 re-drawn: use with --no-random-par)
+#
+# Measured on PoCL (16 random frames, 200x112, quality 8): no empty frame;
+# lit coverage 3% .. 51%, three of 16 sparse (under 8%).
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:supergravijul.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%                      a folder searched for the file names
+#                                 above
+#   supergravijul_random.flame    the flame this render draws, read as
+#                                 Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -import-dir:%ARGDIR%              Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -flame-import:supergravijul_random.flame
+#       Import an Apophysis/Flam3 .flame XML file (overrides
+#       --chaos-xform). Parsed fields: coefs (affine), weight, color,
+#       dominant variation, size/center/scale (view), gamma, brightness,
+#       custom RGB palette,
+#   -flame-tone:jwf                   MODE fae = Fractal Art Editor
+#                                     (fractalsforall.com) tonemap, the
+#                                     DEFAULT for an FAE import:
+#                                     Apophysis-style log density
+#                                     (k1/k2, PREFILTER_WHITE, hits x
+#                                     100), gamma + gamma_threshold,
+#                                     vibrancy, HSV hue_shift and
+#                                     saturation, ...
+#   -chaos-color-accum:exact          Colour accumulation. exact = flam3
+#                                     semantics (palette RGB summed per
+#                                     hit; default under --flame-tone);
+#                                     fast = coordinate averaging (2
+#                                     atomics per point
+#   -random-par                       Re-roll every parameter of the
+#                                     formula or variation this file
+#                                     renders, once per frame.
+#   -loop:12                          Julia rotation: render N frames
+#                                     with c rotating around the origin
+#                                     at --loop-radius (default 0.7885).
+#   -autofit                          Centre the attractor AND scale the
+#                                     view so its whole non-empty extent
+#                                     fits the render frame
+#                                     (contain-fit, aspect preserved; =
+#                                     --autocenter --autofit-width
+#                                     --autofit-height).
+#   -width:1920                       Image width in pixels (default
+#                                     3840)
+#   -height:1080                      Image height in pixels (default
+#                                     2160)
+#   -chaos-quality:60                 Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#   -chaos-progressive-fit [SECS]     Pick the progressive tier count
+#                                     from a measurement instead of a
+#                                     guess. A stage 0 renders the same
+#                                     frame -- same size, flags and
+#                                     kernel, so the same kernel cache
+#                                     --
+#   -chaos-progressive-auto:0.37,1    With --chaos-progressive N, stop
+#                                     early once a tier changes the
+#                                     image by less than PCT per cent
+#                                     (default 1.0) for Q tiers in a row
+#                                     (default 2).
+#   -flame-solid-filter               Run JWildfire's spatial filter
+#                                     over the shaded solid colours,
+#                                     normalised by the covered weight:
+#                                     it antialiases the silhouette and
+#                                     fills a one-pixel hole from its
+#                                     neighbours, the only lever on a
+#                                     pitted surface that costs no extra
+#                                     ...
+#   -raytrace-hscale:0.3              Vertical height scale of the
+#                                     relief (higher = taller peaks). In
+#                                     --julia raytrace the default is
+#                                     shortened by 1/3.
+#   -raytrace-camview-maxrel:0.2      Caps the camview relief at F times
+#                                     the image height, whatever frame
+#                                     it was built in, because a relief
+#                                     taller than that draws as columns
+#                                     rather than terrain.
+#   -raytrace-camview-median:0.2      Run N passes of a 3x3 median over
+#                                     the camview height field before
+#                                     the smoothing, for a capture whose
+#                                     neighbouring cells alternate
+#                                     between two depths, a flat plane
+#                                     and a layer above it.
+#   -flame-apo-rotate:matrix          Where an Apophysis flame's rotate
+#                                     goes when a 3D camera is live.
+#                                     screen, the default, is
+#                                     Apophysis's own reading -- the
+#                                     projected point is rotated about
+#                                     the centre after
+#   -display-relief:0.3               Starting relief height of the 3D
+#                                     preview, as a factor of the
+#                                     model's natural height (default 1;
+#                                     0.05 ..
+#
+-outdir:.
+-import-dir:%ARGDIR%
+-flame-import:supergravijul_random.flame
+-flame-tone:jwf
+-chaos-color-accum:exact
+--random-par
+-loop:12
+# re-fit the view every frame: a roll moves and resizes the attractor
+--autofit
+-width:1920
+-height:1080
+-chaos-quality:60
+-chaos-progressive-fit
+-chaos-progressive-auto:0.37,1
+# optional: her 3D composite pipeline (from fractorium.arg).
+# supergravijul, like JWildfire's julia3D, only SCALES the z it is handed
+# -- this flame starts flat, so without a z source every point stays at z
+# = 0 (measured: debug stats z=[0,0]). --flame-auto-3d gives the linear
+# xform a bounded depth layer that supergravijul then carries (measured: z
+# spans up to 0.5), re-applied on every frame's roll. Remove the leading
+# "# " from the lines you want. --flame-auto-3d --chaos-3d
+# --chaos-3d-persp -raytrace-solid -raytrace-solid-ao -flame-solid-render
+# --raytrace-solid-camview -chaos-hybrid:0.7 --chaos-hybrid-opaque
+# -composite -flame-apo-rotate:matrix -display-3d
+#
+# A plain flat render is unchanged (-flame-apo-rotate:matrix is already
+# the default for Apophysis flames). Add e.g. -composite -display-3d to
+# use them.
+-flame-solid-filter
+-raytrace-hscale:0.3
+-raytrace-camview-maxrel:0.2
+-raytrace-camview-median:0.2
+-flame-apo-rotate:matrix
+-display-relief:0.3

@@ -1,0 +1,131 @@
+# grow_3dmax.arg
+#
+#     4kfractlaunch.bat examples\grow_3dmax.arg      then pick a "3D view"
+#     luajit 4kfract.lua -args:examples/grow_3dmax.arg -flame-import:yourfile.flame
+#
+# No --display-3d here: the launcher's "3D view" menu adds it. This mode
+# has one view -- the grown figure as a height relief -- and what makes
+# that view worth having is not the flag, it is everything below it: a
+# figure with real depth in it, drawn finely enough that the relief has
+# something to be a relief OF.
+#
+# --grow-cut is the one to move. It is the size, in pixels, at which a
+# piece stops being opened and is drawn: smaller means deeper recursion,
+# finer detail and a slower render. Measured on this flame at 800x800: the
+# default opens 1,351,442 pieces and --grow-cut 0.35 opens 3,967,897 --
+# 2.9x the detail, and still quick, because the cost is in the number of
+# PIECES and not in the number of samples.
+#
+# THE SHADING is the flame's own lights and material where it has them
+# (--grow-shade flame), which is what gives the relief its sides;
+# --grow-shade plain is the flat alternative when a flame's own lighting
+# fights the view.
+#
+#     sierpinski_tower was used by TWO of these cards -- this one and
+#   card_flamefrag_tower -- and card_flamefrag_tower keeps it, because nothing
+#   in the convertible pool beat its golden tower. So this card moves instead,
+#   to a grown colonnade: 57.0% lit against 15.8%, 9 hues against 4. Only
+#   flames whose copies CONTRACT can be grown at all (--grow names the ones it
+#   proved convertible, not the open catalogue.
+#   Put the old one back with: -flame-import:%ARGDIR%/../flames/sierpinski_tower.flame
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:grow_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   flames                        a folder searched for the file names
+#                                 above
+#   examples                      a folder searched for the file names
+#                                 above
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%/../flames/160824172622.flame
+#       the flame this render draws, read as Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -import-dir:flames                Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -grow                             Draw the imported flame by
+#                                     deterministic recursion and not by
+#                                     the chaos game. A flame of affine
+#                                     maps is made of copies of itself:
+#                                     the picture's part that a chain of
+#   -flame-import:%ARGDIR%/../flames/160824172622.flame
+#       Import an Apophysis/Flam3 .flame XML file (overrides
+#       --chaos-xform). Parsed fields: coefs (affine), weight, color,
+#       dominant variation, size/center/scale (view), gamma, brightness,
+#       custom RGB palette,
+#   -grow-cut:0.35                    With --grow: a piece whose
+#                                     projected radius is under PX
+#                                     pixels is not opened further; it
+#                                     is drawn as one leaf splat that
+#                                     stands for everything inside it.
+#   -grow-shade:flame                 With --grow: which lights and
+#                                     material shade the picture. flame:
+#                                     the flame's own solid-render
+#                                     settings (its lights by altitude
+#                                     and azimuth, the material's
+#   -width:2160                       Image width in pixels (default
+#                                     3840)
+#   -height:2160                      Image height in pixels (default
+#                                     2160)
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:2.4               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-import-dir:flames -import-dir:examples
+# These were written bare -- `-flame-import:x.flame' -- and relied on
+# -import-dir:flames being resolved against the installation root. Her
+# layout has the SCRIPTS in C:\dev\source and the DATA in C:\dev\4k_fract,
+# so `flames' became C:\dev\source\flames, which does not exist, and the
+# run died with
+#     --table-from-flame: cannot read gnarlomalia.flame
+# The launcher was fixed to look in the file's own tree too, but a file
+# that does not need the fix is better than one that does.
+-outdir:.
+--grow
+-flame-import:%ARGDIR%/../flames/160824172622.flame
+-grow-cut:0.35
+-grow-shade:flame
+-width:2160 -height:2160
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:2.4

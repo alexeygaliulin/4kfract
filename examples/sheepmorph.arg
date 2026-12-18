@@ -1,0 +1,131 @@
+# sheepmorph.arg
+#
+# from sheepMorph.bat
+#
+# An Electric Sheep style morph: a sequence of flames interpolated into
+# each other over a loop, encoded to mp4 with the ffmpeg script written
+# for you.
+#
+# It needs the flames, so name them after the file. The .bat's parameters:
+#
+#     %1 the morph list   -esheep-morph:a.flame,b.flame,c.flame
+#     %2 loop length      -loop:500   (the default here)
+#     %3 flame folder     -import-dir:flames    (the default here)
+#
+#     4kfract.lua -args:examples/sheepmorph.arg -esheep-morph:a.flame,b.flame
+#
+# -esheep-morph-stagger:0.4 is what stops every xform turning at once, and
+# -skip makes the run restartable frame by frame.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:sheepmorph.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   flames                        a folder searched for the file names
+#                                 above
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -import-dir:flames                Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -loop:500                         Julia rotation: render N frames
+#                                     with c rotating around the origin
+#                                     at --loop-radius (default 0.7885).
+#   -chaos-throttle:8                 Sleep N ms between GPU launches -
+#                                     keeps an integrated GPU responsive
+#                                     for the desktop during long flame
+#                                     loops.
+#   -perf                             Performance-diagnostic run:
+#                                     per-stage timers, OpenCL event
+#                                     profiling, a console report at the
+#                                     end and one JSON line appended to
+#                                     a log that perf_compare.lua reads.
+#   -perf-label:morph                 Name this measured run in the
+#                                     report and in the log record
+#                                     (default a timestamp), so a before
+#                                     and an after can be told apart.
+#   -perf-log:perf_esheep.jsonl       Where the one-line-per-run JSON
+#                                     record is appended (default
+#                                     perf_log.jsonl beside the output).
+#   -chaos-color-accum:exact          Colour accumulation. exact = flam3
+#                                     semantics (palette RGB summed per
+#                                     hit; default under --flame-tone);
+#                                     fast = coordinate averaging (2
+#                                     atomics per point
+#   -flame-tone [MODE]                MODE fae = Fractal Art Editor
+#                                     (fractalsforall.com) tonemap, the
+#                                     DEFAULT for an FAE import:
+#                                     Apophysis-style log density
+#                                     (k1/k2, PREFILTER_WHITE, hits x
+#                                     100), gamma + gamma_threshold,
+#                                     vibrancy, HSV hue_shift and
+#                                     saturation, ...
+#   -esheep-morph-stagger:0.4         0..1 (default 0): flam3 stagger -
+#                                     each xform interpolates inside its
+#                                     OWN smoothstep sub-window of the
+#                                     timeline, so the morph becomes a
+#                                     cascading handoff: at any moment
+#                                     most of the genome sits at a
+#                                     structured endpoint.
+#   -skip                             Skip a frame when a JPEG with
+#                                     EXACTLY its output name is already
+#                                     on disk. Takes no argument -- it
+#                                     is not "skip the first N frames",
+#                                     which is --render-from.
+#   -video-script REPLACES            live video encoding: write
+#                                     <stem>_frames.txt (ffmpeg concat
+#                                     list of every frame in order,
+#                                     INCLUDING frames skipped by
+#                                     --skip-existing) plus ready-to-run
+#                                     <stem>_makevideo.bat / .sh at the
+#                                     end of the loop.
+#   -mp4                              Turns on video encoding as
+#                                     MP4/H.264 (shorthand for
+#                                     --video-format mp4, already the
+#                                     default once video encoding is
+#                                     on).
+#   -video-brightness:0.05            Brightness offset applied to the
+#                                     encoded video via ffmpeg's eq
+#                                     filter, in -1.0..1.0 (e.g. 0.15).
+#   -video-scale:1                    Multiplier applied to the rendered
+#                                     frame size to get the encoded
+#                                     video resolution (e.g. 0.5 = half
+#                                     resolution).
+#
+-outdir:.
+-import-dir:flames
+-loop:500
+-chaos-throttle:8
+--perf
+-perf-label:morph
+-perf-log:perf_esheep.jsonl
+-chaos-color-accum:exact
+--flame-tone
+-esheep-morph-stagger:0.4
+-skip
+--video-script
+-mp4
+-video-brightness:0.05
+-video-scale:1

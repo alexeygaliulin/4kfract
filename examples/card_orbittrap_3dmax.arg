@@ -1,0 +1,122 @@
+# card_orbittrap_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_orbittrap_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_orbittrap_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -julia                            Julia mode: z0 = the pixel
+#                                     coordinate, c = a fixed constant
+#                                     set by --cre X / --cim X (and
+#                                     --c1..
+#   -cre:0.3                          Julia constant, real part (default
+#                                     -0.8) --cre/--cim to start the
+#                                     loop at your chosen c.
+#   -cim:0.2                          Julia constant, imaginary part
+#                                     (default 0.156)
+#   -iter:6                           Max iterations (default 256)
+#   -xmin:-0.14                       Real axis minimum (default -2.0)
+#   -xmax:0.14                        Real axis maximum (default 2.0)
+#   -bail-fn:|z| <= 1e4 && |z| >= 1e-4
+#       Custom bail test compiled into the GPU kernel, replacing the
+#       standard |z|^2 <= bail check.
+#   -trap:point                       Colour the escape-time render by a
+#                                     plane curve orbit trap instead of
+#                                     by escape time. Every orbit point
+#                                     is measured against the curve; the
+#                                     distance drives the palette.
+#   -trap-mode:min                    Which orbit point colours the
+#                                     pixel: first - the first point
+#                                     that lands inside the band (UF
+#                                     "First Iteration").
+#   -trap-color:ramp                  How a trapped point becomes a
+#                                     colour: pct2 - UltraFractal's own:
+#                                     pick one of N High/Low colour
+#                                     pairs by WHICH ITERATION trapped,
+#                                     and blend within that pair by how
+#                                     close the point came.
+#   -trap-xform:log                   What the KEPT distance becomes
+#                                     before it indexes the palette:
+#                                     linear (default, the behaviour
+#                                     before this flag existed), log,
+#                                     log10, sqrt, or loglog.
+#   -trap-scale:-0.0133333            Multiply the trap distance before
+#                                     it indexes the palette (default
+#                                     1). Use it when a curve's
+#                                     distances are all tiny or all huge
+#                                     and the picture comes out one
+#                                     colour.
+#   -trap-iter-weight:0.1             Blend the smooth escape count into
+#                                     the trap's colour index: index = W
+#                                     * smooth_iter + --trap-scale *
+#                                     xform(distance) Default 0 -- the
+#                                     trap distance alone, which is what
+#                                     this path did before.
+#   -palette:inferno                  Select a named colour palette
+#                                     instead of the default
+#                                     classic/varied. Available
+#                                     palettes: base - vibrancy
+#                                     (orbit-shifted 4-stop) mineral -
+#                                     gemstone: amethyst -> malachite ->
+#                                     citrine -> sapphire
+#   -cycle:1                          Colour cycle length (default 256).
+#                                     On the orbit-trap path it starts
+#                                     from 1.0 instead, unless --cycle
+#                                     or --trap-ranges was given: a trap
+#                                     distance is a
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+"z = -6*z*(z^3+c)/(2*z^3-c)^2" --julia --cre 0.3 --cim 0.2 --iter 6 --xmin -0.14 --xmax 0.14 --bail-fn "|z| <= 1e4 && |z| >= 1e-4" --trap point --trap-mode min --trap-color ramp --trap-xform log --trap-scale -0.0133333 --trap-iter-weight 0.1 --palette inferno --cycle 1
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

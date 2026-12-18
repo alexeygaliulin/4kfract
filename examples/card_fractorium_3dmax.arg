@@ -1,0 +1,106 @@
+# card_fractorium_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_fractorium_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+#     tentacles rendered as busy gold speckle: 71.0% lit but a grain of 0.78,
+#   which is sampling noise and not detail (her own JWildfire render of
+#   tentacles.flame is a dark brown frame, so the flame was always the weak
+#   part). quetzelcoatl is a blue-and-gold spiral galaxy: 88.9% lit, 16 hues,
+#   grain 0.57.
+#   Put the old one back with: --flame-import %ARGDIR%/../flames/tentacles.flame
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_fractorium_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%/../flames/quetzelcoatl.flame
+#       the flame this render draws, read as Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -flame-3dfy:1                     | N% -flame-3dfy:30%
+#                                     --flame-var-formula's 3dfy on
+#                                     EVERY variation of the heavy
+#                                     xforms: an xform heavier than W
+#                                     (--flame-3dfy 0.4), or whose
+#                                     weight is more than N% of the
+#                                     flame's total xform weight
+#                                     (--flame-3dfy 30%).
+#   -flame-import:%ARGDIR%/../flames/quetzelcoatl.flame
+#       Import an Apophysis/Flam3 .flame XML file (overrides
+#       --chaos-xform). Parsed fields: coefs (affine), weight, color,
+#       dominant variation, size/center/scale (view), gamma, brightness,
+#       custom RGB palette,
+#   -flame-de-ember ember  |  --flame-de-ember    (--no-flame-de-ember: off)
+#       Ember's / flam3's density estimator (DensityFilter.h filter bank,
+#       Renderer.cpp GaussianDensityFilter) as a CPU pass on the flam3
+#       tone path: each pixel's log-scaled value is splatted with a
+#       Gaussian whose radius shrinks with the ...
+#   -chaos-quality:high               Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+# imports rewritten: flames/tentacles.flame ->
+# %ARGDIR%/../flames/tentacles.flame WITHOUT THIS, FOUR OF THE SIX FLAME
+# VIEWS DRAW NOTHING. Most flames are flat -- cam_pitch, cam_yaw, cam_roll
+# and cam_persp all zero, z = 0 on every plotted point -- and the solid
+# cloud, the camview height field, the voxel volume and its isosurface are
+# all views of a walk that went into the third dimension. Ask for one on a
+# flat flame and the window opens on nothing while the run still exits 0.
+# --flame-3dfy supplies the dimension and defaults the camera pitch to
+# -45; --chaos-cam-pitch after the file sets it yourself, and
+# --no-flame-3dfy puts the flame back as it was.
+-flame-3dfy:1
+--flame-import %ARGDIR%/../flames/quetzelcoatl.flame --flame-de-ember --chaos-quality high
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

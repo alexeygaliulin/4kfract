@@ -1,0 +1,8 @@
+<!-- xf_fnformula4d.flame -- a ONE-xform donor for --flame-xform-replace N:1:xf_fnformula4d.flame
+     (used by replace_xf1_fnformula4d.arg): xf_fnformula3d.flame's idea one dimension up -- a
+     custom formula in quaternions with its own fn1 / fn2 / op1 and two four-part constants, then
+     the julia4 ending (the quaternion square root with a random branch).  JWildfire sees plain
+     julia on the xy block.  --random-par re-rolls fn1..fn6, op1, op2, c1, c2 and c3. -->
+<flame name="xf fnformula4d" version="JWildfire 9" size="1280 720" center="0 0" scale="200" oversample="1" filter="0" quality="50" background="0 0 0" brightness="4" gamma="4" vibrancy="1">
+  <xform weight="1" color="0.5" symmetry="0" julia="1" coefs="1 0 0 1 0 0" coefs4d="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0" vars4d="fnformula4d 1" fnformula4d_formula="fn2(fn1(z)) * c2 + c1" fnformula4d_c1="-0.291 -0.399 0.339 0.437" fnformula4d_c2="0.272 0.928 -0.2 0.15" fnformula4d_fn1="sin" fnformula4d_fn2="sqr" fnformula4d_op1="*" fnformula4d_power="2" fnformula4d_clamp="10" fnformula4d_algebra="quat" fnformula4d_ending="julia4"/>
+</flame>

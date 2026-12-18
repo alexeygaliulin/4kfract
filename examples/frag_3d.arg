@@ -1,0 +1,81 @@
+# frag_3d.arg
+#
+# a .frag import is a 3D object, not a picture of one.
+#
+#     luajit 4kfract.lua @examples\frag_3d.arg
+#
+# A FragM fragment that carries a DISTANCE ESTIMATOR -- `float DE(vec3)'
+# -- describes a solid, so the renderer can do more with it than
+# photograph it:
+#   --export-3d ply   grids the same DE and walks a watertight isosurface out
+#                     of it, which opens in MeshLab or Blender
+#   --qvox N          the grid, N cells on a side (64 here; 96 and 128 are
+#                     slower and finer)
+#   --qiso F          the level the surface is taken at (default 0.04)
+# Measured on this file at 320x240: a 64-cube grid over R~1.7, voxel
+# 0.055, 25,112 vertices and 50,220 faces in 2.7 s, and the run prints the
+# bound it found (`--qbound:3.2 speeds future renders') so the next one
+# starts there.
+#
+# A fragment with no DE has nothing to mesh -- a colour-only or
+# Brute-Raytracer fragment renders its picture and writes no model, and
+# the run says so rather than writing an empty file.
+#
+# For your own fragments: --frag "<your FragM
+# folder>/Examples/.../Thing.frag" (Windows) or --frag
+# "~/FragM/Examples/.../Thing.frag" (POSIX); the #includes are found
+# beside them, and --frag-include DIR adds a folder. --frag-list prints
+# the fragment's own parameters and presets first.
+#
+# "set the smaller one as default and for the launcher". MEASURED over
+# every format --export-3d takes, on one 50,488-triangle surface: ply
+# 2,532,424 bytes is the SMALLEST that comes back a mesh with its colour.
+# xyz (45,908) and ply-points (46,150) are smaller only because they come
+# back as POINTS, with no triangles at all; 3mf is 4,186,713 and stl
+# 9,692,932. --export-3d 3mf after the file still asks for it.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:frag_3d.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -frag:%ARGDIR%/frag_bulb.frag     FILE.frag Render a Fragmentarium
+#                                     (FragM) 3D fragment with --qjulia.
+#                                     The fragment's own GLSL DE() (and
+#                                     init()) is translated to OpenCL
+#                                     (glsl2cl.lua) and marched by the
+#                                     --qjulia renderer; the preset's
+#   -frag-preset:Default              | all | PATTERN | A,B Which
+#                                     #preset of the --frag fragment to
+#                                     use (default: `Default', else the
+#                                     first).
+#   -export-3d:ply                    obj|ply|stl|xyz|ply-points|plyp|cloud|surface|3mf
+#                                     (default ply) Write a 3D model of
+#                                     the render.
+#   -qvox:64                          Grid resolution per axis for the
+#                                     3D export: 24..320 for the
+#                                     watertight solid, default 128, and
+#                                     24..384 for the volumetric cloud,
+#                                     default 192.
+#   -width:1280                       Image width in pixels (default
+#                                     3840)
+#   -height:960                       Image height in pixels (default
+#                                     2160)
+#
+--frag %ARGDIR%/frag_bulb.frag
+--frag-preset Default
+--export-3d ply
+--qvox 64
+-width:1280 -height:960

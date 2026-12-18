@@ -1,0 +1,62 @@
+# table.arg
+#
+#     4kfractlaunch.bat examples\table.arg
+#
+# THE FIRST EXAMPLE THIS MODE HAS EVER HAD. --table is a different shape
+# of renderer from everything else here: it precomputes one global table
+# and then asks a cheap per-pixel question against it, which is why an
+# Apollonian packing or a Kleinian limit set comes out in well under a
+# second at a size where an escape-time formula is still thinking about
+# it.
+#
+# The generators (--table NAME):
+#   apollonian  the circle packing itself, by inversion cascade
+#   indra       Kleinian limit set, Grandma's recipe (ta=tb=2 IS the gasket)
+#   attractor   strange-attractor density -- see --table-map for the family
+#   orbit       escaping-orbit density (the Buddhabrot class)
+#   field       the value of --field EXPR as a height: quasicrystals,
+#               Chladni plates, any f(x,y) sci.lua can evaluate
+# --table-fn-list prints the lot with their parameters.
+#
+# For the 3D views and an imported flame, see table_3dmax.arg.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:table.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -table:apollonian                 Render a TABLE fractal: a one-off
+#                                     pass fills a screen-space float
+#                                     table, then every pixel is
+#                                     coloured from that cell and two of
+#                                     its neighbours.
+#   -width:1600                       Image width in pixels (default
+#                                     3840)
+#   -height:1200                      Image height in pixels (default
+#                                     2160)
+#
+-outdir:.
+--table apollonian
+-width:1600 -height:1200

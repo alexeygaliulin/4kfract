@@ -1,0 +1,73 @@
+# orbitwalk.arg
+#
+#     4kfractlaunch.bat examples\orbitwalk.arg
+#
+# THE FIRST EXAMPLE THIS MODE HAS EVER HAD, and it is the odd one out of
+# the seven: nothing here is coloured by how long a point takes to escape.
+# A single orbit is walked from the centre of the screen and drawn as a
+# CONNECTED PATH of vectors; each loop is reseeded with the logarithm of
+# the last z, and the paths are accumulated into a density image. The walk
+# is plain Lua on the CPU -- no kernel, no OpenCL -- and it writes its
+# image and exits.
+#
+# The knobs are --ow-*: --ow-loops and --ow-steps are how much walking
+# (4000 x 64 by default), --ow-cr / --ow-ci the Julia constant, --ow-scale
+# and --ow-zoom the framing, --ow-gamma the density curve, --ow-seed the
+# generator, and --ow-3d with --ow-yaw / --ow-pitch turns the path loose
+# in three dimensions.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:orbitwalk.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -orbitwalk A                      non-escape-time mode: the Julia
+#                                     orbit is drawn as a connected path
+#                                     of vectors starting from the
+#                                     centre of the screen, each loop
+#                                     reseeded with the logarithm of the
+#                                     last z, and the paths accumulated
+#                                     into a density image.
+#   -ow-loops:6000                    Orbit-walk: how many vector walks
+#                                     are accumulated (default 4000).
+#                                     Each walk restarts the pen at the
+#                                     centre of the frame, so M is the
+#                                     sample count -- raising it
+#   -ow-steps:96                      Orbit-walk: segments drawn per
+#                                     walk (default 64). The pen takes N
+#                                     displacements, then the last z is
+#                                     passed through the complex
+#                                     logarithm to seed the next walk,
+#                                     so N
+#   -width:1200                       Image width in pixels (default
+#                                     3840)
+#   -height:1200                      Image height in pixels (default
+#                                     2160)
+#
+-outdir:.
+--orbitwalk
+-ow-loops:6000
+-ow-steps:96
+-width:1200 -height:1200

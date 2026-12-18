@@ -1,0 +1,102 @@
+# card_conv_kaliroof_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_conv_kaliroof_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_conv_kaliroof_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   examples/kaliLand.arg         another arguments file, read in full
+#                                 at this point
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -args:examples/kaliLand.arg       Insert a file's arguments here, as
+#                                     if its text had been typed at this
+#                                     point. A long line stops being
+#                                     something you keep in a chat
+#                                     window and becomes a file that can
+#   -qroof:bridge                     Cover the corridor. --qarch is an
+#                                     arcade -- a vault per cell, with
+#                                     sky between them, because the
+#                                     material comes from a fractal that
+#                                     repeats with the cells -- and this
+#                                     is a roof:
+#   -qroof-width:2.5                  / --qroof-y Y / --qroof-width W
+#                                     Where it stands. X defaults to
+#                                     --qground-x, so the roof covers
+#                                     the road.
+#   -qroof-y:2.2                      / --qroof-y Y / --qroof-width W
+#                                     Where it stands. X defaults to
+#                                     --qground-x, so the roof covers
+#                                     the road.
+#   -qroof-every:6,2                  What makes --qroof bridge a row of
+#                                     bridges instead of a tunnel: a
+#                                     span WIDTH wide every PERIOD along
+#                                     the corridor.
+#   -loop:1                           Julia rotation: render N frames
+#                                     with c rotating around the origin
+#                                     at --loop-radius (default 0.7885).
+#   -width:3840                       Image width in pixels (default
+#                                     3840)
+#   -height:2160                      Image height in pixels (default
+#                                     2160)
+#   -qaa:3                            Super-sampling anti-aliasing
+#                                     factor. 1=off, 2=2×2, 4=4×4 (max
+#                                     8). Default: 1. Not N²
+#                                     everywhere: sampling is ADAPTIVE,
+#                                     so a pixel keeps the full grid
+#                                     only when it needs it and the rest
+#                                     cost two
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+-args:examples/kaliLand.arg --qroof bridge --qroof-width 2.5 --qroof-y 2.2 --qroof-every "6,2" --loop 1 --width 3840 --height 2160 --qaa 3
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

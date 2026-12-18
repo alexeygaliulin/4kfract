@@ -1,0 +1,101 @@
+# supergravijul4d_ending.arg
+#
+#     supergravijul4d with another ending: the formula's value goes through a
+#     4D variation instead of the quaternion root -- here spherical4D
+#     (--flame-formula4d-ending VAR=SPEC; any 4D variation's name works,
+#     NAME:k=v sets its parameters, ? draws one at random)
+#
+#     c:\dev\luajit\luajit c:\dev\source\4kfract.lua -args:c:\dev\source\examples\supergravijul4d_ending.arg
+#
+# Try instead: --flame-formula4d-ending supergravijul4d=bubble4
+#               --flame-formula4d-ending "supergravijul4d=juliaq4D:power=3"
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:supergravijul4d_ending.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%/fourd                a folder searched for the file names
+#                                 above
+#   supergravijul4d.flame         the flame this render draws, read as
+#                                 Apophysis / JWildfire XML
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -import-dir:%ARGDIR%/fourd        The folder a bare file name in any
+#                                     import flag is looked up in -- a
+#                                     flame, a .frm, a .ufm, a palette,
+#                                     a texture.
+#   -flame-import:supergravijul4d.flame
+#       Import an Apophysis/Flam3 .flame XML file (overrides
+#       --chaos-xform). Also an Incendia Next script (FILE.prg): its
+#       transformation blocks become xforms (probability = weight; scale /
+#       translate / rotate /
+#   -flame-formula4d-ending:supergravijul4d=spherical4
+#       The ending of the 4D formula variations (fnformula4d,
+#       fnformula4d2..9, supergravijul4d, supergravijul4d2..9; see
+#       --flame-formula4d): the map the formula's value goes through, the
+#       4D counterpart of --flame-formula-root.
+#   -flame-tone:jwf                   MODE fae = Fractal Art Editor
+#                                     (fractalsforall.com) tonemap, the
+#                                     DEFAULT for an FAE import:
+#                                     Apophysis-style log density
+#                                     (k1/k2, PREFILTER_WHITE, hits x
+#                                     100), gamma + gamma_threshold,
+#                                     vibrancy, HSV hue_shift and
+#                                     saturation, ...
+#   -chaos-color-accum:exact          Colour accumulation. exact = flam3
+#                                     semantics (palette RGB summed per
+#                                     hit; default under --flame-tone);
+#                                     fast = coordinate averaging (2
+#                                     atomics per point
+#   -autofit                          Centre the attractor AND scale the
+#                                     view so its whole non-empty extent
+#                                     fits the render frame
+#                                     (contain-fit, aspect preserved; =
+#                                     --autocenter --autofit-width
+#                                     --autofit-height).
+#   -flame-4d-rot:xw:60               P:DEG[,P:DEG...]
+#                                     (--no-flame-4d-rot) Rotate each
+#                                     sample (x, y, z, w) in 4D before
+#                                     the camera sees it, then drop w.
+#   -width:1920                       Image width in pixels (default
+#                                     3840)
+#   -height:1080                      Image height in pixels (default
+#                                     2160)
+#   -chaos-quality:80                 Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#
+-outdir:.
+-import-dir:%ARGDIR%/fourd
+-flame-import:supergravijul4d.flame
+--flame-formula4d-ending supergravijul4d=spherical4
+-flame-tone:jwf
+-chaos-color-accum:exact
+--autofit
+--flame-4d-rot xw:60
+-width:1920
+-height:1080
+-chaos-quality:80

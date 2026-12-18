@@ -1,0 +1,128 @@
+# card_supergravijul_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_supergravijul_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_supergravijul_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#   %ARGDIR%/../examples/supergravijul_random.flame
+#       the flame this render draws, read as Apophysis / JWildfire XML
+#   examples                      a folder searched for the file names
+#                                 above
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -flame-3dfy:1                     | N% -flame-3dfy:30%
+#                                     --flame-var-formula's 3dfy on
+#                                     EVERY variation of the heavy
+#                                     xforms: an xform heavier than W
+#                                     (--flame-3dfy 0.4), or whose
+#                                     weight is more than N% of the
+#                                     flame's total xform weight
+#                                     (--flame-3dfy 30%).
+#   -flame-import:%ARGDIR%/../examples/supergravijul_random.flame
+#       Import an Apophysis/Flam3 .flame XML file (overrides
+#       --chaos-xform). Parsed fields: coefs (affine), weight, color,
+#       dominant variation, size/center/scale (view), gamma, brightness,
+#       custom RGB palette,
+#   -import-dir:examples              Add a folder to the search path
+#                                     for the file names in this file;
+#                                     %ARGDIR% is this file's own
+#                                     folder.
+#   -flame-tone:jwf                   MODE fae = Fractal Art Editor
+#                                     (fractalsforall.com) tonemap, the
+#                                     DEFAULT for an FAE import:
+#                                     Apophysis-style log density
+#                                     (k1/k2, PREFILTER_WHITE, hits x
+#                                     100), gamma + gamma_threshold,
+#                                     vibrancy, HSV hue_shift and
+#                                     saturation, ...
+#   -random-par                       Re-roll every parameter of the
+#                                     formula or variation this file
+#                                     renders, once per frame.
+#   -autofit                          Centre the attractor AND scale the
+#                                     view so its whole non-empty extent
+#                                     fits the render frame
+#                                     (contain-fit, aspect preserved; =
+#                                     --autocenter --autofit-width
+#                                     --autofit-height).
+#   -chaos-quality:120                Walker budget: min|med|high|ultra
+#                                     or numeric spp target (default
+#                                     high). min=~4spp preview
+#                                     med=~20spp decent high=~80spp
+#                                     default ultra=~320spp
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+# imports rewritten: examples/supergravijul_random.flame ->
+# %ARGDIR%/../examples/supergravijul_random.flame WITHOUT THIS, FOUR OF
+# THE SIX FLAME VIEWS DRAW NOTHING. Most flames are flat -- cam_pitch,
+# cam_yaw, cam_roll and cam_persp all zero, z = 0 on every plotted point
+# -- and the solid cloud, the camview height field, the voxel volume and
+# its isosurface are all views of a walk that went into the third
+# dimension. Ask for one on a flat flame and the window opens on nothing
+# while the run still exits 0. --flame-3dfy supplies the dimension and
+# defaults the camera pitch to -45; --chaos-cam-pitch after the file sets
+# it yourself, and --no-flame-3dfy puts the flame back as it was.
+-flame-3dfy:1
+# ONLY TWO OF THE SIX FLAME VIEWS WORK ON THIS ONE, and that is a fact
+# about the fractal rather than about this file. Measured by asking the
+# renderer for the voxel view: the axis probe finds z = 0 on every plotted
+# point, so there is no z to make a point cloud, a height field or a voxel
+# grid out of. --flame-3dfy, --chaos-cam-pitch and --no-chaos-3d-dead-z2d
+# were each tried and none of them changes it -- 3dfy rewrites an IMPORTED
+# flame's xforms, and a built-in preset never goes through that.
+#
+# The relief and the extruded bars DO work: they are views of the density
+# picture, which exists. For the other four, import a flame that has 3D in
+# it -- flame_3dmax.arg is the worked example. 3D-VIEWS: relief bars
+--flame-import %ARGDIR%/../examples/supergravijul_random.flame --import-dir examples --flame-tone jwf --random-par --autofit --chaos-quality 120
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

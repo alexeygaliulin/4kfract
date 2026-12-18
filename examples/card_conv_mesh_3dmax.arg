@@ -1,0 +1,107 @@
+# card_conv_mesh_3dmax.arg
+#
+#     4kfractlaunch.bat examples\card_conv_mesh_3dmax.arg     then pick a "3D view"
+#
+# WHAT IS NOT IN HERE. The launcher's "3D view" menu adds --display-3d and
+# its per-model flags, so this file pins no view -- whichever one you pick
+# already has what it needs.
+#
+# Taken out of the card's command, because they ARE the menu:
+#     --export-3d ply
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:card_conv_mesh_3dmax.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# THE FILES THIS RUN READS OR WRITES
+#
+#   .                             the folder every file this run writes
+#                                 goes into
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -outdir:.                         Base folder for ALL files this run
+#                                     writes: images, derived
+#                                     iso/rt/vr/spir outputs, render
+#                                     logs, 4kfractA.log, video,
+#                                     --perf-log, --esheep-save.
+#   -qjulia                           Enable the QJulia 4D renderer.
+#   -qformula:mandelbulb              Iteration formula for the
+#                                     quaternion Julia set. julia2
+#                                     (default), julia3, julia4,
+#                                     burning_ship, phoenix, exp_julia,
+#                                     sin_julia, cos_julia, cosh_julia,
+#                                     mandelbox,
+#   -mbulb-power:8                    Power of the --qformula mandelbulb
+#                                     iteration (r^N with the two angles
+#                                     multiplied by N, plus c); default
+#                                     8, the familiar eight-lobed bulb.
+#   -qcolor-mode:4                    Surface colouring method.
+#                                     0=orbit-trap, 1=escape-time,
+#                                     2=normal-tint (the normal becomes
+#                                     a palette coordinate),
+#                                     3=multi-trap, 4=normal COLOUR --
+#                                     the three channels are
+#   -qaa:4                            Super-sampling anti-aliasing
+#                                     factor. 1=off, 2=2×2, 4=4×4 (max
+#                                     8). Default: 1. Not N²
+#                                     everywhere: sampling is ADAPTIVE,
+#                                     so a pixel keeps the full grid
+#                                     only when it needs it and the rest
+#                                     cost two
+#   -qcam-dist:2.2                    Camera: --qcam-dist DIST Camera
+#                                     distance from the origin (default
+#                                     3.0). Supports :loop.
+#   -qpalette:nebula                  Palette & colour: --qpalette NAME
+#                                     Colour palette for the 3D render.
+#                                     Uses the same built-in gradient
+#                                     names as the 2D renderer (e.g.
+#   -qrim:0.3                         Fresnel rim light strength,
+#                                     default 0.2, 0 off. Surface seen
+#                                     at a grazing angle is lifted,
+#                                     which separates the silhouette
+#                                     from the background.
+#   -qvox:256                         Grid resolution per axis for the
+#                                     3D export: 24..320 for the
+#                                     watertight solid, default 128, and
+#                                     24..384 for the volumetric cloud,
+#                                     default 192.
+#   -display-detail:3                 Integer multiplier on the 3D mesh
+#                                     / bars grid resolution. 1x =
+#                                     192x108 (default, fast), 2x =
+#                                     384x216 (smoother / less blocky
+#                                     bars), 4x = 768x432 (high detail,
+#   -display-autofit                  Scan the 3D heightmap each frame
+#                                     for the bounding box of NON-BLACK
+#                                     content and centre + zoom the
+#                                     model so that content fills the
+#                                     viewport.
+#   -display-autofit-thr:80           Height-value threshold (0..255)
+#                                     below which a cell is considered
+#                                     "black" / background for autofit.
+#   -display-bright:1.0               Brightness multiplier applied
+#                                     during texture upload
+#                                     (glPixelTransferf RGB scales).
+#                                     Default 1.6 -- raise to 2.0+ for
+#                                     very dim iso JPEGs, lower to 1.0
+#                                     to disable.
+#
+-outdir:.
+--qjulia --qformula mandelbulb --mbulb-power 8 --qcolor-mode 4 --qaa 4 --qcam-dist 2.2 --qpalette nebula --qrim 0.3 --qvox 256
+# shared by every 3D view: how finely the mesh is taken, how it is framed
+# and how bright it comes out
+-display-detail:3
+--display-autofit
+-display-autofit-thr:80
+-display-bright:1.0

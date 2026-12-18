@@ -1,0 +1,213 @@
+# kaliLand.arg
+#
+# the road is pink with cyan joints now, because --qshade unlit turns the
+# lighting off. His whole shader is
+#     col = (1 - |normal|) * max(0, 1 - edge*0.8)
+# -- no ambient, no diffuse, no specular, no shadow. --qcolor-mode 4 was
+# always the (1 - |normal|) half and always right; what 4kfract was doing
+# on top of it was multiplying by a light, which left the same hue at a
+# third of the brightness. --qtonemap off goes with it: the filmic curve
+# is another thing his shader does not have, and it was washing the
+# magenta out. It is also the FASTEST shading mode here -- ambient
+# occlusion and the shadow march are compiled out, 1.868s -> 1.515s of GPU
+# time per frame at 960x540.
+#
+# the camera's `up' vector pointed DOWN -- compute_camera built `right'
+# with the sign of cross((0,1,0), forward) instead of cross(forward,
+# (0,1,0)) -- so every qjulia frame, this one included, came out rotated
+# 180 degrees about the view axis. Nothing in this file had to change for
+# that; it is fixed in the renderer. --qcam-roll180 brings the old
+# orientation back if you need to match a frame you have already rendered.
+#
+# To LOOK AROUND inside it, render the same scene as a 360 panorama and
+# open the frames in any 360 / VR viewer:
+#
+#     4kfract.lua -args:kaliLand.arg -qpano:equirect -width:2048 -height:1024
+#
+# (2:1 is the natural shape for equirect; --qfov does nothing there, and
+#  --display-3d is not meaningful for a panorama -- the written frames
+#  are what you want.)
+#
+# Three changes from your version:
+#   * -qground-width:0.6 -qground-x:-1   it was an INFINITE FLOOR before,
+#     which from 0.6 above reads as a cream wash to the horizon.  His road
+#     is a 0.6-wide causeway centred on x=-1.
+#   * -qground-cut and -qground-rib       the paving joints and the arcade
+#     underneath -- the two CSG steps of his that I had not built.
+#   * -qfog:0.004                         yours had -qfog.0.004, a dot
+#     where the colon belongs, so it was being dropped.
+#
+# Run: 4kfract.lua -args:kaliLand.arg Bigger: 4kfract.lua
+# -args:kaliLand.arg -width:1920 -height:1080
+#         (anything after the file wins)
+#
+# The corridor is open overhead; these add a roof made of the same formula
+# as the walls. They are deliberately NOT switched on here: turning one on
+# would change what this file renders, and every frame you already have on
+# disk would stop matching its name, so --skip would re-render the lot.
+# Put the line you want on the command line after the file, or uncomment
+# it here once you have chosen.
+#
+#   rounded bridges crossing the road, sky between them (the one she asked
+#   for -- `wider rounded bridge like sections connecting left and right'):
+#     --qroof bridge --qroof-width 2.5 --qroof-y 2.2 --qroof-every 6,2
+#
+#   a continuous curved ceiling -- the corridor becomes a tunnel:
+#     --qroof barrel --qroof-width 2.5 --qroof-y 2.2
+#
+#   a pitched roof, and a flat lid:
+#     --qroof gable --qroof-width 2.5 --qroof-y 2.2 --qroof-pitch 1.5
+#     --qroof flat  --qroof-width 2.5 --qroof-y 2.2
+#
+#   open the roof into tracery, and keep it spanning while you do:
+#     --qroof-lift 0.8 --qroof-rib 0.04
+#
+#     --qarch 1.6
+#
+# Two of them need no flag from you, because they are already running.
+#
+#   THE BOUNDING SPHERE IS AUTOMATIC.  This run prints
+#       [qjulia] auto bounding-sphere R=30.10 (skips empty space)
+#   -- the radius is worked out from the scene and handed to the kernel as
+#   an argument rather than baked into the variant, which is why a sweep
+#   over camera or colour no longer recompiles.  --no-qbound turns it off;
+#   there is no reason to set a radius by hand here.
+#
+#   THE KERNEL CACHE IS AUTOMATIC.  The second run of this file loads the
+#   compiled kernel instead of building it:
+#       Kernel variant loaded from the binary cache: ... (0.02s; 1.73s
+#       when it was compiled)
+#   It lives in .4kfract_kcache beside the outputs.  The one reason to name
+#   a folder is to SHARE it between runs that write to different --outdir:
+#     --kernel-cache C:\dev\4k_fract\.kcache
+#
+# AND THREE THAT LOOK LIKE FREE SPEED AND ARE NOT, measured on this scene
+# at 320x180 with the cache warm, Done-in seconds, three runs each:
+#
+#     baseline                       0.32  0.32  0.32
+#     --qcone 16                     0.34  0.33  0.32
+#     --qcone 16 --qcone-advance     0.36  0.33  0.37
+#     --qtcoherence                  0.34  0.33  0.37
+#
+# Their own help says the same in writing -- the cone prepass "does not
+# pay" and temporal coherence "is worth very little". Measured here so
+# nobody has to measure it again. (--qao trap is free on paper and does
+# nothing here either: --qshade unlit compiles ambient occlusion out.)
+#
+# WHAT DOES CHANGE THE PICTURE, each one run against this file:
+#
+#   Depth of field -- thin-lens, so every antialiasing sub-sample starts
+#   from a different point on the aperture.  It needs a LOT of --qaa: at
+#   --qaa 3 an aperture of 0.05 is visibly speckled, because nine samples
+#   cannot converge a lens.  Treat it as a stills option, not a loop one:
+#     --qdof 0.03 --qdof-focus 9 --qaa 6
+#
+#   The 360 panorama, which is already described above -- one frame holds
+#   the whole sphere, so you can look around inside the corridor:
+#     --qpano equirect --width 2048 --height 1024
+#
+# COSTS, same conditions, so you can choose with the number in front of
+# you. The roof and the arcade each roughly DOUBLE the march:
+#
+#     baseline                       0.34  0.34  0.33
+#     --qroof bridge                 0.69  0.68  0.71
+#     --qroof barrel                 0.72  0.72  0.73
+#     --qarch 1.6                    0.68  0.66  0.67
+#
+# which is the price of the bridges, and worth it for a still.
+#
+# ---- what this file does --------------------------------------------
+#
+# Every line below is handed to the renderer as if it had been typed on
+# the command line:
+#
+#     luajit 4kfract.lua -args:kaliLand.arg
+#
+# Anything written AFTER the file on the command line wins over it, so a
+# size, a quality or a loop count can be changed without editing this
+# file. %ARGDIR% is this file's own folder, so the names below resolve
+# against the file rather than against the folder the renderer was started
+# from.
+#
+# EVERY OPTION THIS FILE SETS, AND WHAT IT DOES
+# (the words are the renderer's own --help: ask it for the rest with
+#  luajit 4kfract.lua --help <option>)
+#
+#   -qjulia                           Enable the QJulia 4D renderer.
+#   -qformula:amazing                 Iteration formula for the
+#                                     quaternion Julia set. julia2
+#                                     (default), julia3, julia4,
+#                                     burning_ship, phoenix, exp_julia,
+#                                     sin_julia, cos_julia, cosh_julia,
+#                                     mandelbox,
+#   -jpeg-encoder:ffmpeg              JPEG encoder for ALL modes (alias
+#                                     of --chaos-jpeg-encoder): external
+#                                     ffmpeg/cjpeg binary or the
+#                                     built-in pure-Lua encoder.
+#   -no-auto-denoise:[world]          Leaves --denoise alone but stops
+#                                     the renderer deciding for itself
+#                                     that a frame is noisy enough to
+#                                     filter.
+#   -qcam-z:expr                      / --qcam-y Y / --qcam-z Z The
+#                                     camera position one component at a
+#                                     time. --qcam takes all three at
+#                                     once and cannot be swept; these
+#                                     can, with :loop and
+#
+--qjulia -qformula:amazing
+# The encoder is NAMED, not located: a bare name is resolved on PATH, so
+# this file carries no path from one machine. Override with --jpeg-encoder
+# PATH if ffmpeg is somewhere PATH does not reach.
+-jpeg-encoder:ffmpeg
+--no-auto-denoise
+
+[world]
+qrepeat    = z,6
+qwave      = 0.15
+qwave-freq = 1
+qmax-dist  = 25
+qsteps     = 150
+
+[road]
+qground        = 0.35
+qground-width  = 0.6          # HIS ROAD IS NARROW -- this is the fix
+qground-x      = -1
+qground-groove = 0.2          # the cut centre line
+qground-cut    = 0.5,0.02,0.32  # paving joints (his 0.01 is sub-pixel at 960)
+qground-rib    = 0.5,0.2,0.3    # the arcade under the causeway
+
+[camera]
+qcam    = -1,0.95,0
+qcenter = -1,0.55,-10
+
+[look]
+qshade      = unlit        # his shading, which is no shading
+qtonemap    = "off"        # and no filmic curve either -- he has none
+# (QUOTED: bare off would mean --no-qtonemap)
+qtoon-edge  = de
+qcolor-mode = 4
+qtoon-bands = 16
+qgamma      = 1.4
+qsaturation = 0.65
+qtint       = 1,0.9,0.85
+qbright     = 1.2
+qcr         = 0.1
+qci         = 0.1
+
+[sky]
+qsky-top    = 0.3,0,0.6
+qsky-bottom = 1,0.8,0.25
+qfog        = 0.004
+qfog-power  = 2
+
+[frame]
+loop   = 48
+width  = 960
+height = 540
+qaa    = 2
+
+# the flythrough: one period of the corridor, so the loop closes.
+--qcam-z:expr "-6*k/n"
+
+display-3d   = true
+display-loop = true
