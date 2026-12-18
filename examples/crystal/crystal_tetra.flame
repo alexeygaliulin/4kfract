@@ -1,0 +1,33 @@
+<!-- crystal_tetra
+The Sierpinski tetrahedron: four tetrahedra of one half at the corners.  Similarity dimension 2. -->
+<flame name="crystal_tetra" version="4kfract u673 crystal" size="1280 1280" center="0.0549666 0.232626" scale="357.488" oversample="1" filter="0.5" quality="400" background="0 0 0" brightness="4" gamma="4" vibrancy="1" cam_pitch="1.15" cam_yaw="0.5" cam_persp="0.12" cam_zoom="1" sld_render_enabled="1" sld_render_ao_enabled="1" sld_render_ao_intensity="0.7" sld_render_ao_search_radius="5.0" sld_render_ao_blur_radius="1.5" sld_render_ao_radius_samples="6" sld_render_ao_azimuth_samples="7" sld_render_ao_falloff="0.5" sld_render_ao_affect_diffuse="0.3" sld_render_shadow_type="OFF" sld_render_material_count="1" sld_render_material_diffuse0="0.9" sld_render_material_ambient0="0.45" sld_render_material_phong0="0.06" sld_render_material_phong_size0="10" sld_render_material_phong_red0="1.0" sld_render_material_phong_green0="1.0" sld_render_material_phong_blue0="1.0" sld_render_material_refl_map_intensity0="0.0" sld_render_material_refl_map_filename0="" sld_render_material_refl_mappping0="BLINN_NEWELL" sld_render_material_light_diif_func0="COSA" sld_render_ligtht_count="2" sld_render_light_altitude0="55" sld_render_light_azimuth0="-35" sld_render_light_intensity0="1.2" sld_render_light_red0="0.6" sld_render_light_green0="1" sld_render_light_blue0="0.8" sld_render_light_shadows0="0" sld_render_light_shadow_intensity0="0.6" sld_render_light_altitude1="25.0" sld_render_light_azimuth1="140.0" sld_render_light_intensity1="0.5" sld_render_light_red1="0.75" sld_render_light_green1="0.85" sld_render_light_blue1="1.0" sld_render_light_shadows1="0" sld_render_light_shadow_intensity1="0.0">
+  <xform weight="1" color="0" symmetry="0" affine3D="1" affine3D_translateX="0.5" affine3D_translateY="0.5" affine3D_translateZ="0.5" affine3D_scaleX="0.5" affine3D_scaleY="0.5" affine3D_scaleZ="0.5" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <xform weight="1" color="0.3333" symmetry="0" affine3D="1" affine3D_translateX="0.5" affine3D_translateY="-0.5" affine3D_translateZ="-0.5" affine3D_scaleX="0.5" affine3D_scaleY="0.5" affine3D_scaleZ="0.5" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <xform weight="1" color="0.6667" symmetry="0" affine3D="1" affine3D_translateX="-0.5" affine3D_translateY="0.5" affine3D_translateZ="-0.5" affine3D_scaleX="0.5" affine3D_scaleY="0.5" affine3D_scaleZ="0.5" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <xform weight="1" color="1" symmetry="0" affine3D="1" affine3D_translateX="-0.5" affine3D_translateY="-0.5" affine3D_translateZ="0.5" affine3D_scaleX="0.5" affine3D_scaleY="0.5" affine3D_scaleZ="0.5" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <finalxform weight="1" color="0" symmetry="1" affine3D="1" affine3D_translateX="0.0002289" affine3D_translateY="5.18716e-05" affine3D_translateZ="-0.000273986" affine3D_scaleX="1.00553" affine3D_scaleY="1.00553" affine3D_scaleZ="1.00553" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <palette count="256" format="RGB">
+145A3C145B3C145B3D145C3D155C3D155D3E155D3E155E3E155E3F155F3F165F3F16603F
+166140166140166240166241176341176341176442176442176542176643176643186743
+186744186844186844186944186945196A45196A45196B46196C46196C46196D47196D47
+1A6E471A6E481A6F481A6F481A70491A71491B71491B72491B724A1B734A1B734A1B744B
+1C744B1C754B1C754C1C764C1C774C1C774D1C784D1D784D1D794E1D794E1D7A4E1D7A4F
+1D7B4F1E7B4F1E7C4F1E7D501E7D501E7E501E7E511F7F511F7F511F80521F80521F8152
+1F82531F8253208353208354208454208454208554208555218655218655218756218856
+218856218957218957228A57228A58228B58228B58228C59228D59238D59238E59238E5A
+238F5A238F5A23905B24905B24915B24915C24925C24935C24935D24945D25945D25955E
+25955E25965E25965F25975F26975F26985F269960269960269A60269A61279B61279B61
+279C62279C62279D62279E63279E63289F63289F6428A06428A06429A1652AA1662BA266
+2CA3672DA3672EA4682EA4692FA56930A66A31A66B32A76B33A76C34A86C35A96D35A96E
+36AA6E37AA6F38AB7039AB703AAC713BAD713BAD723CAE733DAE733EAF743FB07540B075
+41B17641B17742B27743B37844B37845B47946B47A47B57A47B57B48B67C49B77C4AB77D
+4BB87D4CB87E4DB97F4EBA7F4EBA804FBB8150BB8151BC8252BD8253BD8354BE8454BE84
+55BF8556BF8657C08658C18759C1875AC2885AC2895BC3895CC48A5DC48B5EC58B5FC58C
+60C68C61C78D61C78E62C88E63C88F64C99065C99066CA9167CB9167CB9268CC9369CC93
+6ACD946BCE956CCE956DCF966DCF976ED0976FD19870D19871D29972D29A73D39A73D39B
+74D49C75D59C76D59D77D69D78D69E79D79F7AD89F7AD8A07BD9A17CD9A17DDAA27EDBA2
+7FDBA380DCA480DCA481DDA582DDA683DEA684DFA785DFA786E0A886E0A987E1A988E2AA
+89E2AB8AE3AB8BE3AC8CE4AC8DE5AD8DE5AE8EE6AE8FE6AF90E7B091E7B092E8B193E9B1
+93E9B294EAB395EAB396EBB4
+  </palette>
+</flame>

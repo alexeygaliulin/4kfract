@@ -1,0 +1,38 @@
+# Mandelbulber settings file
+# version 2.26
+# only modified parameters
+[main_parameters]
+camera 3 -4 2,2;
+target 0 0 -0,3;
+camera_top 0 0 1;
+formula_1 2;
+light1_is_defined true;
+mat1_is_defined true;
+mat2_is_defined true;
+mat2_surface_color 0000 8000 ffff;
+mat2_use_colors_from_palette false;
+mat3_is_defined true;
+mat3_surface_color ffff 4000 2000;
+mat3_use_colors_from_palette false;
+primitive_plane_1_enabled true;
+primitive_plane_1_position 0 0 -1,1;
+primitive_plane_1_material_id 2;
+primitive_box_1_enabled true;
+primitive_box_1_position 1,6 0,5 -0,6;
+primitive_box_1_size 0,8 0,8 1;
+primitive_box_1_rounding 0,1;
+primitive_box_1_material_id 3;
+primitive_sphere_1_enabled true;
+primitive_sphere_1_position -1,5 -0,6 -0,6;
+primitive_sphere_1_radius 0,5;
+primitive_sphere_1_material_id 3;
+primitive_torus_1_enabled true;
+primitive_torus_1_position 0,2 -1,6 -0,9;
+primitive_torus_1_radius 0,6;
+primitive_torus_1_tube_radius 0,15;
+primitive_torus_1_material_id 2;
+primitive_cylinder_1_enabled true;
+primitive_cylinder_1_position -0,4 1,6 -0,6;
+primitive_cylinder_1_radius 0,3;
+primitive_cylinder_1_height 1;
+primitive_cylinder_1_material_id 3;

@@ -1,0 +1,21 @@
+# Mandelbulber settings file
+# version 2.26
+# only modified parameters
+[main_parameters]
+camera 3 -4 1,2;
+target 0 0 -0,3;
+camera_top 0 0 1;
+formula_1 2;
+light1_is_defined true;
+mat1_is_defined true;
+mat2_is_defined true;
+mat2_surface_color 2000 6000 c000;
+mat2_use_colors_from_palette false;
+primitive_water_1_enabled true;
+primitive_water_1_position 0 0 -0,6;
+primitive_water_1_length 0,3;
+primitive_water_1_material_id 2;
+primitive_box_1_enabled true;
+primitive_box_1_position 0,6 -0,6 0,4;
+primitive_box_1_size 1 1 1;
+primitive_box_1_boolean_operator 2;

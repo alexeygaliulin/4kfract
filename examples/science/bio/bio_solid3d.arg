@@ -1,0 +1,20 @@
+# bio_solid3d.arg -- u663: render the biological-growth flames of examples/science/bio as solid 3D surfaces
+#
+#     luajit 4kfract.lua -args:examples/science/bio/bio_solid3d.arg --flame-import examples/science/bio/bio_fern.flame
+#
+# The flames carry what they need: a tilted camera (cam_pitch / cam_yaw, so --chaos-3d and the full JWildfire
+# camera turn on by themselves) and JWildfire's solid-render settings (sld_render_enabled, two lights tinted
+# toward the subject, ambient occlusion), so --flame-solid-render is on by default too.  Look at the _solid
+# picture; the plain one is the density render with solid off.  This file only adds the quality and the AO pass.
+#
+# Make them again, or change a model: python3 tools/bioflames.py examples/science/bio
+--flame
+-import-dir:examples/science/bio
+-flame-import:bio_oak.flame
+-chaos-quality:400
+-raytrace-solid
+-raytrace-solid-ao
+--chaos-3d-persp
+-width:1280
+-height:1280
+-chaos-progressive-fit

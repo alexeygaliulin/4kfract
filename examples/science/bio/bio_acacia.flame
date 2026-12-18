@@ -1,0 +1,34 @@
+<!-- bio_acacia
+A sympodial, umbrella-crowned tree (Honda's model, ABOP Fig. 2.7): the leader stops, two daughters
+(0.58, 40 deg) take over, each rolled 137.5 deg, so the crown spreads into a flat parasol. -->
+<flame name="bio_acacia" version="4kfract u663 bio3d" size="1280 1280" center="0.0122645 -0.0443521" scale="474.871" oversample="1" filter="0.5" quality="400" background="0 0 0" brightness="4" gamma="4" vibrancy="1" cam_pitch="1.32" cam_yaw="0.5" cam_persp="0.12" cam_zoom="1" sld_render_enabled="1" sld_render_ao_enabled="1" sld_render_ao_intensity="0.7" sld_render_ao_search_radius="5.0" sld_render_ao_blur_radius="1.5" sld_render_ao_radius_samples="6" sld_render_ao_azimuth_samples="7" sld_render_ao_falloff="0.5" sld_render_ao_affect_diffuse="0.3" sld_render_shadow_type="OFF" sld_render_material_count="1" sld_render_material_diffuse0="0.9" sld_render_material_ambient0="0.45" sld_render_material_phong0="0.06" sld_render_material_phong_size0="10" sld_render_material_phong_red0="1.0" sld_render_material_phong_green0="1.0" sld_render_material_phong_blue0="1.0" sld_render_material_refl_map_intensity0="0.0" sld_render_material_refl_map_filename0="" sld_render_material_refl_mappping0="BLINN_NEWELL" sld_render_material_light_diif_func0="COSA" sld_render_ligtht_count="2" sld_render_light_altitude0="55" sld_render_light_azimuth0="-35" sld_render_light_intensity0="1.3" sld_render_light_red0="0.85" sld_render_light_green0="0.95" sld_render_light_blue0="0.6" sld_render_light_shadows0="0" sld_render_light_shadow_intensity0="0.6" sld_render_light_altitude1="25.0" sld_render_light_azimuth1="140.0" sld_render_light_intensity1="0.5" sld_render_light_red1="0.75" sld_render_light_green1="0.85" sld_render_light_blue1="1.0" sld_render_light_shadows1="0" sld_render_light_shadow_intensity1="0.0">
+  <xform weight="0.06" color="0" symmetry="-1" blur3D="0.012" affine3D="1" affine3D_translateX="0" affine3D_translateY="0" affine3D_translateZ="0" affine3D_scaleX="0" affine3D_scaleY="0" affine3D_scaleZ="0.393548" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <xform weight="0.341786" color="1" symmetry="0" affine3D="1" affine3D_translateX="0" affine3D_translateY="0" affine3D_translateZ="0" affine3D_scaleX="0.62" affine3D_scaleY="0.62" affine3D_scaleZ="0.62" affine3D_rotateX="12" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" post_affine3D="1" post_affine3D_translateX="0" post_affine3D_translateY="0" post_affine3D_translateZ="0.45" post_affine3D_scaleX="1" post_affine3D_scaleY="1" post_affine3D_scaleZ="1" post_affine3D_rotateX="0" post_affine3D_rotateY="0" post_affine3D_rotateZ="0" post_affine3D_shearXY="0" post_affine3D_shearXZ="0" post_affine3D_shearYX="0" post_affine3D_shearYZ="0" post_affine3D_shearZX="0" post_affine3D_shearZY="0" coefs="1 0 -0 1 0 0"/>
+  <xform weight="0.299107" color="1" symmetry="0" affine3D="1" affine3D_translateX="0" affine3D_translateY="0" affine3D_translateZ="0" affine3D_scaleX="0.58" affine3D_scaleY="0.58" affine3D_scaleZ="0.58" affine3D_rotateX="40" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" post_affine3D="1" post_affine3D_translateX="0" post_affine3D_translateY="0" post_affine3D_translateZ="0.45" post_affine3D_scaleX="1" post_affine3D_scaleY="1" post_affine3D_scaleZ="1" post_affine3D_rotateX="0" post_affine3D_rotateY="0" post_affine3D_rotateZ="90" post_affine3D_shearXY="0" post_affine3D_shearXZ="0" post_affine3D_shearYX="0" post_affine3D_shearYZ="0" post_affine3D_shearZX="0" post_affine3D_shearZY="0" coefs="-0.737277 0.67559 -0.67559 -0.737277 0 0"/>
+  <xform weight="0.299107" color="1" symmetry="0" affine3D="1" affine3D_translateX="0" affine3D_translateY="0" affine3D_translateZ="0" affine3D_scaleX="0.58" affine3D_scaleY="0.58" affine3D_scaleZ="0.58" affine3D_rotateX="40" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" post_affine3D="1" post_affine3D_translateX="0" post_affine3D_translateY="0" post_affine3D_translateZ="0.45" post_affine3D_scaleX="1" post_affine3D_scaleY="1" post_affine3D_scaleZ="1" post_affine3D_rotateX="0" post_affine3D_rotateY="0" post_affine3D_rotateZ="270" post_affine3D_shearXY="0" post_affine3D_shearXZ="0" post_affine3D_shearYX="0" post_affine3D_shearYZ="0" post_affine3D_shearZX="0" post_affine3D_shearZY="0" coefs="-0.737277 0.67559 -0.67559 -0.737277 0 0"/>
+  <finalxform weight="1" color="0" symmetry="1" affine3D="1" affine3D_translateX="-0.000175225" affine3D_translateY="0.0495286" affine3D_translateZ="-1.27635" affine3D_scaleX="2.05898" affine3D_scaleY="2.05898" affine3D_scaleZ="2.05898" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <palette count="256" format="RGB">
+28190C28190C291A0C291A0C2A1A0D2A1A0D2A1B0D2B1B0D2B1B0D2C1B0D2C1C0D2C1C0D
+2D1C0E2D1C0E2D1D0E2E1D0E2E1D0E2F1D0E2F1E0E2F1E0E301E0F301E0F311F0F311F0F
+311F0F32200F32200F332010332010332110342110342110352110352210352210362211
+3622113723113723113723113823113824113824113924123925123A25123A25123A2512
+3B26123B26123C26133C26133C27133D27133D27133E27133E28133E28133F28143F2814
+402914402914402914412914412A14412A14422A15422B15432B15432B15432B15442C15
+442C15452C16452C16452D16462D16462D16452D16452E16442E16442E16432E16432F16
+422F16422F154230154130154130154030154031153F31153F31153E31153E32153D3215
+3D32153C32153C33153B33153B33153A34143A34143A3414393414393514383514383514
+373514373614363614363614353614353714343714343714333814333813323813323813
+323913313913313913303913303A132F3A132F3A132E3A132E3B132D3B132D3B132C3C13
+2C3C132B3C122B3C122A3D122A3D122A3D12293D12293E12283E12283E12283F12273F12
+273F12274012274012274012274112264112264212264212264212264312254312254312
+254412254412254412244512244512244512244612244612244712234712234712234812
+234812234812224912224912224912224A12224A12214B12214B12214B12214C12214C12
+214C12204D12204D12204D12204E12204E121F4F121F4F121F4F121F50121F50121E5012
+1E51121E51121E51121E52121E52121D52121D53121D53121D54121D54121C54121C5512
+1C55121D56121E57121F5813205913215A13225B13225C14235D14245E14255F14266015
+2761152862152963152A64162B65162C66162D67162E68162E69172F6A17306B17316C17
+326D18336E18346E18356F1836701937711938721939731939741A3A751A3B761A3C771A
+3D781A3E791B3F7A1B407B1B417C1B427D1C437E1C447F1C45801C45811D46821D47831D
+48841D49851E4A861E4B871E
+  </palette>
+</flame>

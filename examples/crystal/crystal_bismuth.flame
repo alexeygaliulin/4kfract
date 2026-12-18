@@ -1,0 +1,32 @@
+<!-- crystal_bismuth
+A bismuth hopper crystal (look-alike): one growth step -- a quarter turn, 0.94 smaller, a step up --
+sweeps a bar into a square spiral staircase; the colour runs along the growth like the oxide film's rainbow. -->
+<flame name="crystal_bismuth" version="4kfract u673 crystal" size="1280 1280" center="0.0526995 0.380689" scale="374.812" oversample="1" filter="0.5" quality="400" background="0 0 0" brightness="4" gamma="4" vibrancy="1" cam_pitch="0.95" cam_yaw="0.5" cam_persp="0.12" cam_zoom="1" sld_render_enabled="1" sld_render_ao_enabled="1" sld_render_ao_intensity="0.7" sld_render_ao_search_radius="5.0" sld_render_ao_blur_radius="1.5" sld_render_ao_radius_samples="6" sld_render_ao_azimuth_samples="7" sld_render_ao_falloff="0.5" sld_render_ao_affect_diffuse="0.3" sld_render_shadow_type="OFF" sld_render_material_count="1" sld_render_material_diffuse0="0.9" sld_render_material_ambient0="0.45" sld_render_material_phong0="0.45" sld_render_material_phong_size0="40" sld_render_material_phong_red0="1.0" sld_render_material_phong_green0="1.0" sld_render_material_phong_blue0="1.0" sld_render_material_refl_map_intensity0="0.0" sld_render_material_refl_map_filename0="" sld_render_material_refl_mappping0="BLINN_NEWELL" sld_render_material_light_diif_func0="COSA" sld_render_ligtht_count="2" sld_render_light_altitude0="55" sld_render_light_azimuth0="-35" sld_render_light_intensity0="1.2" sld_render_light_red0="1" sld_render_light_green0="0.95" sld_render_light_blue0="0.9" sld_render_light_shadows0="0" sld_render_light_shadow_intensity0="0.6" sld_render_light_altitude1="25.0" sld_render_light_azimuth1="140.0" sld_render_light_intensity1="0.5" sld_render_light_red1="0.75" sld_render_light_green1="0.85" sld_render_light_blue1="1.0" sld_render_light_shadows1="0" sld_render_light_shadow_intensity1="0.0">
+  <xform weight="0.9" color="1" symmetry="0.94" affine3D="1" affine3D_translateX="0" affine3D_translateY="0" affine3D_translateZ="0.06" affine3D_scaleX="0.94" affine3D_scaleY="0.94" affine3D_scaleZ="0.94" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="90" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <xform weight="0.1" color="0" symmetry="-1" square3D="1" affine3D="1" affine3D_translateX="0" affine3D_translateY="0" affine3D_translateZ="0" affine3D_scaleX="0" affine3D_scaleY="0" affine3D_scaleZ="0" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" post_affine3D="1" post_affine3D_translateX="0" post_affine3D_translateY="0.8" post_affine3D_translateZ="0" post_affine3D_scaleX="1.72" post_affine3D_scaleY="0.12" post_affine3D_scaleZ="0.12" post_affine3D_rotateX="0" post_affine3D_rotateY="0" post_affine3D_rotateZ="0" post_affine3D_shearXY="0" post_affine3D_shearXZ="0" post_affine3D_shearYX="0" post_affine3D_shearYZ="0" post_affine3D_shearZX="0" post_affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <finalxform weight="1" color="0" symmetry="1" affine3D="1" affine3D_translateX="6.70339e-05" affine3D_translateY="-0.0598174" affine3D_translateZ="-0.562415" affine3D_scaleX="1.23616" affine3D_scaleY="1.23616" affine3D_scaleZ="1.23616" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <palette count="256" format="RGB">
+E6BE3CE6BC3EE6BB40E6B941E6B843E6B645E7B547E7B348E7B14AE7B04CE7AE4EE7AD4F
+E7AB51E7AA53E7A855E7A656E8A558E8A35AE8A25CE8A05EE89F5FE89D61E89B63E89A65
+E89866E89768E9956AE9946CE9926DE9916FE98F71E98D73E98C74E98A76E98978E9877A
+EA867CEA847DEA827FEA8181EA7F83EA7E84EA7C86EA7B88EA798AEA778BEB768DEB748F
+EB7391EB7192EB7094EB6E96E96E97E86D99E66D9AE46C9BE36C9DE16C9EDF6BA0DE6BA1
+DC6AA2DA6AA4D96AA5D769A6D569A8D469A9D268ABD068ACCF67ADCD67AFCB67B0CA66B1
+C866B3C665B4C565B6C365B7C164B8C064BABE63BBBC63BCBB63BEB962BFB762C1B661C2
+B461C3B261C5B160C6AF60C7AD5FC9AC5FCAAA5FCCA85ECDA75ECEA55ED0A35DD1A25DD2
+A05CD49E5CD59D5CD79B5BD8995BD9985ADB965ADC945BDC935CDD915DDD905EDD8E5FDD
+8D60DE8B61DE8962DE8863DF8664DF8565DF8366E08267E08068E07E69E07D6AE17B6BE1
+7A6CE1786DE2776EE2756FE27370E27271E37072E36F73E36D73E46C74E46A75E46976E5
+6777E56578E56479E5627AE6617BE65F7CE65E7DE75C7EE75A7FE75980E75781E85682E8
+5483E85384E95185E94F86E94E87EA4C88EA4B89EA498AEA488BEB468CEB468DEA468FE8
+4690E74691E64693E54694E34696E24697E14698E0469ADE469BDD469CDC469EDA469FD9
+46A1D846A2D746A3D546A5D446A6D346A7D246A9D046AACF46ACCE46ADCC46AECB46B0CA
+46B1C946B2C746B4C646B5C546B7C346B8C246B9C146BBC046BCBE46BDBD46BFBC46C0BB
+46C2B946C3B846C4B746C6B546C7B446C8B346CAB246CBB046CDAF46CEAE46CFAD46D1AB
+46D2AA49D2A84CD2A74FD2A552D2A455D2A258D3A15BD39F5ED39D61D39C64D39A67D399
+6AD3976ED39671D39474D39277D4917AD48F7DD48E80D48C83D48B86D48989D4878CD486
+8FD48492D48395D58198D5809BD57E9ED57DA1D57BA4D579A7D578AAD576ADD575B0D573
+B3D672B6D670B9D66EBDD66DC0D66BC3D66AC6D668C9D667CCD665CFD663D2D762D5D760
+D8D75FDBD75DDED75CE1D75A
+  </palette>
+</flame>

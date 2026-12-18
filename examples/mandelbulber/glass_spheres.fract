@@ -1,0 +1,34 @@
+# Mandelbulber settings file
+# version 2.26
+# only modified parameters
+[main_parameters]
+camera 0 -6 1,5;
+target 0 0 0;
+camera_top 0 0 1;
+formula_1 2;
+fractal_position 100 0 0;
+raytraced_reflections true;
+mat1_is_defined true;
+light1_is_defined true;
+mat2_is_defined true;
+mat2_reflectance 0,8;
+mat2_transparency_of_surface 0,7;
+mat2_transparency_index_of_refraction 1,5;
+mat2_transparency_interior_color 8000 ffff 8000;
+mat2_transparency_of_interior 0,8;
+mat2_surface_color 2000 2000 8000;
+mat2_use_colors_from_palette false;
+mat3_is_defined true;
+mat3_surface_color ffff 8000 2000;
+mat3_use_colors_from_palette false;
+mat3_reflectance 0,3;
+primitive_sphere_1_enabled true;
+primitive_sphere_1_radius 1;
+primitive_sphere_1_material_id 2;
+primitive_sphere_2_enabled true;
+primitive_sphere_2_position 1,6 1,5 -0,4;
+primitive_sphere_2_radius 0,6;
+primitive_sphere_2_material_id 3;
+primitive_plane_1_enabled true;
+primitive_plane_1_position 0 0 -1;
+primitive_plane_1_material_id 3;

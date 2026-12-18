@@ -1,0 +1,37 @@
+<!-- bio_fern
+Barnsley's fern (Barnsley 1988; the four affine maps, probabilities .02/.84/.07/.07) bent into 3D:
+the rachis map also tilts each copy 2.5 deg out of the plane, so the frond arches and the tip curls like an
+unrolling fiddlehead; the two leaflet maps cup the pinnae 20 deg.  Barnsley's maps leave z alone, so each
+map also scales z by its own contraction (sqrt |det|: 0.85, 0.32, 0.33) -- without it a pinna keeps the
+depth of the whole frond.  The final xform stands the frond up 50 deg. -->
+<flame name="bio_fern" version="4kfract u663 bio3d" size="1280 1280" center="-0.0338456 -0.020703" scale="461.726" oversample="1" filter="0.5" quality="400" background="0 0 0" brightness="4" gamma="4" vibrancy="1" cam_pitch="0.9" cam_yaw="3.3" cam_persp="0.12" cam_zoom="1" sld_render_enabled="1" sld_render_ao_enabled="1" sld_render_ao_intensity="0.7" sld_render_ao_search_radius="5.0" sld_render_ao_blur_radius="1.5" sld_render_ao_radius_samples="6" sld_render_ao_azimuth_samples="7" sld_render_ao_falloff="0.5" sld_render_ao_affect_diffuse="0.3" sld_render_shadow_type="OFF" sld_render_material_count="1" sld_render_material_diffuse0="0.9" sld_render_material_ambient0="0.4" sld_render_material_phong0="0.06" sld_render_material_phong_size0="10" sld_render_material_phong_red0="1.0" sld_render_material_phong_green0="1.0" sld_render_material_phong_blue0="1.0" sld_render_material_refl_map_intensity0="0.0" sld_render_material_refl_map_filename0="" sld_render_material_refl_mappping0="BLINN_NEWELL" sld_render_material_light_diif_func0="COSA" sld_render_ligtht_count="2" sld_render_light_altitude0="55" sld_render_light_azimuth0="-35" sld_render_light_intensity0="0.75" sld_render_light_red0="0.6" sld_render_light_green0="0.85" sld_render_light_blue0="0.4" sld_render_light_shadows0="0" sld_render_light_shadow_intensity0="0.6" sld_render_light_altitude1="25.0" sld_render_light_azimuth1="140.0" sld_render_light_intensity1="0.5" sld_render_light_red1="0.75" sld_render_light_green1="0.85" sld_render_light_blue1="1.0" sld_render_light_shadows1="0" sld_render_light_shadow_intensity1="0.0">
+  <xform weight="0.02" color="0" symmetry="-1" affine3D="1" affine3D_translateX="0" affine3D_translateY="0" affine3D_translateZ="0" affine3D_scaleX="1" affine3D_scaleY="1" affine3D_scaleZ="0" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="0 0 0 0.16 0 0"/>
+  <xform weight="0.84" color="1" symmetry="0.6" affine3D="1" affine3D_translateX="0" affine3D_translateY="0" affine3D_translateZ="0" affine3D_scaleX="1" affine3D_scaleY="1" affine3D_scaleZ="0.85" affine3D_rotateX="2.5" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="0.85 -0.04 0.04 0.85 0 1.6"/>
+  <xform weight="0.07" color="1" symmetry="0" affine3D="1" affine3D_translateX="0" affine3D_translateY="0" affine3D_translateZ="0" affine3D_scaleX="1" affine3D_scaleY="1" affine3D_scaleZ="0.32" affine3D_rotateX="0" affine3D_rotateY="20" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="0.2 0.23 -0.26 0.22 0 1.6"/>
+  <xform weight="0.07" color="1" symmetry="0" affine3D="1" affine3D_translateX="0" affine3D_translateY="0" affine3D_translateZ="0" affine3D_scaleX="1" affine3D_scaleY="1" affine3D_scaleZ="0.33" affine3D_rotateX="0" affine3D_rotateY="-20" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="-0.15 0.26 0.28 0.24 0 0.44"/>
+  <finalxform weight="1" color="0" symmetry="1" affine3D="1" affine3D_translateX="-0.092201" affine3D_translateY="-0.504712" affine3D_translateZ="-1.08426" affine3D_scaleX="0.234874" affine3D_scaleY="0.234874" affine3D_scaleZ="0.234874" affine3D_rotateX="50" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <palette count="256" format="RGB">
+3C32163C32163C32163B33163B33163B33163B33163B34163A34163A34163A34163A3416
+3A3516393516393516393516393516393616383616383616383616383716383716373716
+373716373716373815373815373815363815363815363915363915363915353915353A15
+353A15353A15353A15343A15343B15343B15343B15343B15333B15333C15333C15333C15
+333C15323D15323D15323D15323D15323D15313E15313E15313E15313E15313F15303F15
+303F15303F15303F153040152F40152F40152F40152F40152F41152E41152E41152E4115
+2E42152E42152D42152D42152D42152D43142D43142D43142C43142C43142C44142C4414
+2C44142B44142B45142B45142B45142B45142A45142A46142A46142A46142A4614294614
+294714294714294714294714284814284814284814284814284914284914284A14284A14
+284B14284B14274B15274C15274C15274D15274D15274E15274E15274E15274F15274F15
+275015275015275115275115275115265216265216265316265316265416265416265516
+265516265516265616265616265716265716265816265816265816255917255917255A17
+255A17255B17255B17255B17255C17255C17255D17255D17255E17255E17255E17255F17
+245F18246018246018246118246118246118246218246218246318246318246418246418
+246418246518246518236619236619236719236719236719236819236819236919246919
+256A19266B1A276C1A286D1A296E1B2A6F1B2B6F1B2C701C2E711C2F721C30731D31741D
+32741D33751E34761E35771E36781F38791F397A1F3A7A203B7B203C7C203D7D213E7E21
+3F7F214080224280224381224482234583234684234785244885244986244A87254C8825
+4D89254E8A264F8B26508B26518C27528D27538E27548F28569028579128589129599229
+5A93295B942A5C952A5D962A5E962A60972B61982B62992B639A2C649B2C659C2C669C2D
+679D2D689E2D6A9F2E6BA02E6CA12E6DA22F6EA22F6FA32F70A43071A53072A63074A731
+75A73176A83177A93278AA32
+  </palette>
+</flame>

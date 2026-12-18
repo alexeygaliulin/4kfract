@@ -1,0 +1,12 @@
+<!-- vicsek_21111
+test -->
+<flame name="vicsek_21111" version="4kfract u664" size="900 900" center="0.5 0.5" scale="760" oversample="1" filter="0.5" quality="300" background="0 0 0" brightness="4" gamma="4">
+  <xform weight="2" color="0.05" linear="1" coefs="0.333333333 0 0 0.333333333 0.333333333 0.333333333"/>
+  <xform weight="1" color="0.28" linear="1" coefs="0.333333333 0 0 0.333333333 0 0.333333333"/>
+  <xform weight="1" color="0.5" linear="1" coefs="0.333333333 0 0 0.333333333 0.666666667 0.333333333"/>
+  <xform weight="1" color="0.72" linear="1" coefs="0.333333333 0 0 0.333333333 0.333333333 0"/>
+  <xform weight="1" color="0.95" linear="1" coefs="0.333333333 0 0 0.333333333 0.333333333 0.666666667"/>
+  <palette count="256" format="RGB">
+5A12306A1A3E7B24507F2F62883C74914B839A5A92A3699FAC78ABB587B7BE96C3C7A5CFD0B4DBD9C3E7E2D2F3EBE1FFD9C8F0C7AFE1B596D2A37DC39164B47F4BA56D32965B1987490038370025250012130000 0A0000 050000 030000 020000 010000 000000
+  </palette>
+</flame>

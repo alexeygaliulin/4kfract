@@ -1,0 +1,33 @@
+# Mandelbulber settings file
+# version 2.34
+# only modified parameters
+[main_parameters]
+ambient_occlusion_enabled true;
+camera 1.48601571428571 -2.97203142857143 0.990677142857142;
+camera_distance_to_target 3.46737;
+camera_rotation 26.5650511770779 -16.6015495990203 0;
+camera_top -0.1277753129999879 0.2555506259999764 0.9583148474999099;
+detail_level 2;
+flight_last_to_render 0;
+formula_1 608;
+fov 53.130102354156;
+keyframe_last_to_render 0;
+light1_is_defined true;
+mat1_is_defined true;
+mat1_specular 4;
+mat1_specular_width 0.063;
+mat1_surface_color_gradient 0 fd6029 999 698403 1999 fff59b 2999 f5bd22 3999 0b5e87 5000 c68876 5999 a51c64 7000 3b9fee 7999 d4ffd4 9000 aba53c;
+raytraced_reflections true;
+[fractal_1]
+IFS_abs_x true;
+IFS_abs_y true;
+IFS_abs_z true;
+IFS_direction_0 2.62 1 -1.62;
+IFS_direction_1 -1.62 2.62 1;
+IFS_direction_2 1 -1.62 2.62;
+IFS_enabled_0 true;
+IFS_enabled_1 true;
+IFS_enabled_2 true;
+IFS_offset 1 1 1;
+IFS_rotation_enabled true;
+IFS_scale 2.62;

@@ -1,0 +1,13 @@
+# crystal_grow.arg -- u673: grow a crystal flame of examples/crystal with flat facets
+#
+#     luajit 4kfract.lua -args:examples/crystal/crystal_grow.arg --flame-import examples/crystal/crystal_quartz.flame
+#
+# --grow draws the flame by deterministic recursion (no noise); --grow-leaf box draws a cut-off piece as
+# the box of the attractor, so a sponge is cubes and a prism keeps its faces.  Without this file the same
+# flame renders with the chaos game (add --chaos-3d-persp), like any other.
+# Make them again, or change a model: python3 tools/crystalflames.py examples/crystal
+-import-dir:examples/crystal
+-flame-import:crystal_menger.flame
+-grow
+-grow-leaf:box
+-grow-ss:2

@@ -1,0 +1,35 @@
+<!-- crystal_octa
+The octahedron flake: six octahedra of one half at the corners.  Similarity dimension log 6 / log 2 = 2.5850. -->
+<flame name="crystal_octa" version="4kfract u673 crystal" size="1280 1280" center="-0.0392011 -0.0412101" scale="528.244" oversample="1" filter="0.5" quality="400" background="0 0 0" brightness="4" gamma="4" vibrancy="1" cam_pitch="1.1" cam_yaw="0.5" cam_persp="0.12" cam_zoom="1" sld_render_enabled="1" sld_render_ao_enabled="1" sld_render_ao_intensity="0.7" sld_render_ao_search_radius="5.0" sld_render_ao_blur_radius="1.5" sld_render_ao_radius_samples="6" sld_render_ao_azimuth_samples="7" sld_render_ao_falloff="0.5" sld_render_ao_affect_diffuse="0.3" sld_render_shadow_type="OFF" sld_render_material_count="1" sld_render_material_diffuse0="0.9" sld_render_material_ambient0="0.45" sld_render_material_phong0="0.06" sld_render_material_phong_size0="10" sld_render_material_phong_red0="1.0" sld_render_material_phong_green0="1.0" sld_render_material_phong_blue0="1.0" sld_render_material_refl_map_intensity0="0.0" sld_render_material_refl_map_filename0="" sld_render_material_refl_mappping0="BLINN_NEWELL" sld_render_material_light_diif_func0="COSA" sld_render_ligtht_count="2" sld_render_light_altitude0="55" sld_render_light_azimuth0="-35" sld_render_light_intensity0="1.2" sld_render_light_red0="1" sld_render_light_green0="0.6" sld_render_light_blue0="0.65" sld_render_light_shadows0="0" sld_render_light_shadow_intensity0="0.6" sld_render_light_altitude1="25.0" sld_render_light_azimuth1="140.0" sld_render_light_intensity1="0.5" sld_render_light_red1="0.75" sld_render_light_green1="0.85" sld_render_light_blue1="1.0" sld_render_light_shadows1="0" sld_render_light_shadow_intensity1="0.0">
+  <xform weight="1" color="0" symmetry="0" affine3D="1" affine3D_translateX="0.5" affine3D_translateY="0" affine3D_translateZ="0" affine3D_scaleX="0.5" affine3D_scaleY="0.5" affine3D_scaleZ="0.5" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <xform weight="1" color="0.2" symmetry="0" affine3D="1" affine3D_translateX="-0.5" affine3D_translateY="0" affine3D_translateZ="0" affine3D_scaleX="0.5" affine3D_scaleY="0.5" affine3D_scaleZ="0.5" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <xform weight="1" color="0.4" symmetry="0" affine3D="1" affine3D_translateX="0" affine3D_translateY="0.5" affine3D_translateZ="0" affine3D_scaleX="0.5" affine3D_scaleY="0.5" affine3D_scaleZ="0.5" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <xform weight="1" color="0.6" symmetry="0" affine3D="1" affine3D_translateX="0" affine3D_translateY="-0.5" affine3D_translateZ="0" affine3D_scaleX="0.5" affine3D_scaleY="0.5" affine3D_scaleZ="0.5" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <xform weight="1" color="0.8" symmetry="0" affine3D="1" affine3D_translateX="0" affine3D_translateY="0" affine3D_translateZ="0.5" affine3D_scaleX="0.5" affine3D_scaleY="0.5" affine3D_scaleZ="0.5" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <xform weight="1" color="1" symmetry="0" affine3D="1" affine3D_translateX="0" affine3D_translateY="0" affine3D_translateZ="-0.5" affine3D_scaleX="0.5" affine3D_scaleY="0.5" affine3D_scaleZ="0.5" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <finalxform weight="1" color="0" symmetry="1" affine3D="1" affine3D_translateX="-0.00119013" affine3D_translateY="7.1665e-05" affine3D_translateZ="-0.00559798" affine3D_scaleX="1.1534" affine3D_scaleY="1.1534" affine3D_scaleZ="1.1534" affine3D_rotateX="0" affine3D_rotateY="0" affine3D_rotateZ="0" affine3D_shearXY="0" affine3D_shearXZ="0" affine3D_shearYX="0" affine3D_shearYZ="0" affine3D_shearZX="0" affine3D_shearZY="0" coefs="1 0 0 1 0 0"/>
+  <palette count="256" format="RGB">
+6E0F236F0F236F0F23700F24710F24711024721024721024731025741025741025751025
+7610257611267711267711267811267911267911277A11277B11277B11277C12277C1228
+7D12287E12287E12287F122880122880122981132981132982132983132983132A84132A
+85132A85132A86132A86142B87142B88142B88142B89142B8A142C8A142C8B142C8B152C
+8C152C8D152D8D152D8E152D8F152D8F152D90152E91152E91162E92162E92162E93162F
+94162F94162F95162F96162F9617309717309717309817309917309917319A17319B1731
+9B17319C18319C18329D18329E18329E18329F1832A01832A01833A11933A11933A21933
+A31933A31934A41934A51934A51934A61934A61A35A71A35A81A35A81A35A91A35AA1A36
+AA1A36AB1A36AB1B36AC1B36AD1B37AD1B37AE1B37AF1B37AF1B37B01B38B11B38B11C38
+B21C38B21C38B31C39B41C39B41C39B51C39B61C39B61D3AB71D3AB71D3AB81D3AB91D3A
+B91D3BBA1D3BBB1D3BBB1D3BBC1E3BBC1E3CBD1E3CBE1E3CBE1E3CBF1F3DBF203EC0213E
+C0223FC12340C12441C22441C22542C22643C32743C32844C42945C42A46C52B46C52B47
+C62C48C62D48C72E49C72F4AC8304AC8314BC9314CC9324DCA334DCA344ECA354FCB364F
+CB3750CC3751CC3852CD3952CD3A53CE3B54CE3C54CF3D55CF3D56D03E56D03F57D14058
+D14159D24259D2435AD2445BD3445BD3455CD4465DD4475ED5485ED5495FD64A60D64A60
+D74B61D74C62D84D62D84E63D94F64D95065DA5065DA5166DA5267DB5367DB5468DC5569
+DC566ADD576ADD576BDE586CDE596CDF5A6DDF5B6EE05C6EE05D6FE15D70E15E71E25F71
+E26072E26173E36273E36374E46375E46476E56576E56677E66778E66878E76979E7697A
+E86A7AE86B7BE96C7CE96D7DEA6E7DEA6F7EEA707FEB707FEB7180EC7281EC7382ED7482
+ED7583EE7684EE7684EF7785EF7886F07986F07A87F17B88F17C89F27C89F27D8AF27E8B
+F37F8BF3808CF4818DF4828EF5838EF5838FF68490F68590F78691F78792F88892F88993
+F98994F98A95FA8B95FA8C96
+  </palette>
+</flame>

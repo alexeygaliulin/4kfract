@@ -1,0 +1,31 @@
+# Mandelbulber settings file
+# version 2.34
+# only modified parameters
+[main_parameters]
+ambient_occlusion_enabled true;
+camera 3.08598313 5.650680874 3.282092647;
+camera_distance_to_target 7.225184178;
+camera_rotation 151.6537771 -26.69098636 0;
+camera_top -0.2153704642 -0.3941844695 0.8934395151;
+detail_level 2;
+flight_last_to_render 0;
+formula_1 10;
+fov 11.9517904;
+keyframe_last_to_render 0;
+light1_is_defined true;
+mat1_is_defined true;
+mat1_specular 4;
+mat1_specular_width 0.063;
+mat1_surface_color_gradient 0 6e0f23 312 731025 625 781126 937 7e1228 1250 831329 1562 88142b 1875 8d152d 2187 92162e 2500 971730 2812 9c1832 3125 a11933 3437 a61a35 3750 ac1b36 4062 b11c38 4375 b61d3a 4687 bb1d3b 5000 c0223f 5312 c42945 5625 c8304a 5937 cb3750 6250 d03e56 6562 d3455c 6875 d74c62 7187 db5367 7500 df5a6d 7812 e36273 8125 e76979 8437 ea707f 8750 ee7684 9062 f27e8b 9375 f68590 9687 fa8c96;
+raytraced_reflections true;
+target 0.02102505123 -0.03057924179 0.03669561681;
+[fractal_1]
+IFS_abs_x true;
+IFS_abs_y true;
+IFS_abs_z true;
+IFS_direction_0 0.7071067812 -0.7071067812 0;
+IFS_direction_1 0.7071067812 0 -0.7071067812;
+IFS_enabled_0 true;
+IFS_enabled_1 true;
+IFS_offset 1 0 0;
+IFS_scale 2;

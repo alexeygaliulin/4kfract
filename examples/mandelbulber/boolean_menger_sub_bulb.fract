@@ -1,0 +1,18 @@
+# Mandelbulber settings file
+# version 2.26
+# only modified parameters
+[main_parameters]
+boolean_operators true;
+camera 2,5 -4 2;
+target 0 0 0;
+camera_top 0 0 1;
+fov 53,130102354156;
+formula_1 7;
+formula_2 2;
+fractal_enable_2 true;
+boolean_operator_1 2;
+formula_position_2 0,6 -0,6 0,6;
+formula_scale_2 0,8;
+detail_level 1;
+light1_is_defined true;
+mat1_is_defined true;
