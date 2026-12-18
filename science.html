@@ -1,0 +1,801 @@
+<meta charset="utf-8">
+<title>The Science of Fractals &mdash; 4kfract</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+/* The same tokens index.html uses, so the two pages are one site. */
+:root {
+  --bg: #f4f1ec; --bg-sunk: #e8e3da; --panel: #ffffff;
+  --ink: #1b1d21; --ink-soft: #585c64; --rule: #d6cfc3;
+  --copper: #a8551d; --cyan: #1d6b76;
+  --term-bg: #16181d; --term-fg: #e7e3da; --term-dim: #8b9099;
+  --model: #1d6b76; --analogue: #6b5a1d; --visual: #76331d; --method: #3d1d76;
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1216; --bg-sunk: #0a0c0f; --panel: #171b21;
+    --ink: #e9e6e0; --ink-soft: #9aa1ab; --rule: #2a3038;
+    --copper: #e08b4c; --cyan: #6fc9d6;
+    --term-bg: #0a0c0f; --term-fg: #e7e3da; --term-dim: #78808c;
+    --model: #6fc9d6; --analogue: #d6c16f; --visual: #e08b4c; --method: #b79ff0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1216; --bg-sunk: #0a0c0f; --panel: #171b21;
+  --ink: #e9e6e0; --ink-soft: #9aa1ab; --rule: #2a3038;
+  --copper: #e08b4c; --cyan: #6fc9d6;
+  --term-bg: #0a0c0f; --term-fg: #e7e3da; --term-dim: #78808c;
+  --model: #6fc9d6; --analogue: #d6c16f; --visual: #e08b4c; --method: #b79ff0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--body);
+       font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:1180px; margin-inline:auto;
+        padding-left:max(16px, env(safe-area-inset-left, 0px));
+        padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+a { color: var(--copper); }
+a:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+code, kbd { font-family: var(--mono); }
+
+.masthead { background:var(--bg-sunk); border-bottom:1px solid var(--rule);
+            padding:2.2rem 0 1.6rem; }
+.masthead h1 { font-family:var(--display); font-weight:800; font-size:clamp(1.7rem,4.4vw,2.9rem);
+               line-height:1.1; margin:0 0 .5rem; }
+.masthead .lede { color:var(--ink-soft); max-width:62ch; margin:0 0 1rem; }
+.back { font-size:.92rem; }
+
+.legend { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin-top:1rem;
+          padding-top:1rem; border-top:1px solid var(--rule); }
+.legend div { font-size:.86rem; color:var(--ink-soft); flex:1 1 15em; }
+
+.chip { display:inline-block; font-family:var(--mono); font-size:.72rem;
+        font-weight:500; letter-spacing:.04em; padding:1px 8px; border-radius:999px;
+        border:1px solid currentColor; vertical-align:2px; }
+.c-MODEL { color:var(--model); } .c-ANALOGUE { color:var(--analogue); }
+.c-VISUAL { color:var(--visual); } .c-METHOD { color:var(--method); }
+
+.row { background:var(--panel); border:1px solid var(--rule); border-radius:10px;
+       margin:1.6rem 0; overflow:hidden; }
+.rowhead { padding:1rem 1.2rem .8rem; border-bottom:1px solid var(--rule); }
+.rowhead h2 { font-family:var(--display); font-size:1.35rem; margin:0 0 .25rem; font-weight:600; }
+.rowhead .flag { font-family:var(--mono); font-size:.82rem; color:var(--copper); }
+.rowhead p { margin:.45rem 0 0; color:var(--ink-soft); font-size:.94rem; max-width:80ch; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:0; }
+.side { padding:1rem 1.2rem 1.3rem; }
+.side + .side { border-left:1px solid var(--rule); }
+.side h3 { font-size:.78rem; text-transform:uppercase; letter-spacing:.09em;
+           color:var(--ink-soft); margin:0 0 .7rem; font-weight:600; }
+.side img { width:100%; height:auto; display:block; border-radius:6px;
+            background:var(--term-bg); border:1px solid var(--rule); }
+.side p { font-size:.92rem; margin:.7rem 0 0; }
+.cmdline { background:var(--term-bg); color:var(--term-fg); font-family:var(--mono);
+           font-size:.76rem; line-height:1.55; padding:.6rem .7rem; border-radius:6px;
+           margin-top:.7rem; overflow-x:auto; white-space:pre; }
+.gap { border:1px dashed var(--rule); border-radius:6px; padding:.9rem 1rem;
+       background:var(--bg-sunk); }
+.gap b { display:block; margin-bottom:.35rem; }
+.gap p { font-size:.92rem; margin:.5rem 0 0; color:var(--ink-soft); }
+.shared { font-size:.84rem; color:var(--ink-soft); font-style:italic;
+          padding:0 1.2rem 1rem; margin:0; }
+
+footer { background:var(--bg-sunk); border-top:1px solid var(--rule);
+         margin-top:3rem; padding:2rem 0 3rem; }
+footer h2 { font-family:var(--display); font-size:1.2rem; margin:0 0 .5rem; font-weight:600; }
+footer p { color:var(--ink-soft); max-width:78ch; }
+
+@media (max-width: 760px) {
+  .pair { grid-template-columns:1fr; }
+  .side + .side { border-left:none; border-top:1px solid var(--rule); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="back"><a href="index.html">&larr; 4kfract render modes</a></p>
+    <h1>The Science of Fractals</h1>
+    <p class="lede">
+      Every generator in <code>sci.lua</code>, beside the same mathematics
+      done in one of 4kfract&rsquo;s fractal modes. The left column is the
+      scientific engine; the right is what happens when the same object is
+      reached a different way. Where there is no right-hand picture, the row
+      says why rather than showing something that merely resembles it.
+    </p>
+    <p class="lede">
+      The pairings and the grounding tags come from an analysis of what
+      each engine actually computes, taken from the code rather than from
+      what the flags are called. Every picture on this page was rendered by
+      the program itself, at the command printed beneath it.
+    </p>
+    <div class="legend">
+      <div><span class="chip c-MODEL">MODEL</span> &mdash; the computation IS a published scientific model; the numbers mean something.</div>
+      <div><span class="chip c-ANALOGUE">ANALOGUE</span> &mdash; the same mathematics appears in a real theory, but it is explored as imagery rather than solved.</div>
+      <div><span class="chip c-VISUAL">VISUAL</span> &mdash; the output resembles a phenomenon without sharing its mechanism.</div>
+      <div><span class="chip c-METHOD">METHOD</span> &mdash; the technique is one science uses, independent of the formula.</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="row" id="gen-cgr">
+  <div class="rowhead">
+    <h2>Chaos game representation <span class="chip c-MODEL">MODEL</span></h2>
+    <div class="flag">--gen cgr</div>
+    <p>Genome structure — Jeffrey 1990. A DNA sequence read as a walk, where a repeated subsequence becomes a self-similar block.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_cgr.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>The real sequence drops in. Structure in the picture is structure in the genome: the voids are the dinucleotides that sequence does not use.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen cgr --out cgr</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --flame (the IFS chaos game)</h3>
+<img src="fractals/right_cgr.jpg" alt="4kfract &amp;mdash; --flame (the IFS chaos game)" loading="lazy">
+<p>The same game, driven by a Markov rule instead of a genome: four corner maps at ratio 0.5, two transitions forbidden through the flame's own <code>chaos=</code> weights. Forbid a pair and the voids appear — which is what the biology is doing. Drive it with no rule at all and the square fills uniformly, which is the measurement the picture is making.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --flame --flame-import examples/science/cgr4.flame</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-rd">
+  <div class="rowhead">
+    <h2>Reaction diffusion <span class="chip c-MODEL">MODEL</span></h2>
+    <div class="flag">--gen rd</div>
+    <p>Morphogenesis — Turing 1952, Gray–Scott. Animal coat patterns, chemical waves, the spacing of spots.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_rd.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>Two concentrations on a grid, integrated until the pattern stops changing. Nine presets; the seed makes a run reproducible.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen rd --preset coral --out rd</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --table field --field-from</h3>
+<img src="fractals/right_rd.jpg" alt="4kfract &amp;mdash; --table field --field-from" loading="lazy">
+<p>A field is not an orbit, and for a long time that meant the fractal side could not draw one. It can now: the generator writes its grid out and the table engine renders it, with the relief, contour and raytrace passes that come with it. No fractal mode integrates a partial differential equation and none is pretending to: the chemistry was done by the generator. What the fractal side adds is its own rendering of the result — the same concentrations, with a height, a contour set or a lit surface available to them. The pattern is the model's; the picture is the engine's.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen rd --preset coral --viz csv --out rd
+luajit cgi-bin/4kfract.lua --table field --field-from rd.csv \
+  --palette viridis</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-dla">
+  <div class="rowhead">
+    <h2>Diffusion-limited aggregation <span class="chip c-MODEL">MODEL</span></h2>
+    <div class="flag">--gen dla</div>
+    <p>Electrodeposition, mineral dendrites, coral, dielectric breakdown — Witten–Sander 1981.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_dla.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>Particles released one at a time, wandering until they touch the cluster and stick. The dendrite is the result of that rule, not a drawing of one.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen dla --out dla</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --flame with dla_wf</h3>
+<img src="fractals/right_dla.jpg" alt="4kfract &amp;mdash; --flame with dla_wf" loading="lazy">
+<p>The same growth rule wrapped as a flame variation, so it runs inside the log-density pipeline instead of a generator. The mechanism is the model's; the rendering is photon-count imaging. The analysis behind this page calls that MODEL inside a VISUAL pipeline, which is exactly what the pair shows.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --flame --flame-import examples/science/dla.flame</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-attractor">
+  <div class="rowhead">
+    <h2>Strange attractors <span class="chip c-MODEL">MODEL</span></h2>
+    <div class="flag">--gen attractor</div>
+    <p>Atmospheric convection (Lorenz 1963 is literally a convection model), circuits, chemical chaos.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_attractor.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>Named systems integrated and accumulated into a density image — lorenz, rossler and chua are ODE systems; <b>henon is a map</b> — iterated, not integrated — which this page had wrong until recently, because the help text it was copied from had it wrong too. Four more are available by name: rikitake (a published model of geomagnetic reversals), halvorsen, thomas and aizawa. <code>--gen-formula</code> still takes a system of your own.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen attractor --name lorenz --out lorenz</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --table attractor</h3>
+<img src="fractals/table_attractor.jpg" alt="4kfract &amp;mdash; --table attractor" loading="lazy">
+<p>Thirteen polynomial maps from Sprott's surveys of chaotic systems, pooled into a float table and shaded in one correlator pass. Same object, different question: the generator integrates a named physical system, the table engine samples a family of maps.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --table attractor --table-map latoocarfian \
+  --table-mode 2 --table-super 4 --table-smooth 2 --table-gamma 0.5</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-basin">
+  <div class="rowhead">
+    <h2>Root basins <span class="chip c-MODEL">MODEL</span> <span class="chip c-ANALOGUE">ANALOGUE</span></h2>
+    <div class="flag">--gen basin</div>
+    <p>Root-finding dynamics; the magnetic pendulum. Numerical analysis watching itself work.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_basin.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>Which root a starting point converges to, over five number systems, with Newton, Halley or Householder as the solver.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen basin --gen-formula "z^5-1" \
+  --basin-method householder --out basin</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; escape-time + --iso, convergence as elevation</h3>
+<img src="fractals/right_basin.jpg" alt="4kfract &amp;mdash; escape-time + --iso, convergence as elevation" loading="lazy">
+<p>The same iteration in the escape-time engine, with the bail test turned inside out: stop when the orbit stops moving — then the iso pass reads that count as an elevation. The basins become terraces and each root a funnel, so you can see how much faster the orbit settles near a root than on a boundary. The flat version colours by <em>how long</em> where the generator colours by <em>which root</em>; the relief shows the same number as a surface, which is how numerical analysts draw a convergence rate.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua "z=z-(z^5-1)/(5*z^4)" --julia \
+  --xmin -1.6 --xmax 1.6 --ymin -1.6 --ymax 1.6 --iter 60 \
+  --bail-fn "|z-zp| &lt;= 1e-6" --iso --iso-scale 0.5 \
+  --palette inferno --cycle 8</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-surface">
+  <div class="rowhead">
+    <h2>Height fields <span class="chip c-MODEL">MODEL</span></h2>
+    <div class="flag">--gen surface</div>
+    <p>Terrain and rough interfaces — fractional Brownian motion at a chosen Hurst exponent, the standard fractal-terrain statistic.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_surface.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>A height field with a chosen Hurst exponent, which is the parameter the terrain literature measures. <code>--type wm</code> builds the surface from a Weierstrass–Mandelbrot sum instead, which is the same roughness reached from a series rather than from a noise.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen surface --type fbm --out surface</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --iso over an escape field</h3>
+<img src="fractals/iso.jpg" alt="4kfract &amp;mdash; --iso over an escape field" loading="lazy">
+<p>The iso pass treats the escape value as an elevation and draws the contours of it, which is the cartographic relief method applied to a field that is not terrain. METHOD on the right, MODEL on the left: the technique is the same, what it measures is not.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --3d --complex3d --julia --cre -0.63 --cim 0.19 \
+  "z=sqrt(1/(conj(((c-z^(1/3))^(1/3))^4))^5)" --iso --iso-scale 0.5</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-lsystem">
+  <div class="rowhead">
+    <h2>L-systems <span class="chip c-MODEL">MODEL</span></h2>
+    <div class="flag">--gen lsystem</div>
+    <p>Plant branching morphology — Lindenmayer systems, the canonical botany formalism. Ten presets.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_lsystem.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>A grammar rewrites a string, a turtle draws it. The branching angle and the rewrite rule are the biology.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen lsystem --preset plant --out plant</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --chaos --chaos-preset fern</h3>
+<img src="fractals/chaos.jpg" alt="4kfract &amp;mdash; --chaos --chaos-preset fern" loading="lazy">
+<p>Barnsley's fern: four affine maps whose attractor <em>is</em> a frond, reached by playing the chaos game rather than by growing anything. The L-system builds the plant step by step; the IFS states the finished shape as a fixed point and lets the walker find it.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --chaos --chaos-preset fern --chaos-quality high</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-hofstadter">
+  <div class="rowhead">
+    <h2>Hofstadter butterfly <span class="chip c-MODEL">MODEL</span></h2>
+    <div class="flag">--gen hofstadter</div>
+    <p>Electrons on a lattice in a magnetic field — Hofstadter 1976, the Harper spectrum.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_hofstadter.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>Energy against magnetic flux per plaquette. The self-similarity is in the spectrum of an operator, not in an orbit.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen hofstadter --out harper</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --table field --field-from</h3>
+<img src="fractals/right_hofstadter.jpg" alt="4kfract &amp;mdash; --table field --field-from" loading="lazy">
+<p>This was the hardest row on the page to fill honestly, because the butterfly is a set of <em>eigenvalues</em> — no amount of iterating a map reaches it. It is here because the fractal side no longer has to compute a picture in order to render one: the generator diagonalises, exports the grid, and the table engine draws it. The self-similarity is in the spectrum of an operator, and it survives the trip.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen hofstadter --viz csv --out harper
+luajit cgi-bin/4kfract.lua --table field --field-from harper.csv \
+  --palette cubehelix</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-apollonian">
+  <div class="rowhead">
+    <h2>Apollonian packing <span class="chip c-MODEL">MODEL</span> <span class="chip c-ANALOGUE">ANALOGUE</span></h2>
+    <div class="flag">--gen apollonian</div>
+    <p>Sphere and circle packing, foams, granular contact networks. Packing statistics are studied as such.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_apollonian.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>The exact gasket, built by Descartes' circle theorem to a chosen depth.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen apollonian --depth 6 --cmap turbo --out apollonian</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --table apollonian</h3>
+<img src="fractals/right_apollonian.jpg" alt="4kfract &amp;mdash; --table apollonian" loading="lazy">
+<p>The table engine's own generator, accumulated as a density rather than drawn as circles. The same packing; the difference is that one knows it is drawing circles and the other is counting visits to pixels.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --table apollonian \
+  --table-smooth 2 --table-gamma 0.6 --palette cubehelix</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-spirograph">
+  <div class="rowhead">
+    <h2>Spirograph and plane curves <span class="chip c-MODEL">MODEL</span> <span class="chip c-ANALOGUE">ANALOGUE</span></h2>
+    <div class="flag">--gen spirograph</div>
+    <p>Harmonograph traces, Lissajous figures (real oscilloscope physics), phyllotaxis — 74 curves including Vogel's sunflower model and the Gielis superformula.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_spiro.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>A curve from its own parametrisation, optionally wrapped onto a sphere.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen spirograph --name hypotrochoid \
+  --spiro-ball globe --ball-rings 48 --cmap plasma</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --table-from-spiro</h3>
+<img src="fractals/conv_spiro_table.jpg" alt="4kfract &amp;mdash; --table-from-spiro" loading="lazy">
+<p>The same curve handed to the table engine as a walk, so the picture is the density of time spent rather than the line itself. Where the curve is slow it is bright: the render measures the parametrisation, which the drawn curve hides.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua \
+  --table-from-spiro "x=(5+0.6*pow(abs(sin(5.5*t)),3)*sign(sin(5.5*t)))*cos(t)"</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-quasicrystal">
+  <div class="rowhead">
+    <h2>Quasicrystal <span class="chip c-MODEL">MODEL</span></h2>
+    <div class="flag">--gen quasicrystal</div>
+    <p>Quasicrystalline diffraction and Penrose order — plane-wave superpositions with forbidden symmetries, Shechtman's discovery class.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_quasicrystal.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>Five or more plane waves summed at equal angles. The forbidden symmetry is the whole point: it cannot come from a lattice.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen quasicrystal --out quasi</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --table field --field-from</h3>
+<img src="fractals/right_quasicrystal.jpg" alt="4kfract &amp;mdash; --table field --field-from" loading="lazy">
+<p>A field is not an orbit, and for a long time that meant the fractal side could not draw one. It can now: the generator writes its grid out and the table engine renders it, with the relief, contour and raytrace passes that come with it. A sum of plane waves at forbidden angles is a value per point, not an orbit, so the escape-time engine has nothing to say about it — but the grid renders like any other. Worth comparing the two sides closely: the same interference, two colour pipelines, and the fivefold order that cannot come from a lattice is visible in both.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen quasicrystal --viz csv --out quasi
+luajit cgi-bin/4kfract.lua --table field --field-from quasi.csv \
+  --palette inferno</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-chladni">
+  <div class="rowhead">
+    <h2>Chladni figures <span class="chip c-MODEL">MODEL</span></h2>
+    <div class="flag">--gen chladni</div>
+    <p>Vibrating-plate nodal patterns — standing-wave mode superpositions, the sand-on-a-plate experiment.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_chladni.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>The nodal set of a sum of plate modes: where the surface does not move, the sand collects.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen chladni --out chladni</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --table field --field-from</h3>
+<img src="fractals/right_chladni.jpg" alt="4kfract &amp;mdash; --table field --field-from" loading="lazy">
+<p>The plate's displacement as a field, rendered by the fractal side. The sand collects where the surface does not move, so the nodal set is the dark skeleton through the middle of the bright lobes — and because this is now a height field like any other, the relief and contour passes can be pointed at it to pull that skeleton out as a line rather than a shade.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen chladni --viz csv --out chladni
+luajit cgi-bin/4kfract.lua --table field --field-from chladni.csv \
+  --palette ice</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-lyapunov">
+  <div class="rowhead">
+    <h2>Lyapunov exponent maps <span class="chip c-MODEL">MODEL</span></h2>
+    <div class="flag">--gen lyapunov</div>
+    <p>Forced population dynamics — Markus–Lyapunov exponents of the logistic map driven by a repeating sequence of two rates.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_lyapunov.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>Stable where the exponent is negative, chaotic where it is positive. The quantity being plotted is a rate of divergence, which is a measurement, not a count.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen lyapunov --out lyapunov</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --lyapunov, the exponent itself, as a surface</h3>
+<img src="fractals/right_lyapunov.jpg" alt="4kfract &amp;mdash; --lyapunov, the exponent itself, as a surface" loading="lazy">
+<p>The escape-time engine computes the same quantity the map on the left does — the mean of log|f′| along each orbit, with f′ taken by central difference of the formula's own code. <b>Which is why this picture is not a Mandelbrot set.</b> The first version of this row was one: the exponent of z²+c over its parameter plane <em>is</em> the Mandelbrot plane, and colouring it by a measurement instead of by a count does not change the silhouette — so the row looked like a decorated copy of a picture further up the page. This is the exponential family z → c e^z instead, whose parameter plane is a Cantor bouquet: no cardioid, no bulbs. The exponent is taken into relief, so the number is a height — the smooth basin where an attracting fixed point exists, and the hairs crashing in from the right where the exponent turns positive. <b>And it is checkable:</b> wherever this family has an attracting fixed point z*, f′(z*) = c e^(z*) = z*, so the exponent is exactly log|z*|. At c = −0.5, −1 and 0.3 that is −1.044881, −0.567143 and −0.714571; this engine, which knows none of that and differentiates the formula numerically, returns −1.044922, −0.567141 and −0.714479.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua "z=c*exp(z)" --mandelbrot --lyapunov \
+  --lyap-scale 2 --xmin -5 --xmax 3 --ymin -3 --ymax 3 \
+  --iter 600 --palette twilight --cycle 5 --iso --iso-scale 0.5</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-pascal">
+  <div class="rowhead">
+    <h2>Pascal's triangle mod p <span class="chip c-ANALOGUE">ANALOGUE</span></h2>
+    <div class="flag">--gen pascal</div>
+    <p>Cellular automata mod p; the residues link to Rule 90.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_pascal.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>1024 rows of binomial coefficients, kept or dropped by their residue. Nothing is iterated: the picture is arithmetic.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen pascal --out pascal</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --qjulia --qformula kifs, tetra fold</h3>
+<img src="fractals/right_pascal.jpg" alt="4kfract &amp;mdash; --qjulia --qformula kifs, tetra fold" loading="lazy">
+<p>The gasket the triangle draws, one dimension up and lit: folding space about the faces of a tetrahedron and scaling by 2 leaves the Sierpinski tetrahedron, whose every face is the triangle on the left. One is reached by counting and the other by marching a distance field — which is the clearest statement on this page of what a mode <em>is</em>: a way of arriving, not a different object. The flat three-map IFS that draws the triangle itself is in the fractal-dimension row below, where it is measured.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --qjulia --qformula kifs --kifs-fold tetra \
+  --qrot-y 20 --qrot-x 12 --qcam-dist 3.4 --qpalette nebula</div>
+</div>
+  </div>
+  <p class="shared">The flat version of this — three affine maps, the chaos game, &lt;code&gt;examples/science/sierpinski.flame&lt;/code&gt; — is the picture the dimension row below measures.</p>
+</section>
+<section class="row" id="gen-digit">
+  <div class="rowhead">
+    <h2>Digit-constraint sets <span class="chip c-ANALOGUE">ANALOGUE</span></h2>
+    <div class="flag">--gen digit</div>
+    <p>Number-theoretic self-similarity — Cantor-like measures, carpets built from which digits a number is allowed to have.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_digit.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>A carpet to depth 6: the set of numbers whose base-b expansion avoids a digit. Its dimension is a ratio of logarithms, printed in the run's own line.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen digit --out digit</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --qjulia --qformula kifs, cube fold</h3>
+<img src="fractals/right_digit.jpg" alt="4kfract &amp;mdash; --qjulia --qformula kifs, cube fold" loading="lazy">
+<p>The same constraint one dimension up, and marched as a solid rather than drawn as a mask. A kaleidoscopic IFS folds space about the faces of a cube and scales by 3, which keeps exactly the points whose base-3 coordinates avoid the middle digit — a Cantor set in three dimensions. The carpet on the left is one plane of this. Lit by the distance marcher, so the dust has depth: that is the same METHOD the molecule row uses, pointed at a number-theory set.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --qjulia --qformula kifs --kifs-fold cube \
+  --kifs-scale 3 --qrot-y 30 --qrot-x 18 --qcam-dist 3.8 --qpalette ice</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-spirolateral">
+  <div class="rowhead">
+    <h2>Spirolaterals <span class="chip c-VISUAL">VISUAL</span></h2>
+    <div class="flag">--gen spirolateral</div>
+    <p>Turtle geometry that closes on itself. The closure condition is the only mathematical content, and it is a statement about angles and divisibility.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_spirolateral.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>n steps, a fixed turn, repeated until the path returns to where it started — here 5 cycles of 30 segments at a 144° turn, which closes into interlocking stars. The default (n=3, turn=90) is the degenerate case: four squares in a row, which says nothing about the closure condition. The turn angle is what decides whether the path closes at all and how many cycles it takes.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen spirolateral --lat-n 6 --lat-turn 144 \
+  --out spirolateral</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --maurer-from-spiro</h3>
+<img src="fractals/conv_spiro_maurer.jpg" alt="4kfract &amp;mdash; --maurer-from-spiro" loading="lazy">
+<p>A Maurer rose is the same idea with the step taken along a curve instead of a straight line: walk it at a fixed angular stride and the chords close into a figure. Here the walk is turned into a flame, so the closure is drawn by the density engine.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --maurer-from-spiro "rose;a=13;b=5" \
+  --maurer-flame-out rose13_5.flame</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-venation">
+  <div class="rowhead">
+    <h2>Leaf venation <span class="chip c-MODEL">MODEL</span></h2>
+    <div class="flag">--gen venation</div>
+    <p>Leaf vein networks — Runions 2005 space colonization, with Murray's law for the vein radii. Five leaf domains.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_venation.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>Auxin sources are scattered in the leaf outline and veins grow towards whichever sources they are nearest. 1740 nodes from 1200 points here; the growth stops when no source is left to claim.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen venation --out venation</div>
+</div>
+<div class="side">
+<h3>In a 4kfract mode</h3>
+<div class="gap"><b>Not reachable yet.</b>The branching in the fractal engines is self-similar by construction; this branching is not.<p>An IFS fern (the L-system row) looks like this and is built the opposite way: every branch is a scaled copy of the whole, decided in advance. Venation's branches are decided by competition for space, so no two are alike and the dimension is measured rather than chosen. A fair right-hand picture needs a growth rule in a fractal mode — which is the same missing step as the reaction-diffusion row.</p></div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-molecule">
+  <div class="rowhead">
+    <h2>A chemical structure as a model <span class="chip c-MODEL">MODEL</span></h2>
+    <div class="flag">--gen molecule</div>
+    <p>Real molecular geometry: a SMILES string laid out by VSEPR, or measured 3D coordinates from a .sdf / .mol / .xyz file.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_molecule.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>Atoms as spheres, bonds as capsules, CPK colours, Ångström units. The coordinates can be the measured ones.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen molecule --name caffeine --out caf \
+  --res 800x450 --export-ply</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --frag, the same molecule marched</h3>
+<img src="fractals/right_molecule.jpg" alt="4kfract &amp;mdash; --frag, the same molecule marched" loading="lazy">
+<p><b>The same caffeine</b>, not a different object: the generator writes the molecule out as a distance field and the fractal engine marches it with the sphere-tracer it uses for fragments, then can export it as a watertight mesh. Atoms as spheres, bonds as capsules, CPK colours, Ångström units, measured coordinates if you give it a file. This is the row where the two sides are the same code — the science supplies the field, the fractal engine supplies the renderer — and the rule this page is built on, that grounding multiplies, is this row.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen molecule --name caffeine --out caf \
+  --mol-norun
+luajit cgi-bin/4kfract.lua --frag caf.frag --fparam "FOV=0.22"</div>
+</div>
+  </div>
+</section>
+<section class="row" id="gen-biomol">
+  <div class="rowhead">
+    <h2>DNA, RNA, protein, chromatin <span class="chip c-MODEL">MODEL</span></h2>
+    <div class="flag">--gen biomol</div>
+    <p>B-DNA at 3.4 Å rise and 36° twist, A-form RNA, the Pauling α-helix, and chromatin as a 3D Hilbert curve — the fractal-globule reading of Hi-C maps.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_biomol.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>The geometry is the published geometry. Chromatin is the one place in this table where a fractal curve is the <em>model</em>, not an analogy: the globule is read as space-filling.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen biomol --name chromatin:2 --out chrom --res 800x450</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --frag-anim, the fold as a parameter</h3>
+<img src="fractals/frag_fold.jpg" alt="4kfract &amp;mdash; --frag-anim, the fold as a parameter" loading="lazy">
+<p>One topology, interpolated coordinates, animated — the method structural biology uses for a conformational change, driven here by the animation machinery written for fractal parameters. The easing curve is the same one a morph between two flames uses.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --frag examples/frag_dnafold.frag \
+  --frag-preset Anim --frag-anim --video --qpalette nebula</div>
+</div>
+  </div>
+</section>
+  <div class="sechead">
+    <h2>Beyond the generators</h2>
+    <p>The nineteen rows above are <code>sci.lua</code>'s generators. These
+    two are the rest of that comparison: the field mode, and the same
+    iteration carried into another algebra.</p>
+  </div>
+
+<section class="row" id="more-field">
+  <div class="rowhead">
+    <h2>The field mode and the potential <span class="chip c-ANALOGUE">ANALOGUE</span></h2>
+    <p>A value computed at every point of the plane — which is what a physical field is, and what an escape-time picture is not.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_field.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>sci.lua's default mode: evaluate an expression per pixel and draw the result as a heat map, a domain colouring, a contour set or a surface. Sixty functions and eight constants, in a module (<code>scieval.lua</code>) the fractal side can load as well, so there is one evaluator behind both programs rather than two that can drift apart.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua "sinh(z^2)+c" --viz heatmap --out field</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --outcoloring 7, the Douady–Hubbard potential</h3>
+<img src="fractals/right_potential.jpg" alt="4kfract &amp;mdash; --outcoloring 7, the Douady–Hubbard potential" loading="lazy">
+<p>The one escape-time colouring that is a field rather than a count. The Douady–Hubbard potential of a Julia set is a genuine harmonic potential — the rings are equipotentials, and they are what a charged conductor of that shape would produce. So this row is the exception that shows the rule: everywhere else the fractal engines colour by what an orbit did, and here the orbit's escape rate happens to BE a physical quantity.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua "z=z^2+c" --julia --cre -0.8 --cim 0.156 \
+  --xmin -1.8 --xmax 1.8 --ymin -1.8 --ymax 1.8 --iter 500 \
+  --outcoloring 7 --palette ice --cycle 18</div>
+</div>
+  </div>
+</section>
+<section class="row" id="more-numbers">
+  <div class="rowhead">
+    <h2>The same iteration in another algebra <span class="chip c-ANALOGUE">ANALOGUE</span></h2>
+    <p>An iteration does not care which numbers it is iterating. Change the algebra underneath one and the picture changes with it — which is a statement about the algebra, not about the picture.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_basin_bicomplex.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>z³−1 over the bicomplex numbers, which are not a field: they have zero divisors, so some starting points converge to nothing at all. Five number systems are available — complex, quaternion, triplex, bicomplex, bicomplex4.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen basin --gen-formula "z^3-1" \
+  --gen-system bicomplex --out basin_bicomplex</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --3d --complex3d</h3>
+<img src="fractals/bicomplex.jpg" alt="4kfract &amp;mdash; --3d --complex3d" loading="lazy">
+<p>The escape-time engine in the same algebra, sliced and lit. The generator asks which root a point reaches; this asks whether the orbit escapes. Same numbers underneath, and the zero divisors show up in both as structure that has no counterpart in the complex picture.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --3d --complex3d --3d-formula power3_7 \
+  --3d-slice 0.08 --iter 300 --palette stressed</div>
+</div>
+  </div>
+</section>
+  <div class="sechead">
+    <h2>Other kinds of comparison</h2>
+    <p>Almost every row so far puts a scientific engine on the left and a fractal
+    mode on the right. These four compare in other directions: a measure
+    against the picture of it, one growth rule written two ways, a
+    simulation against a number the theory fixes in advance, and a field
+    against the level sets drawn through it.</p>
+  </div>
+
+<section class="row" id="new-measure">
+  <div class="rowhead">
+    <h2>One set, three dimensions <span class="chip c-METHOD">METHOD</span></h2>
+    <p>The same cross generated twice, with different probabilities on the same five maps. The set of points is identical; the measure spread over it is not — and only one of the three dimensions can be read off a picture of the support.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>the measure, drawn &mdash; five maps taken equally often</h3>
+<img src="fractals/new_vicsek_equal.jpg" alt="the measure, drawn &amp;mdash; five maps taken equally often" loading="lazy">
+<p>A Vicsek cross: five maps, each contracting by 1/3, one in the middle and one on each arm. This is not the usual density render — the table engine walks the same five maps and colours each cell by how often the walk lands in it, so what is drawn is the <em>measure</em>. Taken a fifth of the time each, the measure is uniform and the colour is flat. The walker's own counts give <b>D₀ 1.4372</b>, <b>D₁ 1.4626</b>, <b>D₂ 1.4692</b> — all three within 0.03 of log 5/log 3 = <b>1.46497</b>, which is what a uniform measure on this support has to give.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --table attractor \
+  --table-from-flame examples/science/vicsek.flame \
+  --table-value count --palette inferno
+luajit cgi-bin/4kfract.lua --flame \
+  --flame-import examples/science/vicsek.flame \
+  -chaos-quality:200 --chaos-corrdim</div>
+</div>
+<div class="side">
+<h3>the same five maps &mdash; the middle one taken twice as often</h3>
+<img src="fractals/new_vicsek_21111.jpg" alt="the same five maps &amp;mdash; the middle one taken twice as often" loading="lazy">
+<p>The middle map is now taken a third of the time and each arm a sixth. <b>Look at the colour:</b> the spine through the centre is hotter than the outer arms, and that is the whole visible difference between the two pictures — the same five maps, the same set of points, a different measure spread over it. The numbers say it exactly. <b>D₀ 1.4367</b> against 1.4372 on the left, three decimals apart, because the support has not moved. <b>D₁ 1.4213</b> against the exact −Σp log p / log 3 = <b>1.42062</b>, and <b>D₂ 1.3724</b> against −log(Σp²)/log 3 = <b>1.36907</b>. Box-counting a <em>picture</em> of either one recovers D₀ and nothing else: an image records where the walk went, not how often. That is why the walker's own counts and the measurement that reads pixels are different flags.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --table attractor \
+  --table-from-flame examples/science/vicsek_21111.flame \
+  --table-value count --palette inferno
+luajit cgi-bin/4kfract.lua --flame \
+  --flame-import examples/science/vicsek_21111.flame \
+  -chaos-quality:200 --chaos-corrdim</div>
+</div>
+  </div>
+</section>
+<section class="row" id="new-growth">
+  <div class="rowhead">
+    <h2>A growth rule, grown twice <span class="chip c-MODEL">MODEL</span></h2>
+    <p>Biological branching: the same kind of rule written as a grammar and as an iterated function system, rendered by two engines that share nothing but the rule.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; a parametric L-system, turned out of its plane</h3>
+<img src="fractals/sci_seafan.jpg" alt="sci.lua &amp;mdash; a parametric L-system, turned out of its plane" loading="lazy">
+<p>A sea fan, as a <em>parametric</em> L-system: the modules carry arguments and do arithmetic on them, so one production says the whole rule — two daughters at 0.70 of the parent, 28° either side, each rolled 6° out of the plane, the width following the !(w) module. Those four numbers are the ones <code>bio_seafan.flame</code> carries. The view is rotated out of the branching plane, which is where the 6° roll shows: the colony is a cupped surface, not a flat tree. A plain <code>--gen lsystem</code> cannot write this — its productions have no arguments to scale, so the taper and the roll would have to be baked into separate symbols.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen plsystem \
+  --ball-rotx 55 --ball-roty 25 \
+  --gen-formula "
+#define r 0.70 ; #define a 28 ; #define o 6 ; #define wr 0.707
+iters: 11
+axiom: A(1,9)
+A(l,w) -&gt; !(w)F(l)[+(a)/(o)A(l*r,w*wr)]
+                  [-(a)/(0-o)A(l*r,w*wr)]"</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; the same kind of growth as an IFS, solid and lit</h3>
+<img src="fractals/right_romanesco.jpg" alt="4kfract &amp;mdash; the same kind of growth as an IFS, solid and lit" loading="lazy">
+<p>Romanesco broccoli: a cone of cones. One map stacks the head on itself turned by the golden angle 137.508° — Vogel's phyllotaxis, the same angle the L-system roll and the spirograph use — 0.965 smaller and lifted 0.075; the other drops a 0.33 copy of the whole head on the rim, tilted 32° out, so every bud is itself a romanesco. What the fractal side adds is the <em>render</em>: the walker's points become a solid surface lit with ambient occlusion, which is why the buds read as objects with shadows between them rather than as a bright dust. The argument file carries the camera, the lights and the AO pass; the flame carries the growth.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua -args:examples/science/bio/bio_solid3d.arg \
+  --flame-import examples/science/bio/bio_romanesco.flame</div>
+</div>
+  </div>
+</section>
+<section class="row" id="new-exact">
+  <div class="rowhead">
+    <h2>A temperature fixed by theory, not by eye <span class="chip c-MODEL">MODEL</span></h2>
+    <p>The two-dimensional Ising model at Onsager’s critical temperature — the one parameter on this page that was not chosen because it looked good.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_ising.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>Metropolis sweeps on a 520×520 lattice at T = 2/ln(1+√2) = <b>2.26919</b>, which Onsager derived in closed form in 1944. At that temperature, and nowhere else, the domains of aligned spins have no characteristic size — the lattice looks the same at every magnification. The run prints the exact value beside the temperature it used and says that Metropolis equilibrates slowly there; the magnetisation it reports, 0.025, is the near-zero the theory requires.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen ising --viz heatmap,csv \
+  --res 520x520 --out ising</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --field-from, raytraced as a height field</h3>
+<img src="fractals/right_ising.jpg" alt="4kfract &amp;mdash; --field-from, raytraced as a height field" loading="lazy">
+<p>The same lattice handed to the table engine as a field and raytraced as terrain instead of coloured flat. The critical state reads more easily as a landscape: the domains are plateaux and their boundaries wander at every scale rather than settling at one. Nothing here simulates the model — the physics finished before the fractal side started. What this side adds is a renderer the generator does not have.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --table field --field-from ising.csv \
+  --raytrace --res 900x760 --palette ice</div>
+</div>
+  </div>
+</section>
+<section class="row" id="new-waves">
+  <div class="rowhead">
+    <h2>Where adding two solutions gives a solution <span class="chip c-MODEL">MODEL</span></h2>
+    <p>Two-source interference: the only field on this page whose equation is linear, and the one place where level sets say more than colour does.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>sci.lua &mdash; the scientific engine</h3>
+<img src="fractals/sci_interference.jpg" alt="sci.lua &amp;mdash; the scientific engine" loading="lazy">
+<p>Two sources, twenty-four wavelengths across the frame, intensity plotted. Every other model here is nonlinear, and that is usually the reason it is interesting. This one is the sum of two waves and nothing else, and all of the structure comes from the sum.</p>
+<div class="cmdline">luajit cgi-bin/sci.lua --gen interference --name slits2 \
+  --viz heatmap,csv --res 520x520 --out slits</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; --field-contour, three chosen levels</h3>
+<img src="fractals/right_interference.jpg" alt="4kfract &amp;mdash; --field-contour, three chosen levels" loading="lazy">
+<p>The same field drawn as three chosen level sets rather than as a colouring. The curves are the hyperbolae of constant path difference — they are the fringes of the two-slit experiment, not an image that resembles them. Contours are the honest way to show a field whose absolute scale means something: which colour a heat map gives a value depends on the range it was handed, and a level set at 0.5 does not.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --table field --field-from slits.csv \
+  --field-contour 0.25,0.5,0.75 --palette inferno</div>
+</div>
+  </div>
+</section>
+  <div class="sechead">
+    <h2>And what the measurement is worth</h2>
+    <p>Numbers appear under a good many of the pictures above. This last row
+    is the one that says what they are worth: the same measuring pass, run
+    over shapes whose answer is known before the pass starts.</p>
+  </div>
+
+<section class="row" id="more-dimension">
+  <div class="rowhead">
+    <h2>What the measurement is worth <span class="chip c-METHOD">METHOD</span></h2>
+    <p>Before trusting a measured dimension anywhere else on this page: run the same pass over two shapes whose answer is already known — a circle, and a Weierstrass graph whose box count can be computed exactly — and see what comes back.</p>
+  </div>
+  <div class="pair">
+<div class="side">
+<h3>4kfract &mdash; a shape whose dimension is known exactly</h3>
+<img src="fractals/dim_circle.jpg" alt="4kfract &amp;mdash; a shape whose dimension is known exactly" loading="lazy">
+<p>A circle. Its box-counting dimension is exactly <b>1</b>, and the pass measures <b>0.9986</b> off the rendered picture. That is the whole point of the row: a smooth curve has to come back as 1, or nothing further down the scale means anything. The line is drawn by the field engine as the level set of |z| − 1, so what is being tested is the renderer and the measurement together.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua --field "x*x+y*y" --field-contour 1 \
+  --domain -1.5:1.5:-1.5:1.5 --res 512x512
+luajit cgi-bin/4kfract.lua --fd-image circle.jpg --fd-dark \
+  --fd-threshold 0.15</div>
+</div>
+<div class="side">
+<h3>4kfract &mdash; a graph whose box count can be computed exactly</h3>
+<img src="fractals/dim_weierstrass.jpg" alt="4kfract &amp;mdash; a graph whose box count can be computed exactly" loading="lazy">
+<p>A Weierstrass graph, five terms of Σ 0.5ⁿ cos(3ⁿπx). Its <em>asymptotic</em> dimension is 2 + log0.5/log3 = 1.369, but five terms at 512 pixels is not asymptotic — so the answer to grade against is the <b>exact box count of that same truncated graph</b>, computed from the formula rather than looked up. The command above measures <b>1.2094</b> over the scales it picks for itself; the shipped harness repeats the fit over the same scale window the exact count is taken on and gets <b>1.1718</b> against <b>1.1846</b>, which is 1.1 per cent. <b>Both numbers are the same picture</b> — the difference is the window they were fitted over, which is the second thing a measured dimension depends on after the threshold. <b>What this row buys:</b> a dimension read off a picture is a dimension <em>of the picture</em>, and the only way to know what the number is worth is to run the pass on shapes where the answer is already known. A seventh of a per cent on a smooth curve, one per cent on a rough graph. Elsewhere on this page, where a tonemap or a threshold is involved, expect several times that — and expect the threshold to be named. Both cases, and several more, are run and graded by <code>tools/known_answers.lua</code>, which prints each measured number beside the answer it is meant to reproduce.</p>
+<div class="cmdline">luajit cgi-bin/4kfract.lua \
+  --field "y-(cos(pi*x)+0.5*cos(3*pi*x)+0.25*cos(9*pi*x)+0.125*cos(27*pi*x)+0.0625*cos(81*pi*x))" \
+  --domain -1:1:-2.1:2.1 --field-contour 0 --res 512x512
+luajit cgi-bin/4kfract.lua --fd-image weierstrass.jpg --fd-dark \
+  --fd-threshold 0.15</div>
+</div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>What these pictures are, and are not</h2>
+    <p>
+      Four of these rows were blank on the right until recently, and all four
+      were blank for one reason: reaction&ndash;diffusion, the Harper
+      spectrum, the quasicrystal and the Chladni figures are
+      <em>fields</em> or <em>operators</em>, and every fractal mode here
+      iterates a point and colours by what the orbit did. They are filled now,
+      and not by pretending otherwise: the generator computes the field and
+      exports its grid, and the fractal side renders that grid with the
+      relief, contour and raytrace passes it already had. The science is on
+      the left in each of those rows; what the right adds is a renderer.
+    </p>
+    <p>
+      One row is still blank, and it is the interesting one. Leaf venation
+      branches by competition for space, and every branching the fractal
+      engines produce is a scaled copy of the whole decided in advance. No
+      amount of rendering closes that gap &mdash; it needs a growth rule, and
+      saying so is more useful than finding something that merely looks like
+      a leaf.
+    </p>
+    <h2 style="margin-top:1.4rem">Provenance</h2>
+    <p>
+      Every picture on this page was rendered by the program itself, at the
+      command printed beneath it, and the commands run as printed. Those made
+      for this page were rendered on a CPU rig rather than on a GPU, so
+      timings on your own machine will differ; nothing else about them does.
+      Where a command reads a flame file, that file is in
+      <code>examples/science/</code> beside it &mdash; a command whose input
+      is not on disk is not a command. The only thing done to a picture after
+      its render is fitting it to the column: scaled down, and, where a
+      raytraced or isometric view leaves a wide empty margin, cropped to its
+      own content. Nothing is retouched, recoloured or composited.
+    </p>
+    <h2 style="margin-top:1.4rem">Further</h2>
+    <p>
+      <a href="index.html">The render modes</a> &middot;
+      <code>luajit cgi-bin/sci.lua --help</code> for the scientific tool and
+      its generators &middot;
+      <code>luajit cgi-bin/4kfract.lua --help</code> for the fractal side,
+      or the same content in a browser at
+      <code>127.0.0.1:8765/cgi-bin/help_cgi.lua</code> once the server is
+      running.
+    </p>
+  </div>
+</footer>
+

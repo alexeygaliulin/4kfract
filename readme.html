@@ -1,0 +1,300 @@
+<meta charset="utf-8">
+<title>4kfract — how to run it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+/* The same palette and type as index.html, so the two read as one site. */
+:root {
+  --bg:        #f4f1ec;
+  --panel:     #ffffff;
+  --ink:       #1b1d21;
+  --ink-soft:  #585c64;
+  --rule:      #d6cfc3;
+  --copper:    #a8551d;
+  --cyan:      #1d6b76;
+  --term-bg:   #16181d;
+  --term-fg:   #e7e3da;
+  --term-dim:  #8b9099;
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --body:    "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:    "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1216; --panel: #171b21; --ink: #e8e5de; --ink-soft: #9aa0a8;
+    --rule: #2a2f37; --copper: #d98a4f; --cyan: #5cb6c2;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+       font-family: var(--body); line-height: 1.55; }
+.wrap { max-width: 56rem; margin: 0 auto; padding: 0 1.2rem; }
+header { border-bottom: 1px solid var(--rule); padding: 2.2rem 0 1.4rem; }
+h1 { font-family: var(--display); font-weight: 800; font-size: 2rem; margin: 0 0 .3rem; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.35rem;
+     margin: 2.4rem 0 .6rem; border-bottom: 1px solid var(--rule); padding-bottom: .25rem; }
+h3 { font-size: 1rem; margin: 1.3rem 0 .3rem; }
+p, li, dd { color: var(--ink); }
+.soft { color: var(--ink-soft); }
+code, .cmd { font-family: var(--mono); font-size: .92em; }
+code { background: color-mix(in srgb, var(--rule) 40%, transparent);
+       padding: .06em .3em; border-radius: 4px; }
+pre.cmd { background: var(--term-bg); color: var(--term-fg); border-radius: 8px;
+          padding: .7rem .9rem; overflow-x: auto; margin: .5rem 0 .9rem; }
+pre.cmd .dim { color: var(--term-dim); }
+a { color: var(--cyan); }
+a.back { text-decoration: none; font-weight: 500; }
+dl.plat { display: grid; grid-template-columns: 7rem 1fr; gap: .25rem .8rem; }
+dl.plat dt { font-weight: 600; }
+dl.plat dd { margin: 0; }
+table { border-collapse: collapse; margin: .5rem 0 1rem; }
+td, th { border: 1px solid var(--rule); padding: .35rem .6rem; text-align: left;
+         vertical-align: top; }
+th { background: color-mix(in srgb, var(--rule) 35%, transparent); }
+.flag { color: var(--copper); font-family: var(--mono); }
+footer { border-top: 1px solid var(--rule); margin-top: 3rem;
+         padding: 1.2rem 0 2.5rem; color: var(--ink-soft); font-size: .9rem; }
+</style>
+
+<header><div class="wrap">
+  <h1>4kfract — how to run it</h1>
+  <p class="soft">The web form, the <code>.arg</code> launcher, the plain command
+  line, and <code>sci.lua</code> — all driving one LuaJIT + OpenCL renderer,
+  <code>cgi-bin/4kfract.lua</code>.  Installed layout: the <code>.lua</code>
+  scripts live in <code>cgi-bin/</code> and everything runs from the
+  <b>installation root</b> (the folder with this page and
+  <a class="back" href="index.html">index.html</a>).
+  This page is also <code>readme.txt</code>, the same words as plain text.</p>
+  <p><a class="back" href="index.html">&larr; back to index.html — the front door</a></p>
+</div></header>
+
+<main class="wrap">
+
+<h2 id="need">1 · What you need</h2>
+
+<h3>LuaJIT — the interpreter everything runs on</h3>
+<dl class="plat">
+  <dt>Windows</dt><dd>Nothing to install: <code>luajit.exe</code> <b>ships in the
+    installation root</b>.  From a console opened in the root it just works.
+    Double-click file associations do not see a console PATH — run once:
+    <code>4kfract_findluajit.bat /path</code> (finds luajit.exe, puts its folder
+    on your user PATH).</dd>
+  <dt>Linux</dt><dd>Install or build it yourself — it does not ship:
+    <code>sudo apt install luajit</code>, or build LuaJIT&nbsp;2.1 from source:
+    <code>git clone https://github.com/LuaJIT/LuaJIT && cd LuaJIT && make
+    && sudo make install</code></dd>
+  <dt>macOS</dt><dd><code>brew install luajit</code>, or the same source build.</dd>
+</dl>
+
+<h3>LuaSocket — only the web UI's local server needs it</h3>
+<dl class="plat">
+  <dt>Linux</dt><dd><code>sudo apt install lua-socket</code></dd>
+  <dt>macOS</dt><dd><code>brew install luarocks && luarocks install luasocket</code></dd>
+  <dt>Windows</dt><dd>precompiled <code>socket.dll</code> + <code>socket/</code> tree on
+    <code>LUA_CPATH</code>/<code>LUA_PATH</code> — <code>4kfract_server.lua</code>
+    prints the exact steps if it is missing.</dd>
+</dl>
+
+<h3>ffmpeg — optional, a ~10× faster JPEG encoder</h3>
+<p>Without it a pure-Lua encoder is used and everything still works.  The flag
+is <span class="flag">--chaos-jpeg-encoder PATH</span> (alias
+<span class="flag">--jpeg-encoder</span>); the server hands it to renders it
+starts through the <code>FRACT_CHAOS_JPEG_ENCODER</code> environment variable.</p>
+<dl class="plat">
+  <dt>Windows</dt><dd>name it explicitly, e.g.
+    <code>--chaos-jpeg-encoder "C:\util\MP4Tools\bin\ffmpeg.exe"</code>
+    (<code>4kfractui.bat</code> already passes this flag — edit the path there).</dd>
+  <dt>Linux</dt><dd><code>sudo apt install ffmpeg</code> — found on PATH automatically.</dd>
+  <dt>macOS</dt><dd><code>brew install ffmpeg</code> — found on PATH automatically.</dd>
+</dl>
+
+<h2 id="web">2 · The web form (CGI UI)</h2>
+<p>Every flag as a labelled field with its help text beside it — the
+<a href="http://127.0.0.1:8765/cgi-bin/4kfract_cgi.lua">render form</a>
+(once the server runs).  The form's Scientific section drives the
+<code>sci.lua</code> generators from the same page.</p>
+<dl class="plat">
+  <dt>Windows</dt><dd>double-click <code>4kfractui.bat</code> in the installation
+    root: it starts the local server and opens the browser at
+    <code>http://127.0.0.1:8765/cgi-bin/4kfract_cgi.lua</code></dd>
+  <dt>Any OS</dt><dd><code>luajit cgi-bin/4kfract_launch.lua --web</code> —
+    the same server line composed for your layout; the browser opens by
+    itself.  Everything after <code>--web</code> reaches the server:
+    <code>--port 8900</code>, <code>--no-browser</code>,
+    <code>--host 0.0.0.0</code>.</dd>
+  <dt>By hand</dt><dd><code>luajit cgi-bin/4kfract_server.lua</code> from the
+    installation root (the line <a href="index.html">index.html</a> shows);
+    <code>--cgi/--www/--outdir/--renderer</code> override the layout.</dd>
+</dl>
+<p><b>From another device</b> (an iPad, a phone, a console's browser): start
+with <code>--host 0.0.0.0</code> and open
+<code>http://&lt;this machine's LAN address&gt;:8765/cgi-bin/4kfract_cgi.lua</code>.
+The server is plain HTTP with <b>no authentication</b> — keep it on your LAN.</p>
+
+<h2 id="launcher">3 · The .arg launcher</h2>
+<p>An <code>.arg</code> file is a saved command line, one argument per line;
+the <code>examples/</code> folder ships full of them.
+<code>4kfract_launch.lua</code> runs them.</p>
+<p><b>Windows:</b> register the association once with
+<code>4kfract_arg_assoc.bat</code>, then double-click any <code>.arg</code> —
+the launcher <b>window</b> opens on it: check it, choose render type /
+resolution / 3D model, render detached with a followed log, stop and kill
+buttons, history.</p>
+<p><b>Any platform, no window:</b></p>
+<pre class="cmd">luajit cgi-bin/4kfract_launch.lua --check examples/flame3d.arg
+<span class="dim">    what the file means: mode, size, imports, the exact command -- renders nothing</span>
+luajit cgi-bin/4kfract_launch.lua --run examples/flame3d.arg
+<span class="dim">    render it now, detached, with a log and a stop file</span>
+luajit cgi-bin/4kfract_launch.lua --web
+<span class="dim">    the browser UI (section 2) -- on Linux/macOS this IS the launcher's window</span></pre>
+<p>On Linux/macOS a bare <code>4kfract_launch.lua FILE.arg</code> (the
+double-click shape) prints the <code>--check</code> report and names
+<code>--run</code> and <code>--web</code>.</p>
+
+<h2 id="console">4 · The command line (console / cmd / PowerShell)</h2>
+<p>The renderer itself, from the installation root:</p>
+<h3>Linux / macOS (any POSIX shell)</h3>
+<pre class="cmd">luajit cgi-bin/4kfract.lua -args:examples/flame3d.arg
+luajit cgi-bin/4kfract.lua --mandelbrot --width 1920 --height 1080
+<span class="dim"># if luajit is built but not installed:</span>
+export PATH=/path/to/LuaJIT/src:$PATH</pre>
+<h3>Windows cmd.exe</h3>
+<pre class="cmd">luajit.exe cgi-bin\4kfract.lua -args:examples\flame3d.arg
+<span class="dim">rem luajit.exe is in the root, so this works as-is from the root.</span>
+<span class="dim">rem From elsewhere: call 4kfract_findluajit.bat first, or</span>
+set PATH=C:\path\to\4kfract;%PATH%
+<span class="dim">rem quote any formula containing ^ -- cmd eats carets outside quotes</span></pre>
+<h3>Windows PowerShell</h3>
+<pre class="cmd">.\luajit.exe cgi-bin\4kfract.lua -args:examples\flame3d.arg
+$env:PATH = "C:\path\to\4kfract;$env:PATH"   <span class="dim"># drops the .\ prefix</span>
+<span class="dim"># when a complex argument misbehaves, quote it, or put --% before the
+# arguments to pass the rest verbatim</span></pre>
+<p>Everything after <code>-args:FILE</code> on the command line wins over the
+file, so a size or quality can be changed without editing it.</p>
+
+<h2 id="modes">5 · The modes, in one breath</h2>
+<p>The full catalogue — one card per mode with the selecting flag highlighted
+and an "open in form" link — is <a href="index.html">index.html</a>; so is
+the <b>conversion</b> table (what imports: <code>.flame</code>,
+<code>.chaos</code>, <code>.frm/.par</code>, <code>.kfr/.kfp</code>,
+<code>.xpf</code>, FAE JSON, gradients&nbsp;…) and the <b>video</b> and
+<b>morph</b> cards.  The flags asked after most:</p>
+<table>
+  <tr><th>Flag</th><th>What it is</th></tr>
+  <tr><td class="flag">--mandelbrot / --julia</td>
+      <td>Escape-time.  <span class="flag">--julia</span> fixes the constant:
+      z<sub>0</sub>&nbsp;= the pixel, c set by <span class="flag">--cre X /
+      --cim X</span>.  With <span class="flag">--loop N</span> the constant
+      orbits a circle — the classic Julia rotation animation, N frames.</td></tr>
+  <tr><td class="flag">the chaos game / flames</td>
+      <td>One chaos engine behind the flame, chaos, JWildfire and Electric
+      Sheep sections.  <span class="flag">--flame-import FILE.flame</span>
+      reads an Apophysis / flam3 / JWildfire <code>.flame</code> (affines,
+      weights, colours, palette, post, xaos matrix, symmetry); a
+      <code>*</code> in FILE makes it a pattern list.  The
+      <span class="flag">--chaos-*</span> flags drive the same engine
+      directly.</td></tr>
+  <tr><td class="flag">--import-dir PATH</td>
+      <td>(alias <span class="flag">--fractal-dir</span>)  The folder a bare
+      file name in <b>any</b> import flag is looked up in — a flame, a
+      <code>.frm</code>, a palette, a texture.  Repeatable: every folder
+      given is searched in order; the path as typed is still tried first.
+      Example: <code>-import-dir:flames -import-dir:examples</code></td></tr>
+  <tr><td class="flag">--qjulia</td>
+      <td>The QJulia 4D renderer: quaternion Julia sets, raymarched, with
+      its own camera / light / march flags (<code>--help qjulia</code>).</td></tr>
+  <tr><td class="flag">--frag FILE.frag</td>
+      <td>A Fragmentarium (FragM) 3D fragment: its GLSL <code>DE()</code>
+      (and <code>init()</code>) is translated to OpenCL and marched by the
+      <span class="flag">--qjulia</span> renderer; the preset's camera,
+      Detail, MaxRaySteps and orbit-trap colouring come along
+      (<code>--help frag</code>; worked examples ship in
+      <code>examples/</code>).</td></tr>
+  <tr><td class="flag">--display-3d</td>
+      <td>The OpenGL viewport on a render: the per-pixel heightmap as a lit,
+      textured mesh with a perspective camera, and the stage models (solid /
+      hybrid / solidcam / composite / fused) as they build.  Drag and arrow
+      keys orbit, <code>S</code> saves a screenshot, <code>6</code> runs the
+      360 turntable capture, <code>F1</code> lists every key.  Windows, and
+      Linux since u996 (X11).  (<code>--help display</code>)</td></tr>
+  <tr><td class="flag">video / loops / morphs</td>
+      <td><span class="flag">--loop N</span> renders frame batches (Julia
+      rotation); <span class="flag">--fn-loop</span> cycles the FN functions;
+      <span class="flag">--palette-loop</span> renders once per palette;
+      flame animation and morphing have their own flags
+      (<code>--help loop</code>, and the video / morph cards on
+      <a href="index.html">index.html</a>).</td></tr>
+</table>
+
+<h2 id="sci">6 · sci.lua — the Scientific modes</h2>
+<p><code>sci.lua</code> is a separate tool beside the fractal engine: the true
+field of a formula (domain colouring, heatmaps, 3D surfaces, CSV/VTK export),
+a shelf of scientific generators, spirograph curves and creature formulas.
+Same interpreter, same folder, its own help:</p>
+<pre class="cmd">luajit cgi-bin/sci.lua --help          <span class="dim"># the topic list</span>
+luajit cgi-bin/sci.lua --help modes    <span class="dim"># which of the five run modes wins</span></pre>
+<table>
+  <tr><th>Flag</th><th>Run mode (first match wins)</th></tr>
+  <tr><td class="flag">--spiro-present</td><td>real-time window, a curve drawn live</td></tr>
+  <tr><td class="flag">--bio SHAPE</td><td>fit a biological outline, render it as a curve</td></tr>
+  <tr><td class="flag">--yuru "TWEET"</td><td>convert a yuruyurau tweet formula, then render</td></tr>
+  <tr><td class="flag">--gen NAME</td><td>a scientific generator (spirograph is one)</td></tr>
+  <tr><td class="soft">(none)</td><td>the scientific field visualiser — the default</td></tr>
+</table>
+<pre class="cmd">luajit cgi-bin/sci.lua "z^2+c" --viz heatmap --out mandel
+luajit cgi-bin/sci.lua --gen attractor --name lorenz --out lorenz
+luajit cgi-bin/sci.lua --gen spirograph --name koi --out koi
+luajit cgi-bin/sci.lua --bio fish --bio-harmonics 20 --out fish
+luajit cgi-bin/sci.lua --gen spirograph --name medusa --spiro-present</pre>
+<p>Generators (<span class="flag">--gen</span>; each has presets and its own
+parameters — see <code>--help generators</code>): attractor, basin, biomol,
+chladni, crystallize, digit, interference, lyapunov, molecule, orbital,
+pascal, percolation, plsystem, quasicrystal, rd (reaction-diffusion),
+sandpile, snowflake, spirograph, spirolateral, venation, wulff.</p>
+<p><a href="science.html">science.html</a> (needs no server) puts every
+generator beside the same mathematics done in a fractal mode.  The
+<a href="http://127.0.0.1:8765/cgi-bin/4kfract_cgi.lua">web form</a>'s
+Scientific section runs these from the browser too.</p>
+
+<h2 id="help">7 · The help, and where to go back to</h2>
+<p>Every flag in the renderer has a help entry, reachable four ways:</p>
+<table>
+  <tr><th>Where</th><th>How</th></tr>
+  <tr><td>Terminal</td><td><code>luajit cgi-bin/4kfract.lua --help</code>,
+    <code>--help &lt;topic&gt;</code> (44 sections: chaos, flame, raytrace,
+    display, qjulia, frag, grow, ...), <code>--help &lt;flag&gt;</code> for one
+    entry, <code>--examples</code> for runnable lines</td></tr>
+  <tr><td>In the browser</td><td>
+    <a href="http://127.0.0.1:8765/cgi-bin/help_cgi.lua">help_cgi.lua</a> —
+    the same help with a table of contents, a jump list per section, one
+    anchor per flag and a search box; <code>&amp;raw=1</code> on any URL gives
+    the exact bytes <code>--help</code> would print.  (The server from
+    section&nbsp;2 must be running.)</td></tr>
+  <tr><td>On the form</td><td>
+    <a href="http://127.0.0.1:8765/cgi-bin/4kfract_cgi.lua">the render
+    form</a> — every field carries its help text beside it, and each field's
+    flag chip links to that flag's full entry</td></tr>
+  <tr><td>sci.lua</td><td>has its own: <code>luajit cgi-bin/sci.lua --help</code></td></tr>
+</table>
+<p><a class="back" href="index.html">index.html</a> is the front door: it
+starts the server line, links the form, the navigable help, the mode
+catalogue, <a href="science.html">science.html</a> and this page.</p>
+
+<h2 id="output">8 · Where things land</h2>
+<p>Renders started from the web form or the launcher go to the
+<code>fractals/</code> folder in the installation root (created if missing),
+each with its log and a saved <code>.arg</code> of the exact run.
+Command-line renders write where <span class="flag">--outdir</span> says, or
+the current folder.  The launcher's own files (<code>renders.ini</code>, run
+logs, job files) stay in the directory you started it in.</p>
+
+</main>
+<footer><div class="wrap">
+  <a class="back" href="index.html">&larr; index.html</a> ·
+  <a href="http://127.0.0.1:8765/cgi-bin/4kfract_cgi.lua">the render form</a> ·
+  <a href="http://127.0.0.1:8765/cgi-bin/help_cgi.lua">the navigable help</a> ·
+  <a href="science.html">science.html</a> ·
+  <span class="soft">readme.txt is this page as plain text</span>
+</div></footer>

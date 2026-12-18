@@ -1,75 +1,798 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>4kfract — fractal renderer</title>
-  <style>
-    :root { color-scheme: dark; }
-    html, body { height: 100%; margin: 0; }
-    body {
-      background: radial-gradient(ellipse at top, #1a1430 0%, #0a0612 70%, #000 100%);
-      color: #eee;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      display: flex; align-items: center; justify-content: center;
-      padding: 2rem;
-    }
-    .card {
-      max-width: 640px;
-      background: rgba(20, 20, 28, 0.85);
-      border: 1px solid #333;
-      border-radius: 12px;
-      padding: 2rem 2.5rem;
-      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
-    }
-    h1 {
-      margin-top: 0; font-size: 2rem;
-      background: linear-gradient(90deg, #8be3ff, #ff8be3, #ffd98b);
-      -webkit-background-clip: text; background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    p { line-height: 1.55; color: #ccc; }
-    code {
-      background: #000; color: #8f8; padding: 1px 5px;
-      border-radius: 3px; font-size: 0.95em;
-    }
-    .cta {
-      display: inline-block; margin-top: 1.25rem;
-      background: linear-gradient(135deg, #246, #428);
-      color: white; padding: 0.85em 1.6em; border-radius: 6px;
-      text-decoration: none; font-weight: 600; font-size: 1.05em;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .cta:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(80, 120, 255, 0.4);
-    }
-    .small { color: #888; font-size: 0.85em; margin-top: 1.5rem; }
-    a { color: #8bd; }
-  </style>
-</head>
-<body>
-  <main class="card">
-    <h1>4kfract</h1>
-    <p>
-      A LuaJIT + OpenCL fractal renderer with dynamic formulas, 3D relief
-      shading, isometric projection, denoising, and 36 colour palettes.
-    </p>
-    <p>
-      Use the web UI below to pick a formula (or one of the curated
-      examples), choose a palette, tweak any of the renderer's options,
-      and produce an image up to 4K resolution.
+<meta charset="utf-8">
+<title>4kfract Render Modes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+/* Layout: a catalogue of render modes — a console block for the form, the
+   import list, then one card per mode labelled with the flag that selects it. */
+:root {
+  --bg:        #f4f1ec;
+  --bg-sunk:   #e8e3da;
+  --panel:     #ffffff;
+  --ink:       #1b1d21;
+  --ink-soft:  #585c64;
+  --rule:      #d6cfc3;
+  --copper:    #a8551d;
+  --cyan:      #1d6b76;
+  --term-bg:   #16181d;
+  --term-fg:   #e7e3da;
+  --term-dim:  #8b9099;
+
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --body:    "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:    "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:       #0f1216;
+    --bg-sunk:  #0a0c0f;
+    --panel:    #171b21;
+    --ink:      #e9e6e0;
+    --ink-soft: #9aa1ab;
+    --rule:     #2a3038;
+    --copper:   #e08b4c;
+    --cyan:     #6fc9d6;
+    --term-bg:  #0a0c0f;
+    --term-fg:  #e7e3da;
+    --term-dim: #78808c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:       #0f1216;
+  --bg-sunk:  #0a0c0f;
+  --panel:    #171b21;
+  --ink:      #e9e6e0;
+  --ink-soft: #9aa1ab;
+  --rule:     #2a3038;
+  --copper:   #e08b4c;
+  --cyan:     #6fc9d6;
+  --term-bg:  #0a0c0f;
+  --term-fg:  #e7e3da;
+  --term-dim: #78808c;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--copper); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+code, kbd { font-family: var(--mono); }
+
+/* ── masthead ───────────────────────────────────────────── */
+.masthead { background: var(--bg-sunk); border-bottom: 1px solid var(--rule); }
+.masthead .wrap { padding-block: 2.6rem 2rem; }
+h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.75rem, 4.4vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 .55rem;
+  text-wrap: balance;
+}
+h1 .sub { color: var(--copper); font-size: .52em; font-weight: 600; white-space: nowrap; }
+h1 a {
+  color: inherit; text-decoration: none;
+  border-bottom: 3px solid var(--copper);
+  transition: color .15s, border-color .15s;
+}
+h1 a:hover { color: var(--copper); }
+.lede {
+  font-size: clamp(1rem, 2.2vw, 1.18rem);
+  color: var(--ink-soft);
+  max-width: 62ch;
+  margin: 0 0 1.6rem;
+}
+
+/* ── the import list ────────────────────────────────────── */
+.imports { border-top: 1px solid var(--rule); padding-top: 1.3rem; }
+.imports h2 {
+  font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0 0 .3rem;
+}
+.imports > p { color: var(--ink-soft); font-size: .93rem; margin: 0 0 1rem; max-width: 70ch; }
+.fmt { display: grid; grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); gap: .55rem 1.4rem; margin: 0; }
+.fmt div { min-width: 0; display: flex; gap: .55rem; align-items: baseline; flex-wrap: wrap; }
+.fmt dt { margin: 0; font-weight: 600; font-size: .91rem; }
+.fmt dd {
+  margin: 0; font-family: var(--mono); font-size: .79rem; color: var(--copper);
+  min-width: 0; word-break: break-word;
+}
+
+/* ── the console block ──────────────────────────────────── */
+.console { background: var(--term-bg); color: var(--term-fg); }
+.console .wrap { padding-block: 2.2rem 2.4rem; }
+.console h2 {
+  font-family: var(--display); font-weight: 600; font-size: 1.5rem;
+  margin: 0 0 .35rem; color: var(--term-fg);
+}
+.console p { color: var(--term-dim); margin: 0 0 1.3rem; max-width: 64ch; }
+.cmdline {
+  font-family: var(--mono); font-size: .9rem;
+  background: rgba(255,255,255,.055);
+  border: 1px solid rgba(255,255,255,.1);
+  border-left: 3px solid var(--copper);
+  padding: .7rem .9rem; border-radius: 3px;
+  overflow-x: auto; white-space: pre; color: var(--term-fg);
+}
+.app {
+  min-width: 0; display: block; text-decoration: none; margin-top: 1.4rem;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+  border-radius: 4px; padding: 1rem 1.1rem; color: var(--term-fg);
+  transition: border-color .15s, background .15s;
+}
+.app:hover { border-color: var(--copper); background: rgba(255,255,255,.085); }
+.app .u { font-family: var(--mono); font-size: .8rem; color: var(--copper); word-break: break-all; }
+.app .n { font-weight: 600; margin-bottom: .1rem; font-size: 1.05rem; }
+.app .d { font-size: .88rem; color: var(--term-dim); line-height: 1.5; max-width: 70ch; }
+
+/* ── mode cards ─────────────────────────────────────────── */
+.modes { padding-block: 2.6rem 1rem; }
+.sechead {
+  display: flex; align-items: baseline; gap: .9rem; flex-wrap: wrap;
+  border-bottom: 1px solid var(--rule); padding-bottom: .6rem; margin-bottom: 1.8rem;
+}
+.sechead h2 { font-family: var(--display); font-weight: 600; font-size: 1.6rem; margin: 0; }
+.sechead span { color: var(--ink-soft); font-size: .9rem; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.6rem; }
+.card {
+  min-width: 0; display: flex; flex-direction: column;
+  background: var(--panel); border: 1px solid var(--rule); border-radius: 5px;
+  overflow: hidden;
+}
+.card figure { margin: 0; background: var(--term-bg); line-height: 0; }
+.card img { width: 100%; max-width: 100%; height: auto; display: block; }
+.card .body { padding: 1rem 1.05rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; flex: 1; min-width: 0; }
+.flagline {
+  font-family: var(--mono); font-size: .82rem; font-weight: 500;
+  color: var(--copper); word-break: break-word;
+}
+.card h3 { font-family: var(--display); font-weight: 600; font-size: 1.12rem; margin: -.3rem 0 0; }
+.card p { margin: 0; font-size: .91rem; color: var(--ink-soft); line-height: 1.55; }
+.cmd {
+  font-family: var(--mono); font-size: .76rem; line-height: 1.5;
+  background: var(--term-bg); color: var(--term-fg);
+  border-radius: 3px; padding: .6rem .7rem;
+  overflow-x: auto; white-space: pre; margin: 0;
+}
+.acts { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; padding-top: .2rem; }
+.btn {
+  font-family: var(--body); font-size: .83rem; font-weight: 500;
+  border: 1px solid var(--rule); background: transparent; color: var(--ink);
+  border-radius: 3px; padding: .4rem .8rem; cursor: pointer; text-decoration: none;
+  display: inline-block; transition: border-color .15s, color .15s;
+}
+.btn:hover { border-color: var(--copper); color: var(--copper); }
+.btn.prime { border-color: var(--copper); color: var(--copper); }
+.btn.prime:hover { background: var(--copper); color: var(--bg); }
+.btn[disabled] { opacity: .45; cursor: default; }
+.note { font-size: .78rem; color: var(--ink-soft); font-style: italic; }
+
+/* ── footer ─────────────────────────────────────────────── */
+footer { background: var(--bg-sunk); border-top: 1px solid var(--rule); margin-top: 2.6rem; }
+footer .wrap { padding-block: 2rem 2.6rem; }
+footer h2 { font-family: var(--display); font-weight: 600; font-size: 1.25rem; margin: 0 0 .5rem; }
+footer p { color: var(--ink-soft); max-width: 66ch; margin: 0 0 1rem; font-size: .92rem; }
+footer .cmdline { background: var(--term-bg); color: var(--term-fg); }
+.colophon { margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .82rem; color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1><a href="http://127.0.0.1:8765/cgi-bin/4kfract_cgi.lua">4kfract complex math image render UI launcher</a> <span class="sub">(35 render modes)</span></h1>
+    <p class="lede">
+      Scripted software accelerated with Lua just-in-time compiler and OpenCL.
+      Every picture below was rendered by the program itself, at the command
+      line printed beneath it.
     </p>
 
-    <a class="cta" href="cgi-bin/4kfract_cgi.lua">Open the renderer →</a>
+    <div class="imports">
+      <h2>It reads various fractal program's save files</h2>
+      <p>
+        Parameters, formulas, genomes and gradients written by ten other
+        fractal programs are imported and rendered directly — no conversion
+        step. Original program that saved it not required.
+      </p>
+      <dl class="fmt">
+        <div><dt>UltraFractal</dt><dd>.ufm .uf .ufr .ugr</dd></div>
+        <div><dt>Apophysis / flam3</dt><dd>.flame</dd></div>
+        <div><dt>JWildfire</dt><dd>.flame</dd></div>
+        <div><dt>Fractorium / Ember</dt><dd>.flame</dd></div>
+        <div><dt>Chaotica</dt><dd>.chaos</dd></div>
+        <div><dt>Electric Sheep / flam3</dt><dd>.sheep .flame</dd></div>
+        <div><dt>Fractint</dt><dd>.frm .par .map</dd></div>
+        <div><dt>Kalles Fraktaler</dt><dd>.kfr .kfp</dd></div>
+        <div><dt>XaoS</dt><dd>.xpf</dd></div>
+        <div><dt>fractalsforall</dt><dd>FAE animation JSON</dd></div>
+        <div><dt>Gradients</dt><dd>.map .pal .ggr .gradient</dd></div>
+      </dl>
+    </div>
+  </div>
+</header>
 
-    <p class="small">
-      The link points at <code>cgi-bin/4kfract_cgi.lua</code>. If your
-      web server has CGI mapped somewhere else (e.g. <code>/cgi-bin/</code>
-      at the document root), edit the <code>href</code> above to match.
-      The script must be executable (<code>chmod +x</code>) and the server
-      must allow executing Lua CGI scripts.
+<section class="console">
+  <div class="wrap">
+    <h2>Start the form</h2>
+    <p>
+      One local server on port 8765 runs the form. Run it from the folder
+      that holds this page — the installation root, with
+      <code>cgi-bin/</code> beside it — and the server finds its own
+      scripts there and serves this page at the same address.
     </p>
-  </main>
-</body>
-</html>
+    <div class="cmdline">luajit cgi-bin/4kfract_server.lua</div>
+    <a class="app" href="http://127.0.0.1:8765/cgi-bin/4kfract_cgi.lua">
+      <div class="n">The render form</div>
+      <div class="u">127.0.0.1:8765/cgi-bin/4kfract_cgi.lua</div>
+      <div class="d">Every flag as a labelled field, grouped by subject, with its help text beside it. Fill it in, submit, and it renders. Each field&rsquo;s flag chip links to that flag&rsquo;s full help entry.</div>
+    </a>
+    <a class="app" href="science.html">
+      <div class="n">The Science of Fractals</div>
+      <div class="u">science.html</div>
+      <div class="d">Every <code>sci.lua</code> generator beside the same mathematics done in one of the fractal modes: the chaos game with a genome and with a Markov rule, Newton&rsquo;s basins as convergence time, Pascal mod&nbsp;2 beside the IFS whose attractor is the same gasket, the logistic map read off the Mandelbrot antenna. Each row is graded MODEL, ANALOGUE, VISUAL or METHOD, and the four rows with no counterpart say why. This one is a plain page &mdash; it needs no server.</div>
+    </a>
+    <a class="app" href="readme.html">
+      <div class="n">How to run it (the README)</div>
+      <div class="u">readme.html</div>
+      <div class="d">The web form, the <code>.arg</code> launcher, the plain command line and <code>sci.lua</code>, with the platform differences spelled out &mdash; where LuaJIT comes from on Windows (it ships in this folder) versus Linux and macOS (installed or built), the optional ffmpeg encoder, and every way into the help. A plain page, no server; <code>readme.txt</code> is the same words as text.</div>
+    </a>
+    <a class="app" href="http://127.0.0.1:8765/cgi-bin/help_cgi.lua">
+      <div class="n">The help, with a table of contents</div>
+      <div class="u">127.0.0.1:8765/cgi-bin/help_cgi.lua</div>
+      <div class="d">The same help <code>--help</code> prints, navigable: 44 sections in order, each one&rsquo;s flags as a jump list, one anchor per entry, and a search that takes a flag name straight to it. <code>--help chaos</code> prints 172&nbsp;KB into a terminal; this is that content with a way around it. Every word comes out of <code>cdfclhlp.lua</code>, so it cannot drift from the terminal &mdash; add <code>&amp;raw=1</code> to any URL for the exact bytes <code>--help</code> would print.</div>
+    </a>
+  </div>
+</section>
+
+<main class="wrap modes">
+  <div class="sechead">
+    <h2>Every render mode</h2>
+    <span>The flag in copper is what selects the mode. Open in form pre-fills the fields the form has; the command line is always exact.</span>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="sechead" style="margin-top:3rem">
+    <h2>The scientific renderer</h2>
+    <span><code>sci.lua</code> is a separate tool beside the fractal engine, with its own flags and its own <code>--help</code>. One card per mode it runs.</span>
+    <span style="margin-top:.4rem"><a href="science.html"><b>The Science of Fractals</b></a> puts every one of these generators beside the same mathematics done in a fractal mode &mdash; what each way of arriving measures, and the four phenomena no mode here reaches yet.</span>
+  </div>
+  <div class="grid" id="scigrid"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>About the links</h2>
+    <p>
+      <strong>Open in form</strong> fills the fields and jumps to the right
+      section of the form; <strong>Form section</strong> just jumps there, which
+      is what to use when a mode is driven by flags the form has no field for.
+      Both point at
+      <code>127.0.0.1:8765/cgi-bin/4kfract_cgi.lua</code>, so they only do
+      anything on the machine running the server — that is what a local CGI
+      is. They pre-fill the fields the form actually has; where a mode is
+      driven by flags with no field, it says so and gives the command line
+      only. The command line beside each image reproduces that picture
+      exactly.
+    </p>
+    <h2 style="margin-top:1.6rem">Finding the rest</h2>
+    <p>Everything the parser accepts is documented, and the worked examples all run:</p>
+    <div class="cmdline">luajit cgi-bin/4kfract.lua --help            # the topic list
+luajit cgi-bin/4kfract.lua --help qjulia     # one topic
+luajit cgi-bin/4kfract.lua --help examples   # every worked example</div>
+    <p>
+      In a browser, the same content is at
+      <a href="http://127.0.0.1:8765/cgi-bin/help_cgi.lua"><code>127.0.0.1:8765/cgi-bin/help_cgi.lua</code></a>
+      once the server is running, which is the better way in when a section
+      is large &mdash; the four biggest print 172&nbsp;KB, 117&nbsp;KB,
+      86&nbsp;KB and 81&nbsp;KB. It reads the same tables
+      <code>--help</code> does rather than a copy, so the two cannot
+      disagree.
+    </p>
+    <h2 style="margin-top:1.6rem">Where the files are</h2>
+    <p>
+      This page sits at the web root the server already uses, so every path
+      on it is relative and works the same opened from disk or served.
+      Every command line below is written to be run from <em>here</em>:
+    </p>
+    <div class="cmdline">index.html        this page
+cgi-bin/          every Lua script — the renderer is cgi-bin/4kfract.lua,
+                  the form cgi-bin/4kfract_cgi.lua, the help browser
+                  cgi-bin/help_cgi.lua, the server
+                  cgi-bin/4kfract_server.lua
+fractals/         the images below, and where renders are written
+flames/           the .flame files the examples import</div>
+    <div class="colophon">
+      Rendered on CPU OpenCL at reduced size for this page; the same command
+      lines run on a GPU at any resolution. Run them from the folder that
+      holds this page: the <code>cgi-bin/</code> prefix is where the Lua
+      lives, and <code>flames/</code> and <code>fractals/</code> are beside
+      it. No two modes below use the same formula. The scientific field
+      renderer is a separate tool —
+      <code>luajit cgi-bin/sci.lua --help</code>.
+    </div>
+  </div>
+</footer>
+
+<script>
+const BASE = "http://127.0.0.1:8765/cgi-bin/4kfract_cgi.lua";
+const q = (o) => BASE + "?" + Object.entries(o)
+  .map(([k, v]) => encodeURIComponent(k) + "=" + encodeURIComponent(v)).join("&");
+
+const MODES = [
+  { img: "fractals/juliafn.jpg", sec: "sec-Fractal_mode", flag: "--julia + formula",
+    name: "A formula with branch cuts",
+    desc: "No flag picks this one \u2014 the formula does, and it ends in +c, so the Julia constant is what shapes it. --cre -0.55 --cim 0.6 closes the map\u2019s filigree into a four-fold wreath: the interesting constants lie along the negative real half, and the map renders alike for plus or minus cim. --bail 4 puts the escape threshold inside the strip that acos keeps the orbit in, which is what turns a bounded orbit into banding. --noinfinity keeps the poles of 1/asin(...) as finite spikes, and those spikes are what draw the beaded chain round each lobe. --cycle 48 tightens the palette sweep so the bands read as separate ribbons, and --palette cn_violet gives them midnight, violet and rose. Every orbit here settles within about thirty steps, so --iter 200 has room to spare.",
+    cmd: 'luajit cgi-bin/4kfract.lua "z=acos(1/asin((z-atan(z))^2))+c" --julia \\\n  --cre -0.55 --cim 0.6 --xmin -3.2 --xmax 3.2 --ymin -1.8 --ymax 1.8 \\\n  --iter 200 --bail 4 --noinfinity --cycle 48 --palette cn_violet',
+    url: q({ formula: "z=acos(1/asin((z-atan(z))^2))+c", mode: "julia", cre: -0.55, cim: 0.6, xmin: -3.2, xmax: 3.2, iter: 200, palette: "cn_violet" }) },
+
+  { img: "fractals/orbittrap.jpg", sec: "sec-Palette___shading", flag: "--trap point",
+    name: "Orbit traps",
+    desc: "Colour from how close the orbit passed to a shape instead of from how fast it escaped. Here a point trap on a rational Julia map, with the trap distance taken on a log curve.",
+    cmd: 'luajit cgi-bin/4kfract.lua "z = -6*z*(z^3+c)/(2*z^3-c)^2" --julia \\\n  --cre 0.3 --cim 0.2 --iter 6 --xmin -0.14 --xmax 0.14 \\\n  --bail-fn "|z| <= 1e4 && |z| >= 1e-4" \\\n  --trap point --trap-mode min --trap-color ramp \\\n  --trap-xform log --trap-scale -0.0133333 --trap-iter-weight 0.1 \\\n  --palette inferno --cycle 1',
+    url: q({ formula: "z = -6*z*(z^3+c)/(2*z^3-c)^2", mode: "julia", cre: "0.3", cim: "0.2",
+             iter: 6, xmin: "-0.14", xmax: "0.14", palette: "inferno", cycle: 1,
+             trap: "point", bail_fn: "|z| <= 1e4 && |z| >= 1e-4",
+             trap_mode: "min", trap_color: "ramp", trap_curve_xform: "log",
+             trap_scale: "-0.0133333", trap_iter_weight: "0.1" }) },
+
+  { img: "fractals/phoenix.jpg", sec: "sec-Fractal_mode", flag: "zp, the previous iterate",
+    name: "Phoenix",
+    desc: "The formula may read zp, the value z held one step ago, which makes the iteration second-order and opens a whole family of sets the one-step form does not reach. That second order bands the escape very tightly, so the palette is what decides whether the bands read as structure: --palette cn_red lays copper and rose along the outer rays and keeps teal and dark green for the inner shelves, so each band stays separate from its neighbours.",
+    cmd: 'luajit cgi-bin/4kfract.lua "z = z^2 + c + 0.5*zp" --julia \\\n  --cre 0.5667 --cim 0 \\\n  --xmin -1.5 --xmax 1.5 --ymin -1.5 --ymax 1.5 \\\n  --iter 200 --palette cn_red',
+    url: q({ formula: "z = z^2 + c + 0.5*zp", mode: "julia", cre: 0.5667, cim: 0, xmin: -1.5, xmax: 1.5, iter: 200, palette: "cn_red" }) },
+
+  { img: "fractals/deepzoom.jpg", sec: "sec-Zoom", flag: "--fractint --zoom",
+    name: "Deep zoom",
+    desc: "Perturbation theory and automatic precision selection carry a zoom past the point where double precision gives out, without being asked. The formula here is written in Fractint syntax and handed over with --fractint, so a .frm formula zooms like any other.",
+    cmd: 'luajit cgi-bin/4kfract.lua \\\n  --fractint "z=(2*z*z*z-z*z+c-2)/(3*z*z-2*z-1)" \\\n  --zoom 60 --zoom-cre 0.315 --zoom-cim 0.011 \\\n  --iter 1200 --palette inferno',
+    url: q({ zoom: 60, zoom_cre: "0.315", zoom_cim: "0.011", iter: 1200, palette: "inferno" }),
+    partial: "--fractint has no form field" },
+
+  { img: "fractals/bicomplex.jpg", sec: "sec-Fractal_mode", flag: "--3d --complex3d",
+    name: "Bicomplex relief",
+    desc: "Three-dimensional complex arithmetic instead of two. Each pixel maps into a 3D orbit slice, which gives the set a third axis and a symmetry the flat form does not have — this one is the seventh power.",
+    cmd: "luajit cgi-bin/4kfract.lua --3d --complex3d --3d-formula power3_7 \\\n  --3d-slice 0.08 --iter 300 --palette stressed",
+    url: q({ complex3d: 1, iter: 300, palette: "stressed" }),
+    partial: "--3d-formula and --3d-slice have no form field" },
+
+  { img: "fractals/qjulia.jpg", sec: "sec-QJulia_4D", flag: "--qjulia --qformula amazing",
+    name: "Quaternion ray-marcher",
+    desc: "A 4D quaternion set marched by distance estimation. This one reproduces Kali's Fractal Land from Shadertoy: his Amazing Surface fold, domain repetition folding one object into an endless corridor, a CSG road unioned into the distance field, and his unlit shading where the surface normal is the colour.",
+    cmd: "luajit cgi-bin/4kfract.lua --qjulia --qformula amazing --qrepeat z,6 \\\n  --qwave 0.15 --qcam -1,0.95,0 --qcenter -1,0.55,-10 --qmax-dist 25 \\\n  --qground 0.35 --qground-width 0.6 --qground-x -1 \\\n  --qground-cut 0.5,0.02,0.32 --qground-rib 0.5,0.2,0.3 \\\n  --qshade unlit --qtonemap off --qcolor-mode 4 --qtoon-edge de \\\n  --qsky-top 0.3,0,0.6 --qsky-bottom 1,0.8,0.25 --qfog 0.004 --qfog-power 2 \\\n  --qcr 0.1 --qci 0.1 --width 960 --height 540",
+    url: q({ qjulia: 1, qformula: "amazing", qcolor_mode: "4", qshade: "unlit", width: 960, height: 540 }),
+    partial: "the corridor, ground and sky flags have no form field" },
+
+  { img: "fractals/qpano.jpg", sec: "sec-QJulia_4D", flag: "--qformula mandelbulb --qpano",
+    name: "360 panorama",
+    desc: "A different quaternion — the Mandelbulb, repeated down a corridor — with every pixel a direction instead of a point on flat film. One frame holds the whole sphere, 360 by 180, for a VR or 360 viewer.",
+    cmd: "luajit cgi-bin/4kfract.lua --qjulia --qformula mandelbulb --qrepeat z,2.4 \\\n  --qpano equirect --qcolor-mode 4 --qshade unlit --qtonemap off \\\n  --qcam 0,0.15,0 --qcenter 0,0.15,-5 --qmax-dist 18 \\\n  --qsky-top 0.06,0.02,0.16 --qsky-bottom 0.5,0.25,0.35 \\\n  --width 2048 --height 1024",
+    url: q({ qjulia: 1, qformula: "mandelbulb", qcolor_mode: "4", qshade: "unlit", width: 2048, height: 1024 }),
+    partial: "--qpano and --qrepeat have no form field" },
+
+  { img: "fractals/flamefrag_tower.jpg", sec: "sec-Flames", flag: "--flame-frag",
+    name: "A flame as a distance field",
+    desc: "A flame whose xforms are all affine IS an iterated function system, and an IFS has an EXACT distance \u2014 the smallest, over the tree of copies, of the distance to a copy of a bounding ball. So the same object can be ray-marched as a solid instead of accumulated as a histogram of points. This is stefanof\u2019s Sierpinski Tower 9-12-16, from the flame collection rather than from any example: six xforms and a final xform, every one of them affine. Measured best-of-three on a two-core CPU-OpenCL machine with no GPU, 900\u00d7900 takes 2.72 s against the flame engine\u2019s 5.76 s, and 1800\u00d71800, 11.62 s against 24.53 s \u2014 about 2.1\u00d7 either way, though that is this machine\u2019s ratio and not a general one, because the chaos game parallelises across a GPU far better than a single march does. The speed is not really the point. The fragment gives a lit surface with no sampling noise at all where the chaos game gives sparkle, so the two are better read as two renderings of one object than as a fast one and a slow one. Where a mirror group carries every copy onto every other, --flame-frag collapses the tree into FOLDS instead, and --flame-fract writes that out as a Mandelbulber settings file. A flame that is not an IFS is refused by name: a nonlinear variation, an xform that does not contract, xaos that forbids a step. Of the 10,722 flames on this tree (the collection is mirrored under fract/, and is counted once), 34 are affine throughout and 17 of those convert \u2014 2 to the fold form. The other 17 are refused with the reason: 9 have an xform that does not contract, 5 have xaos forbidding a step, 2 have a weighting field that is not grown, and 1 shrinks by only 0.9975 a step.",
+    cmd: 'luajit cgi-bin/4kfract.lua --flame-import "flames/sierpinski_tower.flame" \\\n  --flame-frag --width 600 --height 800',
+    url: q({ flame_import: "flames/sierpinski_tower.flame" }),
+    partial: "--flame-frag has no form field" },
+
+  { img: "fractals/chaos.jpg", sec: "chaos-section", flag: "--chaos",
+    name: "IFS chaos game",
+    desc: "Iterated function systems played as a chaos game on the GPU — the classic affine sets, with per-transform transition weights when a preset carries them.",
+    cmd: "luajit cgi-bin/4kfract.lua --chaos --chaos-preset fern --chaos-quality high",
+    url: q({ chaos_mode: "chaos", chaos_preset: "fern", jwf_quality_override: "high" }) },
+
+  { img: "fractals/flames.jpg", sec: "chaos-section", flag: "--flame --flame-var",
+    name: "Fractal flames",
+    desc: "The same chaos game with a nonlinear variation on each transform and the log-density tonemap. Four of them here — swirl, hyperbolic, bubble, waves2 — out of the several hundred variations the engine carries, including JWildfire's own and the Apophysis plugin set.",
+    cmd: "luajit cgi-bin/4kfract.lua --flame --flame-var swirl   --chaos-quality medium\nluajit cgi-bin/4kfract.lua --flame --flame-var hyperbolic --chaos-quality medium\nluajit cgi-bin/4kfract.lua --flame --flame-var bubble  --chaos-quality medium\nluajit cgi-bin/4kfract.lua --flame --flame-var waves2  --chaos-quality medium",
+    url: q({ chaos_mode: "flame", flame_var: "hyperbolic", jwf_quality_override: "medium" }),
+    partial: "the link opens the first of the four" },
+
+  { img: "fractals/supergravijul.jpg", sec: "sec-Custom_formula_variations",
+    flag: "--flame-var supergravijul",
+    name: "A formula as a flame variation",
+    desc: "SuperGraviJul is a complex map \u2014 fn5(fn4(c2/fn3(sqr(fn1(z) op1 fn2(z))))+c) \u2014 run on julia3D's root step. Its functions, its operator and its constants are not baked into the kernel: they are xform attributes, so every frame can re-roll them without a recompile. This one is draw 11 of that roll.",
+    cmd: "luajit cgi-bin/4kfract.lua --flame-import examples/supergravijul_random.flame \\\n  --import-dir examples --flame-tone jwf --random-par --rng-seed 11 \\\n  --autofit --chaos-quality 120",
+    url: q({ chaos_mode: "flame", flame_import: "examples/supergravijul_random.flame", flame_var: "supergravijul", random_par: 1, rng_seed: 11,
+             autocenter: 1, autofit_width: 1, autofit_height: 1 }),
+    partial: "the roll is reproduced by the seed, not by the form" },
+
+  { img: "fractals/fnformula.jpg", sec: "sec-Custom_formula_variations",
+    flag: "--flame-formula",
+    name: "Your own formula, rolled",
+    desc: "The same mechanism with the formula left to you: write it in fn / op / c terms \u2014 here fn2(c2/fn1(z op1 c1)) op2 c3 \u2014 and the shape is compiled once while the pieces stay rollable. Up to four different formulas per flame. A formula that does not parse stops the run before any work and names the position it failed at.",
+    cmd: "luajit cgi-bin/4kfract.lua --flame-import examples/fnformula_random.flame \\\n  --import-dir examples --flame-tone jwf \\\n  --flame-formula \"fn2(c2/fn1(z op1 c1)) op2 c3\" \\\n  --random-par --rng-seed 5 --autofit --chaos-quality 120",
+    url: q({ chaos_mode: "flame", flame_import: "examples/fnformula_random.flame", flame_formula1: "fn2(c2/fn1(z op1 c1)) op2 c3", random_par: 1, rng_seed: 5,
+             autocenter: 1, autofit_width: 1, autofit_height: 1 }) },
+
+  { img: "fractals/fnformula3d.jpg", sec: "sec-Custom_formula_variations",
+    flag: "--flame-var fnformula3d",
+    name: "Your own formula, with volume",
+    desc: "supergravijul3d and the four fnformula3d variations run the same formulas in complex3d, where a number is re + i\u00b7im + j\u00b7j and (re, im, j) is the point\u2019s own (x, y, z). The j part of each constant is what makes the volume: it lifts the xforms off z = 0 and gives the camera something to light. This flame carries four xforms across fnformula3d and fnformula3d2. --chaos-3d-persp gives the tilted walk real perspective rather than an orthographic slab, --autofit re-frames the view on what the walk actually drew, and --rng-seed 4 pins the roll so the command reproduces this picture. An imported flame brings its own 256-colour gradient, and --flame-palette is how a different one is put on it: solar_flare gives copper and amber plumes shot through with crimson and magenta.",
+    cmd: "luajit cgi-bin/4kfract.lua --flame-import examples/fnformula3d_random.flame \\\n  --import-dir examples --flame-tone jwf --chaos-3d --chaos-3d-persp \\\n  --autofit --chaos-quality 60 --rng-seed 4 --flame-palette solar_flare",
+    url: q({ chaos_mode: "flame", flame_import: "examples/fnformula3d_random.flame", flame_var: "fnformula3d", chaos_3d: 1,
+             autocenter: 1, autofit_width: 1, autofit_height: 1 }) },
+
+  { img: "fractals/varmodify.jpg", sec: "sec-Flame_mutate___merge",
+    flag: "--flame-var-formula N:VAR:modify",
+    name: "A variation, computed in three parts",
+    desc: "A mode of --flame-var-formula that takes no formula of yours at all: modify looks up the chosen variation\u2019s OWN formula and computes it in complex3d \u2014 numbers of the form re + i\u00b7im + j\u00b7j, where (re, im, j) is the point\u2019s own (x, y, z) \u2014 instead of in the plane. The xform keeps every other variation it carries and the stage is summed in the place that variation occupied, so the flame stays itself and gains depth from the variation it already had. Here xform 1 of this flame is loonie, and loonie is a variation that BRANCHES: inside a radius it inverts the point, outside it passes it through. That could not be written as a formula until step(a) existed, and with it the whole map is one expression. The j part of c1 is the lever: at zero the result is the 2D variation exactly, and 0.4 opens the flat knot of lenses into a dish with a floor. Its sibling 3dfy asks for the best 3D form instead \u2014 the variation\u2019s own 3D class where one exists, else the bicomplex twin, else this.",
+    cmd: "luajit cgi-bin/4kfract.lua --flame-import flames/loonie_knot.flame \\\n  --flame-tone jwf --flame-var-formula \"1:loonie:modify@c1_j=0.4\" \\\n  --chaos-3d --chaos-cam-pitch 50 --chaos-cam-yaw 35 --chaos-cam-persp 0.15 \\\n  --autofit --width 1600 --height 900 --chaos-quality 400",
+    url: q({ chaos_mode: "flame", flame_import: "flames/loonie_knot.flame",
+             flame_var_formula: "1:loonie:modify@c1_j=0.4",
+             chaos_3d: 1, flame_tone: "jwf",
+             autocenter: 1, autofit_width: 1, autofit_height: 1 }) },
+
+  { img: "fractals/varformula.jpg", sec: "sec-Flame_mutate___merge",
+    flag: "--flame-var-formula",
+    name: "A formula inside an ordinary variation",
+    desc: "A formula can go in front of a variation that was never written to carry one \u2014 any variation at all \u2014 and what gets drawn is VAR(formula(z)): the formula runs first, and the variation\u2019s own map runs on its result. Here xform 3 of this flame becomes eyefish(sin(z) + c2/z). eyefish keeps the flame\u2019s teal-and-ember gradient while the sine decides what it is handed, so the rosettes open into pentagon lattices with star-webs inside them: structure in the colours the flame already had. @power=1 is the lever that draws it. The stage normally follows the formula with a julia3D root step, which keeps a growing formula bounded; power 1 runs the formula alone. The variation keeps its own weight and parameters when the xform already carries it, add in place of the default replace folds the pair into what the xform already draws, and --random-par re-rolls the formula\u2019s fn and c pieces every frame.",
+    cmd: "luajit cgi-bin/4kfract.lua --flame-import flames/12865.flame \\\n  --flame-tone jwf --flame-var-formula \"3:eyefish:sin(z)+c2/z@power=1\" \\\n  --width 1600 --height 900 --chaos-quality 400",
+    url: q({ chaos_mode: "flame", flame_import: "flames/12865.flame",
+             flame_var_formula: "3:eyefish:sin(z)+c2/z@power=1",
+             vf_xform: "3", vf_var: "eyefish", vf_formula: "sin(z)+c2/z", vf_power: "1",
+             flame_tone: "jwf" }) },
+
+  { img: "fractals/faemorph.jpg", sec: "sec-JWildfire_flames",
+    flag: "--flame-import FAE + --flame-morph",
+    name: "From a Fractal Art Editor flame to a JWildfire one",
+    desc: "FAE writes JSON rather than the Apophysis XML every other program uses, and the importer translates it rather than approximating it \u2014 the log names each step, including the one that matters for a 3D FAE flame: with preserve_z off, FAE zeroes z at the end of every iteration, which becomes a z-reset on every transform. Once it is in the JWildfire form it morphs like any other flame. --loop 3 is the shortest run that shows the shape of the interpolation, and gnarlomalia is a destination that keeps colour in all three: the FAE band of rings, a dark midpoint where the rings have opened into drifting seeds, and the curled orange gnarl closed up again. --autofit re-frames every step on what that step actually drew, and --chaos-quality 120 gives the gnarl\u2019s fine striation enough samples to read as line rather than grain. The card shows the three frames together.",
+    cmd: "luajit cgi-bin/4kfract.lua --flame-import tests/fae/3d4.flame \\\n  --flame-morph flames/gnarlomalia.flame --loop 3 \\\n  --autofit --chaos-quality 120",
+    url: q({ chaos_mode: "flame", flame_import: "tests/fae/3d4.flame", chaos_anim_frames: 3,
+             autocenter: 1, autofit_width: 1, autofit_height: 1 }),
+    partial: "the form has no --flame-morph field" },
+
+  { img: "fractals/jwfsolid.jpg", sec: "sec-JWildfire_flames", flag: "--chaos-3d --raytrace-solid",
+    name: "JWildfire solid render",
+    desc: "A flame is a density field, so it has a surface. The solid stage finds it in the 3D walker\u2019s camera-space depth buffer and lights it the way JWildfire\u2019s own solid renderer does. --chaos-3d keeps the z the 3D variations produce and --chaos-cam-pitch -42 turns the camera far enough off the z axis for that depth to become shading. --autofit then re-frames the view on where the walker\u2019s points actually landed, and --autofit-margin 1.3 leaves a clean border round them, so the surface is read at full size. --chaos-quality 400 gives the shading enough samples for the surface to come out as continuous lit rock. --flame-palette nebula is the colour: its ramp runs from deep purple through magenta to electric cyan, and the two lobes sit at opposite ends of it, so one comes out cyan and blue and the other violet, magenta and crimson with every step between them on the surface. --raytrace-solid-color-smooth 2 averages the albedo across two pixels, and only where the depths agree \u2014 which turns per-pixel palette speckle into smooth hue gradients while the crinkled relief and the silhouette stay sharp.",
+    cmd: "luajit cgi-bin/4kfract.lua --flame-import flames/paparotnik.flame \\\n  --chaos-3d --chaos-cam-pitch -42 --raytrace-solid \\\n  --autofit --autofit-margin 1.3 \\\n  --flame-palette nebula --raytrace-solid-color-smooth 2 \\\n  --chaos-quality 400",
+    url: q({ chaos_mode: "flame", jwf_raytrace_solid: 1, chaos_3d: 1, autofit_margin: 1.3,
+             jwf_palette: "nebula", jwf_quality_override: 400,
+             autocenter: 1, autofit_width: 1, autofit_height: 1 }),
+    partial: "pick the flame file in the form's import section" },
+
+  { img: "fractals/jwfsolidcam.jpg", sec: "sec-JWildfire_flames", flag: "--raytrace-composite",
+    name: "JWildfire solidcam and composite",
+    desc: "The same flame on its camera-space relief: the flat image laid over the depth it was rendered from, so it reads as a lit slab rather than a flat picture. One run writes all four stages — flat, solid, hybrid and solidcam — plus the composite.",
+    cmd: "luajit cgi-bin/4kfract.lua --flame-import flames/flower.flame \\\n  --chaos-3d --raytrace-solid --raytrace-composite \\\n  --chaos-quality medium",
+    url: q({ chaos_mode: "flame", jwf_raytrace_solid: 1, chaos_3d: 1, jwf_quality_override: "medium",
+             jwf_raytrace_composite: "textured" }),
+    partial: "pick the flame file in the form's import section" },
+
+  { img: "fractals/fractorium.jpg", sec: "sec-JWildfire_flames", flag: "--flame-de-ember",
+    name: "Fractorium and Ember",
+    desc: "A Fractorium flame rendered through Ember's own density estimator — a bank of Gaussian kernels picked per pixel from its hit count, which softens thin sparse branches while the dense core keeps its detail. Ember's palette lookup (a blend of the two neighbouring entries) comes with it.",
+    cmd: "luajit cgi-bin/4kfract.lua --flame-import flames/tentacles.flame \\\n  --flame-de-ember --chaos-quality medium",
+    url: q({ jwf_quality_override: "medium" }),
+    partial: "pick the flame file in the form's import section" },
+
+  { img: "fractals/import.jpg", sec: "chaos-section", flag: "--flame-import",
+    name: "Import from other programs, framed whole",
+    desc: "An Apophysis .flame rendered straight from the file. The same route takes JWildfire, Fractorium and Chaotica files; UltraFractal formulas and gradients, Fractint formulas and parameter sets, Kalles Fraktaler locations and XaoS positions each have their own flag. This flame was made with the importer\u2019s own tools: --flame-mutate jwf:AFFINE_3D with --flame-mutate-seed 19 is JWildfire\u2019s MutaGen 3D-affine mutation, which gave a head-on disc a camera pitch of about 45 degrees, a little perspective and depth of field, and a z-scale on two of its transforms \u2014 tipping it into a shield seen from above — and --flame-save wrote the result back as a file of its own. --flame-view-rule fit is what keeps it whole: a flame carries its own declared size, this one is 3:2, and fit maps that whole frame into a 16:9 render, so the crown of spikes stays inside the picture. --rng-seed 19 pins the walk, so the command reproduces this picture rather than one like it.",
+    cmd: "luajit cgi-bin/4kfract.lua --flame-import flames/tilted_spiked_sun.flame \\\n  --flame-view-rule fit --chaos-quality 150 --rng-seed 19\n\n# the mutation that made that file, from a flame in the collection\nluajit cgi-bin/4kfract.lua --flame-import <yours>.flame \\\n  --flame-mutate jwf:AFFINE_3D --flame-mutate-seed 19 \\\n  --flame-save flames/tilted_spiked_sun.flame",
+    url: null, why: "pick the file in the form's import section" },
+
+  { img: "fractals/imp_frm.jpg", sec: "sec-Core_render", flag: "--frm-import",
+    name: "A Fractint formula, out of Fractint\u2019s own file",
+    desc: "Fractint\u2019s shipped fractint.frm holds 192 formulas as text, and this reads one of them: the .frm syntax IS UltraFractal\u2019s legacy dialect, so the same translator handles both \u2014 multi-statement loops, chained assignments, pixel as c, and a trailing comparison as the bailout. A header may carry annotations after the name, a symmetry group in parentheses and a settings block in square brackets, and all of them are read: Newton_elliptic\u2019s [periodicity=0] switches periodicity detection off for it, because the author wrote that the formula needs it.",
+    cmd: "luajit cgi-bin/4kfract.lua --frm-import examples/fractint.frm --frm-formula MyFractal\n\n# with no --frm-formula the file\u2019s formulas are listed and nothing renders\nluajit cgi-bin/4kfract.lua --frm-import examples/fractint.frm",
+    url: q({ frm_import: "examples/fractint.frm", frm_formula: "MyFractal" }) },
+
+  { img: "fractals/imp_par.jpg", sec: "sec-Core_render", flag: "--par-import",
+    name: "A Fractint parameter set, as saved",
+    desc: "A .par collection is many named entries, and each carries a whole render: the view as center-mag= or corners=, the iteration limit, the bailout, the formula parameters and the colour map. This is YinFinite out of Fractint\u2019s own fractint.par. What a file asks for and the renderer cannot give, it says: a skewed six-value corners= is squared off to its bounding box, a colors=@name.map is named so you can load it with --gradient, and a fractal type that is not ported renders the Mandelbrot AT THAT ENTRY\u2019S VIEW \u2014 which is usually empty, and the warning says so rather than reporting a substitution.",
+    cmd: "luajit cgi-bin/4kfract.lua --par-import examples/fractint.par --par-entry YinFinite\n\n# with no --par-entry the entries are listed\nluajit cgi-bin/4kfract.lua --par-import examples/fractint.par",
+    url: q({ par_import: "examples/fractint.par", par_entry: "YinFinite" }) },
+
+  { img: "fractals/imp_xpf.jpg", sec: "sec-Core_render", flag: "--xpf-import",
+    name: "A XaoS position, fitted to the frame",
+    desc: "XaoS saves a view as a centre and two radii \u2014 an ellipse \u2014 so the import fits them to the render\u2019s aspect rather than assuming a square, and takes the iteration limit, the bailout, the rotation, julia mode with its seed, and the formula. Its palette comes across too, generated from the type and seed the file names. 3d1.xpf is newton with plane 1 and the threed filter, the position the Pseudo-3D port was written against. An outcolouring mode or a display filter that has no port is named in the log and ignored, not silently dropped.",
+    cmd: "luajit cgi-bin/4kfract.lua --xpf-import examples/3d1.xpf --zoom 3\n\n# --import-dir finds a bare filename, so a folder of positions needs no paths\nluajit cgi-bin/4kfract.lua --import-dir examples -xpf-import:animal.xpf",
+    url: q({ xpf_import: "examples/3d1.xpf", zoom: 3 }) },
+
+  { img: "fractals/imp_upr.jpg", sec: "sec-Core_render", flag: "--uf-import",
+    name: "An UltraFractal parameter set",
+    desc: "A .upr is a whole UltraFractal document: the location and zoom, the formula it uses, and the outside colouring algorithm, each naming the .ufm or .ucl file it comes from \u2014 which is why the formula-file search path exists at all. The import reads all three. alienWaves.upr names Standard.ufm for its formula and a plane-curve trap for its colouring, and that trap\u2019s own parameters \u2014 which curve, which iteration to measure at, how wide the band is \u2014 are the engine\u2019s trap options under UltraFractal\u2019s own names, so they come straight across. Standard.ufm and its .ucl, .ulb and .uxf siblings sit beside the .upr in examples/ so the import can follow the reference. Any of it can be overridden on the command line: a --trap, --trap-mode or --trap-invert you give wins over the one in the file.",
+    cmd: "luajit cgi-bin/4kfract.lua --uf-import examples/alienWaves.upr\n\n# the same file with the trap controls taken over by hand\nluajit cgi-bin/4kfract.lua --uf-import examples/alienWaves.upr \\\n  --trap \"Alien Waves\" --trap-invert --trap-mode first",
+    url: q({ uf_import: "examples/alienWaves.upr" }) },
+
+  { img: "fractals/imp_ufm.jpg", sec: "sec-Core_render", flag: "--ufm-import",
+    name: "An UltraFractal formula, compiled",
+    desc: "The .ufm route is the one that has been pushed hardest: a formula block is parsed, its init / loop / bailout sections are translated, its default: parameters become command-line ones, and the result is compiled to the GPU kernel like any built-in formula. A block that imports class libraries pulls the .ulb files beside it in first. JuliaSuperCombo is one of Combo.ufm\u2019s thirteen; Fractint.ufm, UltraFractal\u2019s own Fractint-compatibility library, is in examples/ too with sixty-two more.",
+    cmd: "luajit cgi-bin/4kfract.lua --ufm-import examples/Combo.ufm JuliaSuperCombo\n\n# with no formula name the file\u2019s formulas are listed\nluajit cgi-bin/4kfract.lua --ufm-import examples/Fractint.ufm",
+    url: q({ ufm_file: "examples/Combo.ufm", ufm_formula: "JuliaSuperCombo" }) },
+
+  { img: "fractals/esheep.jpg", sec: "sec-Electric_Sheep", flag: "--esheep",
+    name: "Electric Sheep genome",
+    desc: "Scott Draves' genetic flame layer: a genome generated from a seed, saved as a file, then crossed or mutated into the next generation. Genomes come in as .sheep text or as flam3 .flame XML, which is the format the sheep server itself publishes.",
+    cmd: "luajit cgi-bin/4kfract.lua --esheep --esheep-seed 3 --chaos-quality medium",
+    url: q({ esheep: 1, esheep_seed: 3, jwf_quality_override: "medium" }) },
+
+  { img: "fractals/table.jpg", sec: "sec-Table_fractals____table_", flag: "--table",
+    name: "Table fractals",
+    desc: "One global precompute, then a per-pixel correlation against it. Kleinian limit sets, strange attractors and orbit densities — the engine UltraFractal's global-array formulas need.",
+    cmd: "luajit cgi-bin/4kfract.lua --table indra --width 1200",
+    url: q({ table_mode_gen: "indra", width: 1200 }) },
+
+  { img: "fractals/table_attractor.jpg", sec: "sec-Table_fractals____table_", flag: "--table attractor",
+    name: "A strange attractor, as a density table",
+    desc: "A table fractal is one global precompute and then a per-pixel correlation against it, and the attractor generator fills that table with the density of a single very long orbit. --table-map special1 iterates an eighteen-coefficient map built out of sines, whose orbit returns again and again to the same arcs: where it crosses itself the count runs high, and that is the bright web. --table-mode 3 indexes the palette by density directly, so the hot arcs take the far end of the gradient and the sparse body the near end. --table-gamma 0.5 is a square-root tone curve that lifts the faint cloud clear of the ground while the arcs keep their saturation, --table-super 3 fills the table three times finer in each axis and averages down so the thin arcs come out smooth, and --table-smooth 2 gives them a soft glow. --table-bg sets the colour of cells the orbit never reached, and --palette base is a four-stop ramp that gives each band of density its own hue: the sparse outer body comes out deep navy and teal, the shell around it cyan, and the web where the orbit crosses itself crimson, orange and gold.",
+    cmd: "luajit cgi-bin/4kfract.lua --table attractor --table-map latoocarfian \\\n  --table-mode 2 --table-super 4 --table-smooth 2 --table-gamma 0.5 \\\n  --table-bg 8,8,14 --palette nebula",
+    url: q({ table_mode_gen: "attractor", table_map: "special1", table_shade_mode: 3,
+             table_super: 3, table_smooth: 2, table_gamma: 0.5,
+             table_bg: "12,12,18", palette: "base" }) },
+
+  { img: "fractals/table_orbit.jpg", sec: "sec-Table_fractals____table_", flag: "--table orbit",
+    name: "Escaping orbits, pooled",
+    desc: "The same table, filled a different way. Where the attractor counts one orbit, this counts a whole family: for each starting c it iterates z \u2192 z\u00b2 + c, keeps the orbits that escape, and adds every point those orbits passed through. The picture is therefore where escaping orbits travel rather than where any one of them ends, which is what gives it the shelled, nested look. --table-level 200 raises the iteration cap so the orbits that run closest to the set draw their long curved arcs, and --table-budget 8000000 samples enough starting points for those arcs to join into continuous filaments. --table-smooth 2 turns the individual hits into a continuous nebula, and --table-gamma 1 leaves the tone curve linear so the count itself, not a curve on it, decides where each cell lands in the gradient. --palette cubehelix then spends a different part of that gradient on each shell of the structure: the empty field deep crimson, the outer halo magenta, the body blue and violet, and the hottest filaments teal and gold.",
+    cmd: "luajit cgi-bin/4kfract.lua --table orbit \\\n  --table-budget 8000000 --table-smooth 2 --table-gamma 1 \\\n  --table-bg 12,12,18 --palette cubehelix",
+    url: q({ table_mode_gen: "orbit", table_level: 200, table_budget: 8000000,
+             table_smooth: 2, table_gamma: 1, table_bg: "12,12,18",
+             palette: "cubehelix" }) },
+
+  { img: "fractals/conv_walker.jpg", sec: "sec-Table_fractals____table_", flag: "--table-from-flame",
+    name: "Any flame at all, formula or not",
+    desc: "An ordinary flame is already a map: pick an xform by weight, apply its affine, sum its variations, apply the post affine \u2014 which is exactly what the single walk iterates, so any flame at all converts, with or without a formula variation in it. Which flame you hand it decides everything: this one stacks spherical, eyefish and elliptic on one heavy branch \u2014 three conformal inversions in series \u2014 against two light crackle branches, all folded by a juliascope final. The inversions build nested shells, crackle prints a discrete lattice onto them, and the final repeats the lot radially, so the correlation field has a skeleton to model: hue entropy 4.24 bits and a wide luminance spread. --palette desert_dusk maps the dense core to deep violet and keeps salmon-copper for the ridge crests, and --table-bg sets the ground the relief stands on.",
+    cmd: "luajit cgi-bin/4kfract.lua --table-from-flame flames/golubaja_rippingfrominside_complexcode.flame \\\n  --palette desert_dusk --table-bg 12,12,18",
+    url: q({ table_from_flame: "flames/golubaja_rippingfrominside_complexcode.flame", palette: "desert_dusk" }) },
+
+  { img: "fractals/conv_spiro_maurer.jpg", sec: "sec-Spirograph___cyclical_curves__spirograph_lua_", flag: "--maurer-from-spiro",
+    name: "A curve turned into a flame",
+    desc: "The other direction: a spirograph spec becomes a flame that draws it with maurer_lines. Nine of the presets transplant exactly \u2014 this one reports RHODONEA, exact, at 233 degrees by 360 lines \u2014 and anything else is fitted against the nineteen maurer curves with the residual printed, while a spiral is told plainly that no maurer curve is close to it. --maurer-flame-out keeps the .flame, which opens in JWildfire like any other.",
+    cmd: "luajit cgi-bin/4kfract.lua --maurer-from-spiro \"rose;a=13;b=5\" \\\n  --maurer-flame-out rose13_5.flame",
+    partial: "--maurer-from-spiro has no form field" },
+
+  { img: "fractals/conv_spiro_table.jpg", sec: "sec-Table_fractals____table_", flag: "--table-from-spiro",
+    name: "\u2026and the same curve as a table",
+    desc: "The same parser, routed the other way, and a curve worth routing. A carrier circle whose radius is pushed by a fifth-power scallop, with a second harmonic riding on it at an irrational 17.3: because that ratio never closes, sixty turns lay the curve over itself into a woven solid, and the table\u2019s emboss reads that density as relief \u2014 the same height-relief logic and palette shading SpiralFractal uses. -table-smooth:2 rounds the height field just enough for the strands to read as rope rather than flat ribbon, and that is the crisp end of what the blur can give. --palette phantom_rose puts the weave in magenta and rose over violet outer strands, and on a table render the palette is the colour lever that matters most, because the relief is doing the shading.",
+    cmd: "luajit cgi-bin/4kfract.lua \\\n  --table-from-spiro \"x=(5+0.6*pow(abs(sin(5.5*t)),3)*sign(sin(5.5*t)))*cos(t)+2.2*cos(17.3*t);y=(5+0.6*pow(abs(sin(5.5*t)),3)*sign(sin(5.5*t)))*sin(t)+2.2*sin(17.3*t);turns=60\" \\\n  --palette phantom_rose --table-bg 12,12,18 -table-smooth:2",
+    url: q({ table_from_spiro: "x=(5+0.6*pow(abs(sin(5.5*t)),3)*sign(sin(5.5*t)))*cos(t)+2.2*cos(17.3*t);y=(5+0.6*pow(abs(sin(5.5*t)),3)*sign(sin(5.5*t)))*sin(t)+2.2*sin(17.3*t);turns=60", palette: "phantom_rose" }) },
+
+  { img: "fractals/conv_kaliroof.jpg", sec: "sec-QJulia_4D", flag: "-args: + --qroof",
+    name: "A whole scene kept in a file",
+    desc: "Kali\u2019s Fractal Land, every flag of it in examples/kaliLand.arg \u2014 the fold, the corridor, the road and its paving joints, the sky, and a shading mode that is no shading at all. Anything after the file wins, so one flag on the end turns on the fragment\u2019s rounded bridges and the corridor gets a roof. The file now also records what the other sessions\u2019 speed work is already doing for it without a flag: the bounding sphere is worked out automatically, and the compiled kernel is cached between runs.",
+    cmd: "luajit cgi-bin/4kfract.lua -args:examples/kaliLand.arg \\\n  --qroof bridge --qroof-width 2.5 --qroof-y 2.2 --qroof-every 6,2 \\\n  --loop 1 --width 800 --height 450 --qaa 2",
+    partial: "the scene is an --args file; the form has no field for it" },
+
+  { img: "fractals/conv_mesh.jpg", sec: "sec-QJulia_4D", flag: "--qformula mandelbulb --export-3d",
+    name: "A quaternion solid, written out as geometry",
+    desc: "--export-3d writes the QJulia depth buffer out as geometry, and which formula you point it at decides what kind of object you get. Of the non-classic quaternions the Mandelbulb is the one that exports a free-standing solid: only 1.8% of its vertices touch the sampling box, so the surface closes on itself rather than being cut by the box. At --qvox 256 the closed bulb carries 441,962 vertices and 883,920 triangles, a 47 MB ascii .ply written beside the .jpg, and that is four times the triangle count of the default 128 on the same object. --qcolor-mode 1 is what makes the picture a lit solid, --qaa 4 takes the crust off the silhouette, and --qpalette inferno gives the surface its copper.",
+    cmd: "luajit cgi-bin/4kfract.lua --qjulia --qformula mandelbulb --mbulb-power 8 \\\n  --qcolor-mode 4 --qaa 4 --qcam-dist 2.2 --qpalette nebula --qrim 0.3 \\\n  --export-3d ply --qvox 256",
+    url: q({ qjulia: "on", qformula: "mandelbulb", mbulb_power: 8, qcolor_mode: 4,
+             qaa: 4, qcam_dist: "2.2", qpalette: "nebula", qrim: "0.3",
+             export3d_qjulia: 1, qvox: 256 }),
+    why: "the export and its grid have form fields now \u2014 the link fills both" },
+
+  { img: "fractals/frag_city.jpg", sec: "sec-QJulia_4D", flag: "--frag",
+    name: "A fragment is a world, not only an object",
+    desc: "A .frag file written for Fragmentarium runs here: its GLSL is translated to OpenCL, its #preset blocks become camera and parameter sets, and its uniforms become flags \u2014 --fparam Name=value sets any of them. What is easy to miss is that a fragment is a whole DISTANCE FIELD, so it can describe a scene rather than a single solid. This one folds the horizontal plane into cells (mod), stands a Menger sponge in each one at a height taken from the cell\u2019s own index, and runs one unfolded ground plane under all of it \u2014 an endless city, out to the horizon, from forty lines of GLSL. --qcolor-mode 4 colours each face by its normal, which is what makes the flats read as walls. The fold is why the first render was striped: a folded distance is an OVER-estimate near a cell edge, so the tower distance is scaled back, and the ground is given a trap of its own instead of inheriting the last tower\u2019s. examples/frag_city.frag ships with the project, and the same importer meshes a solid fragment \u2014 the card below.",
+    cmd: "luajit cgi-bin/4kfract.lua --frag examples/frag_city.frag --frag-preset Default \\\n  --qcolor-mode 4 --width 800 --height 450",
+    url: q({ frag: "examples/frag_city.frag", frag_preset: "Default", qcolor_mode: 4, width: 800, height: 450 }) },
+
+  { img: "fractals/frag_model.jpg", sec: "sec-Fragment_shaders___frag_", flag: "--frag-model --display-3d",
+    name: "The window shows the model, not a relief of the picture",
+    desc: "--display-3d on its own gives the finished image one height per pixel, seen from one side, so turning any solid makes it an extrusion \u2014 that is all one camera knows. --frag-model meshes the fragment\u2019s own distance function instead and hands the window real geometry in world units, which can be orbited right round and is written beside the image as &lt;output&gt;_model.ply. The grid is framed by the part of the scene the picture actually shows: measured at 256\u00d7192, centre (0.249, 0.195, \u22120.269), R\u00a01.389, 192 cells a side, voxel 0.012 \u2014 707,080 vertices and 1,413,640 triangles in 28\u00a0s. --display-model-max, --qvox and --qvol-rmax are the three knobs for that size. The mesh is written even with no window open; the run then says so. The picture here is that window, from her own run of this line \u2014 707,080 vertices of bulb, turned by hand.",
+    cmd: "luajit cgi-bin/4kfract.lua --frag examples/frag_bulb.frag --frag-preset Default \\\n  --frag-model --display-model-max 400000 --display-3d \\\n  --width 1280 --height 960",
+    url: q({ frag: "examples/frag_bulb.frag", frag_preset: "Default", frag_model: 1, display_model_max: 400000, display_3d: 1, width: 1280, height: 960 }),
+    why: "the picture is the viewer\u2019s own window, on the machine that ran it \u2014 the model turned to show the far side, which is the whole difference from a depth relief" },
+
+  { img: "fractals/frag_fold.jpg", sec: "sec-QJulia_4D", flag: "--frag-anim --video",
+    name: "An animated .frag scene",
+    desc: "Fragmentarium stores animation in the fragment: KeyFrame.001, KeyFrame.002\u2026 presets are camera positions interpolated along a spline, and a preset may carry an easing line that drives one of its sliders over a frame range. --frag-anim plays whichever of those the fragment has. This one is a B\u2011DNA double helix whose Fold slider is the twist \u2014 0 the flat untwisted ladder, 1 the helix \u2014 and its Anim preset eases Fold from 0 to 1 over frames 1\u2013150 of a 250\u2011frame, 25\u00a0fps run. The picture is frame 150, where the fold has just closed. --frag-anim-list prints the keyframes and stops; a fragment with nothing to animate is told so and renders one frame.",
+    cmd: "luajit cgi-bin/4kfract.lua --frag examples/frag_dnafold.frag --frag-preset Anim \\\n  --frag-anim --video --qpalette nebula --width 960 --height 720",
+    url: q({ frag: "examples/frag_dnafold.frag", frag_preset: "Anim", frag_anim: 1, video: 1, qpalette: "nebula", width: 960, height: 720 }) },
+
+  { img: "fractals/var3dfy.jpg", sec: "sec-Flame_mutate___merge", flag: "--flame-var-formula N:VAR:3dfy",
+    name: "The same variation, asked for in three dimensions",
+    desc: "3dfy is modify\u2019s sibling and it asks a different question: not \u201ccompute this variation\u2019s formula in complex3d\u201d but \u201cgive me the best 3D form of it, whatever that is\u201d. Three tiers, in order: the variation\u2019s own 3D class where JWildfire has one, else the bicomplex twin c3_NAME, else modify\u2019s lifted formula \u2014 because a class someone checked against the original beats a formula lifted out of the 2D arm. The log says which route it took. Here xform\u00a01 of this sheep is spherical, so the first tier answers: 3dfy:spherical \u2192 spherical3D, its own 3D class (weight 0.2 kept), and the flat flame opens into a solid the camera can be flown round.",
+    cmd: "luajit cgi-bin/4kfract.lua --flame-import flames/30567.flame \\\n  --flame-var-formula 1:spherical:3dfy \\\n  --chaos-3d --chaos-cam-pitch 45 --chaos-cam-yaw 30 --autofit \\\n  --width 800 --height 450 --chaos-quality 150",
+    url: q({ chaos_mode: "flame", flame_import: "flames/30567.flame",
+             flame_var_formula: "1:spherical:3dfy", vf_xform: 1, vf_var: "spherical", vf_mode: "3dfy",
+             chaos_3d: 1, cfv_cam_pitch: 45, cfv_cam_yaw: 30,
+             width: 800, height: 450, jwf_quality_override: 150,
+             autocenter: 1, autofit_width: 1, autofit_height: 1 }) },
+
+  { img: "fractals/flame3dfy.jpg", sec: "sec-Flame_mutate___merge", flag: "--flame-3dfy W | N%",
+    name: "\u2026and the same question asked of the whole flame",
+    desc: "The box above does one variation of one xform. This asks every variation of every xform that carries enough of the flame to matter: an xform heavier than W, or one holding more than N% of the flame\u2019s total xform weight. Each variation is put through the same three tiers \u2014 its own 3D class, the bicomplex twin c3_NAME, its formula lifted into complex3d \u2014 and one with none of the three is left exactly as it was. Flowers3D at 30% is a good demonstration because the flame is lopsided: xform\u00a02 carries 65.9% of the weight on its own, so it is the only one touched, and three of its four variations have a 3D form while linear3D is already flat-by-choice and is skipped with that reason in the log. The four formula slots are the limit \u2014 when they run out the rest is skipped and the log says so \u2014 and a spec you write yourself wins for the variation it names.",
+    cmd: "luajit cgi-bin/4kfract.lua --flame --flame-import tests/Flowers3D.flame \\\n  --flame-3dfy 30% --chaos-3d --width 800 --height 450",
+    url: q({ chaos_mode: "flame", flame_import: "tests/Flowers3D.flame",
+             flame_3dfy: "30%", chaos_3d: 1, width: 800, height: 450 }) },
+
+  { img: "fractals/iso.jpg", sec: "sec-Isometric_3D", flag: "--iso --complex3d --julia",
+    name: "Isometric relief",
+    desc: "A post-process that lifts the finished image into an isometric height field, with the iteration count as elevation. Run here in Julia mode over the bicomplex engine, on a formula built from nested roots and a conjugate.",
+    cmd: 'luajit cgi-bin/4kfract.lua --3d --complex3d --julia --cre -0.63 --cim 0.19 \\\n  "z=sqrt(1/(conj(((c-z^(1/3))^(1/3))^4))^5)" \\\n  --iso --iso-scale 0.5 --iso-angle 28 --iter 250 --palette stressed',
+    url: q({ complex3d: 1, mode: "julia", cre: -0.63, cim: 0.19, formula: "z=sqrt(1/(conj(((c-z^(1/3))^(1/3))^4))^5)", iso: 1, iso_scale: "0.5", iso_angle: 28, iter: 250, palette: "stressed" }),
+    partial: "--3d has no form field" },
+
+  { img: "fractals/raytrace.jpg", sec: "sec-Raytrace_3D", flag: "--raytrace --complex3d --xaos",
+    name: "Terrain from a formula, lit",
+    desc: "The same height field lit rather than projected: real shadows, ambient occlusion and a movable key light. --xaos switches the iteration to XaoS semantics, which keeps your formula and changes how it is read \u2014 the log prints both. The formula is what gives this one its colour: (z\u00b2 - 1) / (z\u00b2 + c) is a rational map with two zeros and two poles, so the escape value sweeps through several distinct regimes across the plane and the palette is walked end to end instead of back and forth over one stretch of it. --outcoloring 5 is XaoS\u2019s binary decomposition, which feeds the ray-traced height a continuous angular value, and --bail 1e6 makes that value a smooth potential so the relief comes out as rounded domes and terraces. --raytrace-smooth 5 blurs the height map before the march, which is what lets the crags read as sculpted rock, and --raytrace-tilt 62 with --raytrace-target-y 0.2 looks down on the relief as terrain so it fills the frame. --palette twilight gives the plain its peach and the hollows their indigo.",
+    cmd: 'luajit cgi-bin/4kfract.lua --complex3d --xaos "z=(z^2-1)/(z^2+c)" \\\n  --raytrace --iter 250 --outcoloring 5 --bail 1e6 --palette twilight \\\n  --raytrace-light-dir 310,38,world \\\n  --raytrace-dist 0.8 --raytrace-tilt 62 --raytrace-target-y 0.2 \\\n  --raytrace-hscale 0.8 --raytrace-smooth 5',
+    url: q({ complex3d: 1, xaos: 1, formula: "z=(z^2-1)/(z^2+c)", raytrace: 1,
+             iter: 250, outcoloring: 5, palette: "twilight" }),
+    partial: "--raytrace-tilt and the light direction have no form field" },
+
+  { img: "fractals/orbitwalk.jpg", sec: "sec-Fractal_mode", flag: "--orbitwalk --ow-3d",
+    name: "Orbit vector walk",
+    desc: "Not an escape-time render at all. The orbit is drawn as a connected path from the centre of the screen, reseeded each loop with the logarithm of the last z, and the paths accumulated into a density image.",
+    cmd: "luajit cgi-bin/4kfract.lua --orbitwalk --ow-3d --ow-fn sqr \\\n  --ow-cj 0.35 --ow-gamma 1.8",
+    url: null, why: "command line only — the orbit walk has no form fields" },
+
+  { img: "fractals/randfn.jpg", sec: "sec-Batch_loops", flag: "--random-fn --loop",
+    name: "Animation and random functions",
+    desc: "A loop can sweep any parameter, and it can also re-roll the formula itself: --random-fn fills the FN slots with a different function each frame and --random-par re-rolls the coefficients, so six frames are six attractors. Add --video or --gif to encode them.",
+    cmd: "luajit cgi-bin/4kfract.lua --table attractor -table-map:special2 \\\n  -table-walk:phase --random-par --random-fn -loop:6 --rng-seed 21\n\n# a parameter sweep that closes, for a seamless GIF\nluajit cgi-bin/4kfract.lua --qjulia --loop 64 --qrot-y:expr \"360*k/n\" --gif",
+    url: null, why: "the roll flags have no form field" },
+
+];
+
+
+const SCI = [
+  { img: "fractals/sci_field.jpg", sec: "sec-Scientific__sci_lua_", flag: "(no mode flag)",
+    name: "Scientific field",
+    desc: "The default mode: evaluate a formula per pixel and visualise the resulting field as a heat map, contour set or vector field rather than as an escape-time picture.",
+    cmd: 'luajit cgi-bin/sci.lua "sinh(z^2)+c" --viz heatmap --out field' },
+
+  { img: "fractals/sci_attractor.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen attractor",
+    name: "Strange attractors",
+    desc: "Lorenz, Rossler, Henon and Chua orbits integrated and accumulated into a density image. --gen-formula takes an ODE system of your own.",
+    cmd: "luajit cgi-bin/sci.lua --gen attractor --name lorenz --out lorenz" },
+
+  { img: "fractals/sci_lyapunov.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen lyapunov",
+    name: "Lyapunov exponent maps",
+    desc: "Markus–Lyapunov maps: the logistic map driven by a repeating sequence of two rates, coloured by whether the orbit is stable or chaotic.",
+    cmd: "luajit cgi-bin/sci.lua --gen lyapunov --out lyapunov" },
+
+  { img: "fractals/sci_basin.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen basin",
+    name: "Root basins",
+    desc: "Which root of f(z) a starting point converges to. The solver is selectable — Newton, Halley or Householder — and a higher order gives visibly smoother boundaries, not just fewer steps.",
+    cmd: 'luajit cgi-bin/sci.lua --gen basin --gen-formula "z^5-1" \\\n  --basin-method householder --out basin' },
+
+  { img: "fractals/sci_rd.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen rd",
+    name: "Reaction diffusion",
+    desc: "Gray–Scott reaction diffusion run to a pattern. Presets cover coral, maze, worms and spots; the seed makes a run reproducible.",
+    cmd: "luajit cgi-bin/sci.lua --gen rd --preset coral --out rd" },
+
+  { img: "fractals/sci_dla.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen dla",
+    name: "Diffusion-limited aggregation",
+    desc: "Particles released one at a time, wandering until they touch the cluster and stick. The dendrite is the result, not a drawing of one.",
+    cmd: "luajit cgi-bin/sci.lua --gen dla --out dla" },
+
+  { img: "fractals/sci_cgr.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen cgr",
+    name: "Chaos game representation",
+    desc: "A DNA sequence plotted as a chaos game, where repeated subsequences show up as self-similar blocks. A genome read as a picture.",
+    cmd: "luajit cgi-bin/sci.lua --gen cgr --out cgr" },
+
+  { img: "fractals/sci_cgr3d.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen cgr --gen-3d",
+    name: "The generators, in three dimensions",
+    desc: "--gen-3d renders a generator as a depth-shaded isometric view instead of a flat image, and for several of them the 3D form is the real one. The chaos game of a DNA sequence belongs on a tetrahedron, one vertex per base, not on a square: that is this picture, each point coloured by the base that placed it. Attractors give a time- and depth-coloured orbit, L-systems a 3D turtle, DLA a cubic-lattice aggregate, Apollonian its circles lifted to spheres, reaction\u2013diffusion a volumetric Gray\u2013Scott, Hofstadter a stack swept along the hopping parameter. Add --export-ply and the point cloud is written beside the image for MeshLab or Blender \u2014 199,900 points for a Lorenz orbit, measured.",
+    cmd: "luajit cgi-bin/sci.lua --gen cgr --gen-3d --export-ply --out cgr3d --res 800x450",
+    url: q({ genmode: 1, sci_gen: "cgr", gen3d: 1, gen_export_ply: 1, sci_res: "800x450" }) },
+
+  { img: "fractals/sci_molecule.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen molecule",
+    name: "A chemical formula as a 3D model",
+    desc: "A chemical structure becomes a ball-and-stick model and is rendered through the fragment engine: every atom a sphere, every bond a capsule, their smooth union the distance function. Name / structure takes a built-in (water, methane, ethanol, benzene, glycine, aspirin, caffeine), a SMILES string for the organic subset, or a file \u2014 .xyz, or .mol/.sdf as written, which is what a measured 3D conformer from PubChem gives you. Without coordinates the layout is VSEPR: sp\u00b3 109.471\u00b0, sp\u00b2 120\u00b0, sp 180\u00b0, standard bond lengths, rings as fused polygons, then a damped relaxation. Caffeine, here, is 24 atoms and 25 bonds. --export-ply writes the mesh itself \u2014 3,912 vertices carrying per-vertex normals and the CPK element colours, so the exported model is coloured even though the rendered image takes its colour from the palette.",
+    cmd: "luajit cgi-bin/sci.lua --gen molecule --name caffeine --out caf \\\n  --res 800x450 --export-ply",
+    url: q({ genmode: 1, sci_gen: "molecule", sci_gen_name: "caffeine", sci_res: "800x450", gen_export_ply: 1 }) },
+
+  { img: "fractals/sci_biomol.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen biomol",
+    name: "A fold as the parameter",
+    desc: "A biopolymer whose fold is a slider, so the unfolded and folded forms are the two ends of one parameter. dna:SEQ is a B\u2011DNA double helix \u2014 3.4\u00a0\u00c5 rise, 36\u00b0 of twist, the unequal grooves \u2014 where fold\u00a00 is the flat ladder and fold\u00a01 the helix; rna:SEQ is the A\u2011form single strand; protein:SEQ/SS is a C\u03b1 trace with H helix, E strand and C coil per residue; chromatin:N is the fractal one \u2014 8^N beads on a 3D Hilbert curve, the fractal globule that Hi\u2011C contact maps support, which is why a genome is drawn this way. That is the picture: chromatin:2, 64 beads. Three outputs from one builder: the image through the fragment engine, the fold played in the model window under --display-3d, and the folded mesh under --export-ply. The DNA helix animated as a video is the .frag card above \u2014 that fragment is what this writes.",
+    cmd: "luajit cgi-bin/sci.lua --gen biomol --name chromatin:2 --out chrom --res 800x450",
+    url: q({ genmode: 1, sci_gen: "biomol", sci_gen_name: "chromatin:2", sci_res: "800x450" }) },
+
+  { img: "fractals/sci_surface.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen surface",
+    name: "Height fields",
+    desc: "Weierstrass and fractional Brownian motion surfaces — the terrain-like noise that fractal landscapes are built from. --type picks fbm or wm.",
+    cmd: "luajit cgi-bin/sci.lua --gen surface --type fbm --out surface" },
+
+  { img: "fractals/sci_lsystem.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen lsystem",
+    name: "L-systems",
+    desc: "Branching grammars rewritten and then drawn: plant, tree, bush, Koch, dragon. --gen-formula takes a grammar of your own.",
+    cmd: "luajit cgi-bin/sci.lua --gen lsystem --preset plant --out plant" },
+
+  { img: "fractals/sci_hofstadter.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen hofstadter",
+    name: "Hofstadter butterfly",
+    desc: "The Harper spectrum: allowed energies of an electron in a magnetic field against flux per unit cell. A fractal that comes out of physics rather than geometry.",
+    cmd: "luajit cgi-bin/sci.lua --gen hofstadter --out harper" },
+
+  { img: "fractals/sci_apollonian.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen apollonian",
+    name: "Apollonian packing",
+    desc: "Circles packed into the gaps between circles, to the recursion depth you ask for. Shallow depths draw only the first few generations; --depth 6 is where the gasket fills in.",
+    cmd: "luajit cgi-bin/sci.lua --gen apollonian --depth 6 --cmap turbo --out apollonian" },
+
+  { img: "fractals/sci_quasicrystal.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen quasicrystal",
+    name: "Quasicrystal",
+    desc: "Several plane waves at incommensurate angles, summed. The interference has long-range order and no repeating cell.",
+    cmd: "luajit cgi-bin/sci.lua --gen quasicrystal --out quasi" },
+
+  { img: "fractals/sci_chladni.jpg", sec: "sec-Scientific_generators__sci_lua_", flag: "--gen chladni",
+    name: "Chladni figures",
+    desc: "The nodal lines of a vibrating plate — where sand settles because the plate is not moving there. Computed from the mode numbers, not traced.",
+    cmd: "luajit cgi-bin/sci.lua --gen chladni --out chladni" },
+
+  { img: "fractals/sci_spiro.jpg", sec: "sec-Spirograph___cyclical_curves__spirograph_lua_", flag: "--gen spirograph --spiro-ball",
+    name: "Spirograph and plane curves",
+    desc: "The classic spirograph curve — a hypotrochoid, the one a toothed ring and a pen make — wrapped onto a shaded sphere of circles by ball mode. The flat curve, a painted stroke and a point-cloud density are the other three ways to draw it, and any x(t)/y(t) can go to --gen-formula instead of a built-in name.",
+    cmd: "luajit cgi-bin/sci.lua --gen spirograph --name hypotrochoid \\\n  --spiro-ball globe --ball-rings 48 --cmap plasma --out spiro" },
+
+  { img: "fractals/sci_creatures.jpg", sec: "sec-Spirograph___cyclical_curves__spirograph_lua_", flag: "--yuru / --name",
+    name: "Creatures and tweet formulas",
+    desc: "Point-cloud creatures that come out of very short parametric formulas: sea_creature, medusa, koi, seadragon, manta. --yuru pastes a @yuruyurau p5.js tweet straight in, converts it, and prints the formula it produced so you can edit it.",
+    cmd: "luajit cgi-bin/sci.lua --gen spirograph --name sea_creature \\\n  --cmap plasma --out creature\n\n# or convert a pasted tweet formula\nluajit cgi-bin/sci.lua --yuru \"<the whole tweet>\" --out tweet" },
+
+  { img: null, sec: "sec-Spirograph___cyclical_curves__spirograph_lua_", flag: "--spiro-present",
+    name: "Live presentation",
+    desc: "Opens a native window and draws the curve in real time, a rolling multi-colour ball tracing it. Space pauses, the arrows change speed, R restarts. No still image, because the point is the drawing.",
+    cmd: "luajit cgi-bin/sci.lua --gen spirograph --name medusa --spiro-present" },
+];
+
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// u522 (P-5024): a description may carry a little emphasis.  Everything is
+// escaped first, exactly as before, and then this short whitelist is put
+// back -- so markup in a description reaches the reader as emphasis and
+// anything else still reaches them as the characters it is.
+const RICH = /&lt;(\/?)(b|i|em|strong|code)&gt;/g;
+const rich = (s) => esc(s).replace(RICH, "<$1$2>");
+
+const cardHTML = (p, i) => `
+  <article class="card">
+    ${p.img ? `<figure><img src="${esc(p.img)}" alt="${esc(p.name)} rendered by 4kfract" loading="lazy" width="800" height="450"></figure>` : ""}
+    <div class="body">
+      <div class="flagline">${esc(p.flag)}</div>
+      <h3>${esc(p.name)}</h3>
+      <p>${rich(p.desc)}</p>
+      <pre class="cmd" id="cmd${i}">${esc(p.cmd)}</pre>
+      <div class="acts">
+        ${p.url
+          ? `<a class="btn prime" href="${esc(p.url + (p.sec ? "#" + p.sec : ""))}">Open in form</a>`
+          : ""}
+        ${p.sec ? `<a class="btn" href="${esc(BASE + "#" + p.sec)}">Form section</a>` : ""}
+        <button class="btn" data-copy="${i}">Copy command</button>
+      </div>
+      ${p.partial ? `<div class="note">Link pre-fills part of it — ${esc(p.partial)}.</div>` : ""}
+      ${p.why ? `<div class="note">${esc(p.why)}.</div>` : ""}
+    </div>
+  </article>`;
+
+document.getElementById("grid").innerHTML    = MODES.map((p, i) => cardHTML(p, i)).join("");
+document.getElementById("scigrid").innerHTML = SCI.map((p, i) =>
+  cardHTML({ ...p, why: p.why || "run it from the command line — sci.lua is not served by the form" }, MODES.length + i)).join("");
+
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-copy]");
+  if (!b) return;
+  const pre = document.getElementById("cmd" + b.dataset.copy);
+  const done = () => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy command"; }, 1400); };
+  const select = () => {
+    const r = document.createRange(); r.selectNodeContents(pre);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    b.textContent = "Selected — press copy";
+    setTimeout(() => { b.textContent = "Copy command"; }, 2200);
+  };
+  try { navigator.clipboard.writeText(pre.textContent).then(done, select); }
+  catch (e) { select(); }
+});
+</script>
