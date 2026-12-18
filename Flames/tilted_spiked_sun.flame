@@ -1,0 +1,49 @@
+<flame name="pong3-11-150922-6" version="Apophysis AV Phoenix Edition" size="1500 1000" center="0.00248390458067704 0.00842417124874317" scale="351.586572840858" oversample="1" filter="0.2" quality="1" background="0 0 0" brightness="100" gamma="4" estimator_radius="9" estimator_minimum="0" estimator_curve="0.4" enable_de="0" plugins="" new_linear="1" curves="0 0 1 0 0 1 1 1 1 1 1 1 0 0 1 0 0 1 1 1 1 1 1 1 0 0 1 0 0 1 1 1 1 1 1 1 0 0 1 0 0 1 1 1 1 1 1 1" cam_pitch="0.77928625164903709" cam_yaw="0.074203535313621102" cam_roll="-0.23161982433450384" cam_persp="0.10033527286462746" cam_dof_area="0.35198234457559624" preserve_z="1">
+   <xform weight="2" color="0.685" disc="0.5" coefs="-0.476192 0.824785 -0.824785 -0.476192 0 0" chaos="10 0 1 0 0 0 0 0 0 0 0 0 " opacity="0" name="DISC"/>
+<xform weight="0.5" color="0.142" symmetry="0.98" hypertile2="1" coefs="-1 0 0 1 0 0" hypertile2_p="4" hypertile2_q="5" chaos="0 5 0 0 0 0 0 0 0 1 0 0 " opacity="1" name="hypertile2.3"/>
+<xform weight="5" color="0.283" symmetry="-0.5" bubble="0.25" coefs="1 0 0 1 0 0" post="1.5625 0 0 1.5625 0 0" chaos="0 0 0 2.5 0 0 0 0 0 0 0 0 " opacity="0" name="bubble"/>
+<xform weight="10" color="0.893" symmetry="0.2" hypertile1="1" coefs="-1 0 0 1 0 0" hypertile1_p="4" hypertile1_q="5" chaos="0 0 0 1 0 0 0 0 0 1 1 0 " opacity="1" name="HYPTIL"/>
+<xform weight="5" color="0.534" symmetry="1" var_order="bubble post_spherical splits " bubble="0.001" post_spherical="1" splits="0.5" coefs="0.95636112875543589 0.0 0.043059833860514124 1.0 -0.39828467921876443 0.0" post="-0.96593 -0.258819 -0.258819 0.965926 -0.05 0.4" splits_x="1" splits_y="0" splits_z="0" splits_use3D="0" chaos="0 0 0 0 0 0 5 0 0 0 0 0 " opacity="0" name="bubble SPH"/>
+<xform weight="0.2" color="0.562" symmetry="-0.5" scry="0.75" coefs="1.0349650398645629 0.0 0.0 1.0406640724570471 0.0 0.0" post="0.15252 0 0 0.15252 0.15 0.25" chaos="0 0 0 0 0 0 0 0 5 0 0 0 " opacity="0" name="Post-link for TX 5" post_zscale_wf="0.073297179593615175"/>
+<xform weight="0.2" color="0" symmetry="1" post_smartcrop="1" coefs="1 0 0 1 0.14 -0.24" post="0.64 0 0 0.64 -0.14 0.24" post_scrop_power="4" post_scrop_radius="0.075" post_scrop_roundstr="1" post_scrop_roundwidth="1" post_scrop_distortion="0" post_scrop_edge="0.15" post_scrop_scatter="0.0075" post_scrop_offset="-0.017" post_scrop_rotation="0" post_scrop_cropmode="1" post_scrop_static="1" chaos="0 0 0 1 0 0 0 0 0 0 0 0 " opacity="0" name="Post-link for TX 6"/>
+<xform weight="1" color="0" symmetry="1" hypertile2="1" coefs="-1 0 0 -1 0 0" hypertile2_p="4" hypertile2_q="5" chaos="0 1 0 0 0 0 0 0 0 0 0 0 " opacity="1" name="hypertile2"/>
+<xform weight="25" color="0" symmetry="1" hypertile2="1" coefs="-1 0 0 1 0 0" hypertile2_p="4" hypertile2_q="5" chaos="0 0 0 0 0 0 0 1 0 0 0 0 " opacity="0" name="hypertile2.2"/>
+<xform weight="0.5" color="0.079" symmetry="1" var_order="post_spherical murl2 " post_spherical="2" murl2="4" coefs="1 0 0 1 0 0" post="0 1 -1 0 1.25 0" murl2_c="0.1" murl2_power="1" chaos="0 0 0 0 0 0 0 0 0 0 0 2 " opacity="0" name="Post-link for TX 4" post_zscale_wf="0.031630850268441632" zxCoefs="1.0 0.0 0.0 1.0 0.053836354230139716 -0.071254204949776953"/>
+<xform weight="0.5" color="0.479" symmetry="0.5" var_order="linear Epispiral loonie post_spherical " linear="3" Epispiral="1" loonie="-2.7" post_spherical="4.562" coefs="0.109803 0.365945 -0.365945 0.109803 0 0" post="2.563477 0 0 2.563477 0 0" Epispiral_n="360" Epispiral_thickness="1" Epispiral_holes="0" Epispiral_old="0" loonie_use3D="0" chaos="0 0 0 0 0.05 1 0 0 0 0 0 0 " opacity="1" name="flux"/>
+<xform weight="500" color="0.89" symmetry="0.5" var_order="pre_crop post_julia3Dq tile_log " pre_crop="1" post_julia3Dq="1" tile_log="0.25" coefs="1 0 0 1 0 0" post="1.190476 0 0 1.190476 0 0" pre_crop_left="1" pre_crop_top="-1.5" pre_crop_right="1.5" pre_crop_bottom="1.5" pre_crop_low="-1" pre_crop_high="1" pre_crop_scatter_area="-0.1" pre_crop_zero="0" pre_crop_use3D="0" post_julia3Dq_power="12" post_julia3Dq_divisor="1" tile_log_spread="3" chaos="1 0 0 0 0 0 0 0 0 0 0 0 " opacity="1" name="linear"/>
+
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   <palette count="256" format="RGB">
+96CC1CD5D116E4C515F4B915F9B514FFB113FAB410F5B70EFABB09FFBF05FFC411FEBD15
+FDB719F0B221E3AD29C6A856A9A4849717E08B11D5800BCB8534938A5E5B9D654FB16C43
+E8740DF9940EFFAA13FFAE14FFB216FEB419FEB71DFEB81DFFB91EFFB717FFB115FFAB14
+FFAB14FFAB14FFAC17FFAD1BFFB61BFFBB1AFEBE1EFEBA1CFFB61BFFB619FFB717FFB717
+FFB717FFB717FFBA18FFBE1AFFC41BFFCA1CFFC91DFFC91EFFC91EFFC8298AF914A7FB13
+C5FE13E1E918FDD51DFFC01DFFAD19F0810EDE730DCD650CBC7232AC8059BD8234CF840F
+F8930FFEAA13FEC41BFBC81AF9CC19F9C918F9C718FCB618FFAC12FFAA13FEA111FD990F
+FA920EF88C0EEF800DEE7C0CEA770CE9760BE7730CE5690DE3600EDB4B2AD336477B0CC2
+920FE75C3CFF427DEC29BFDA2AA8D52C92D0378DD83D5EC73F43EC5F1DE1BA5493CF466F
+E4394BE8691AE7730CE7730CE0730E844E656F41435B3522483A233640252A5A1E464735
+7B5D438B6E50FBA92BFBAE27FCB424F1AC20A5885E6B6871192BAB051F9835307A65415D
+6E5651786C46D95C0AE36D0DE8720EE96F0CDC590BBE5C2BA05F4B7853405E4338A35107
+D75108DE5B0BD95909D558086B6C006B4C0C5534073C2901452E0C5E33060D137510177D
+141B8600197003124B261923382A1D001451051B6A0A22840831AD2998B6559EA5846C8C
+76715E7C935B8F8A529BA25E8FB6678DCB6A71A35E8D9758AD8554E17A11E77B0EEE7C0C
+EE7C0CEE7E0EF0810EEF800DF0810EF48210F88C0EFD990FFC9B0EFDA10EFFA111FD990F
+F98D0FEF810EEF800DEE7C0CEC770EEB710EEE6F0EFC6F06F6710AEE7C0CEE840EFC9B0E
+FEA410FFAA13FFAB14FFB61BFFB01DFDAE2BA6A15D89755077714158483B4131212A1B04
+21230028110010091101113208113C211219040E3107043D100B450F21850433C70B84FF
+2387FF2965DF1446C3374E916E5D897D565786694B6E95546B985764813F608A0070AA08
+B7AC16EE840EEE840EF9940EFC9B0EFDA311FCA710FFAA13FEA910E77D0586A059759C51
+65984973BE3981E4298BD822</palette>
+</flame>
